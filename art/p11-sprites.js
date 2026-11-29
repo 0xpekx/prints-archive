@@ -225,70 +225,1909 @@
     return { spr: out, w: w + 2, h: h + 2, mid: mid + 1 };
   }
 
+  // the lab's helpers for Fleet (import-daily-issue.mjs)
+  const T = (g, k, v) => (g.trait ? g.trait(k, v) : v);
+  // Canonical 1/400 legendary roll (1/1200 each of 3 editions) on an independent hash stream.
+  function legOf(g, tag, names) {
+    if (g.home) return null;
+    const h = String(g.hash || '0x0').replace(/^0x/, '').padEnd(64, '0');
+    let s = 0x6c656731;
+    for (let i = 0; i < tag.length; i++) s = Math.imul(s ^ tag.charCodeAt(i), 0x9e3779b1) >>> 0;
+    for (let i = 0; i < 64; i += 8) s = Math.imul(s ^ parseInt(h.slice(i, i + 8), 16), 0x85ebca6b) >>> 0;
+    s ^= s >>> 16; s = Math.imul(s, 0x85ebca6b) >>> 0; s ^= s >>> 13; s = Math.imul(s, 0xc2b2ae35) >>> 0;
+    const u = ((s ^ (s >>> 16)) >>> 0) / 4294967296;
+    if (u >= 1 / 400) return null;
+    const id = Math.min(2, Math.floor(u * 1200));
+    let out = '0x';
+    for (let j = 0; j < 8; j++) {
+      s = (s + 0x9e3779b9) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      out += ((t ^ (t >>> 14)) >>> 0).toString(16).padStart(8, '0');
+    }
+    return { id, name: names[id], R: P.rngFromHash(out) };
+  }
+  const wpick = (R, opts) => { let s = 0; for (const o of opts) s += o[1]; let r = R() * s; for (const o of opts) { r -= o[1]; if (r < 0) return o[0]; } return opts[0][0]; };
+
+  // ---------- 101 Hatchery ----------
+  // A creature: a mirrored blob grown by smoothing noise, one connected body,
+  // eyes with pupils, legs in two poses, maybe spots, horns or antennae.
+  const flPal = a => a.map(hex);
+  const flH32 = x => { x = Math.imul(x ^ (x >>> 16), 0x85ebca6b) >>> 0; x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35) >>> 0; return ((x ^ (x >>> 16)) >>> 0) / 4294967296; };
+
+  const FL_SECTORS = {
+    'Deep Orbit': {
+      sky: flPal(['#060918', '#0a1028', '#111a3a', '#1a264e', '#263664']),
+      neb: flPal(['#182854', '#264076', '#385c94']),
+      planet: flPal(['#0e1a34', '#1b325a', '#2e5282', '#4a76a6']),
+      ring: flPal(['#223656', '#3c5a80', '#6688ae']),
+      ink: hex('#050816'),
+      stars: flPal(['#3c4e78', '#7d96c4', '#dce8ff', '#ffe8bc']),
+      flame: flPal(['#d4483c', '#f28a38', '#ffd86b', '#fff6dc']),
+      boltA: hex('#ff6858'), boltB: hex('#5cd4ff'),
+      cloud: flPal(['#141e3c', '#24365e', '#3c5686', '#5e7eaa']),
+    },
+    'Solar Dawn': {
+      sky: flPal(['#0e081c', '#1c1032', '#341a46', '#5c2a50', '#8c4452']),
+      neb: flPal(['#46224a', '#743658', '#a85662']),
+      planet: flPal(['#1c122e', '#38224a', '#643a5e', '#9c5a6c']),
+      ring: flPal(['#3c2444', '#6e4260', '#b4747c']),
+      ink: hex('#0c0616'),
+      stars: flPal(['#684878', '#a682a8', '#f2d8e4', '#ffe2a4']),
+      flame: flPal(['#d44058', '#f28246', '#ffd268', '#fff4d8']),
+      boltA: hex('#ff8654'), boltB: hex('#82d4ff'),
+      cloud: flPal(['#2c183c', '#52284e', '#86425a', '#c6746c']),
+    },
+    'Crimson Nebula': {
+      sky: flPal(['#120612', '#200c1e', '#34142c', '#4c1e3a', '#6a2c48']),
+      neb: flPal(['#3a1630', '#602446', '#8c3a5e']),
+      planet: flPal(['#221020', '#441e34', '#70324c', '#a24e68']),
+      ring: flPal(['#462238', '#743c54', '#ac6478']),
+      ink: hex('#100510'),
+      stars: flPal(['#744462', '#b07894', '#f4d4e0', '#ffdc9e']),
+      flame: flPal(['#cc3852', '#f47842', '#ffce62', '#fff4d4']),
+      boltA: hex('#ff7282'), boltB: hex('#68dcff'),
+      cloud: flPal(['#2e1226', '#52203a', '#803452', '#b65c72']),
+    },
+    'Emerald Drift': {
+      sky: flPal(['#061016', '#0a1c24', '#102c36', '#1a404c', '#265864']),
+      neb: flPal(['#143640', '#20525e', '#327480']),
+      planet: flPal(['#0c202a', '#183c48', '#285e6a', '#44848c']),
+      ring: flPal(['#1c3e48', '#346874', '#58949c']),
+      ink: hex('#050c12'),
+      stars: flPal(['#3a6470', '#74a4b0', '#d2f0f4', '#ffe8b4']),
+      flame: flPal(['#d65432', '#f4923a', '#ffdc6e', '#fff6dc']),
+      boltA: hex('#ff8c48'), boltB: hex('#76f0d2'),
+      cloud: flPal(['#102630', '#1c404c', '#2e626e', '#4c8c94']),
+    },
+    'Amber Dust': {
+      sky: flPal(['#100b08', '#1e140e', '#302016', '#462e1e', '#62422a']),
+      neb: flPal(['#382418', '#5a3a22', '#825632']),
+      planet: flPal(['#1e1612', '#3a2a20', '#5e4432', '#8a6648']),
+      ring: flPal(['#3e2c20', '#6a4e36', '#a07c58']),
+      ink: hex('#0d0806'),
+      stars: flPal(['#6c5442', '#aa8e72', '#f2e0c8', '#ffe09c']),
+      flame: flPal(['#d64234', '#f28236', '#ffd264', '#fff6da']),
+      boltA: hex('#ff8240'), boltB: hex('#78ccff'),
+      cloud: flPal(['#261a12', '#442e1e', '#6c4a30', '#9c704c']),
+    },
+  };
+
+  const FL_LIVERIES = {
+    'Ivory & Crimson': { hull: flPal(['#5a647c', '#98a6be', '#d6e0ec', '#f8f6ee']), trim: flPal(['#8c2432', '#d43c46', '#ff7a68']), glass: flPal(['#22587c', '#4cb4dc', '#ccf4ff']) },
+    'Cobalt & Gold': { hull: flPal(['#365084', '#6088c2', '#9ec2ec', '#e4f2ff']), trim: flPal(['#8e5c1c', '#d89a2c', '#ffe278']), glass: flPal(['#2c6472', '#5cc4c8', '#d4fff8']) },
+    'Steel & Amber': { hull: flPal(['#4a566a', '#7c8ba4', '#b8c6da', '#eef4fa']), trim: flPal(['#94481c', '#e07a2c', '#ffc862']), glass: flPal(['#1e5274', '#46a8d6', '#c8f0ff']) },
+    'Ochre & Teal': { hull: flPal(['#6c5030', '#ae8450', '#e0b87c', '#faf0d4']), trim: flPal(['#1c5c64', '#329ca0', '#86e4dc']), glass: flPal(['#264c72', '#529cd4', '#ccf0ff']) },
+    'Obsidian & Rose': { hull: flPal(['#32304c', '#58567c', '#9294ba', '#dce0f6']), trim: flPal(['#942654', '#e0487c', '#ffa6c4']), glass: flPal(['#6a2c68', '#c85cc4', '#ffd8f8']) },
+    'Gilded White': { hull: flPal(['#7a6e5e', '#bab09e', '#ebe4d4', '#fffdf4']), trim: flPal(['#9a6c1c', '#e4b038', '#fff098']), glass: flPal(['#2c5a88', '#5cb4ec', '#dcffff']) },
+  };
+
+  // Build one starship sprite for a given class (0 flagship, 1 cruiser, 2 dart, 3 carrier)
+  // and medium style ('std', 'chrome', 'grid', 'abyssal').
+  function buildFleetShip(R, cls, L, pal, style, ink) {
+    const H = cls === 0 ? Math.max(5, Math.round(L * 0.31))
+      : cls === 1 ? Math.max(4, Math.round(L * 0.34))
+        : cls === 2 ? Math.max(3, Math.round(L * 0.33))
+          : Math.max(4, Math.round(L * 0.30));
+    const h = 2 * H + 1, w = Math.max(10, L), mid = H;
+    const m = Array.from({ length: h }, () => new Uint8Array(w));
+    const sweep = R.range(0.16, 0.42), wingLen = R.range(0.24, 0.40), hullK = cls === 3 ? 0.56 : cls === 0 ? 0.36 : cls === 1 ? 0.28 : 0.24;
+    const noseK = cls === 3 ? 0.16 : cls === 2 ? 0.46 : 0.30;
+    const fwdSweep = cls === 1 && R.bool(0.32);
+
+    for (let x = 0; x < w; x++) {
+      const u = x / (w - 1);
+      let e = H * hullK;
+      if (u > 1 - noseK) e *= Math.pow((1 - u) / noseK, cls === 2 ? 0.78 : 0.58);
+      if (u < 0.08) e *= 0.85;
+      if (cls === 3) {
+        // Catamaran twin-boom freighter / carrier (sleek twin-needle liquid-chrome catamaran in chrome edition)
+        const taper = style === 'chrome' ? 0.64 : 0.82;
+        const outer = H * (u < taper ? (style === 'chrome' ? 0.72 * Math.pow(Math.min(1, u / 0.14), 0.35) : 0.78) : (style === 'chrome' ? 0.72 : 0.78) * Math.pow(1 - (u - taper) / (1 - taper), style === 'chrome' ? 0.75 : 1));
+        const inner = u > 0.16 && u < (style === 'chrome' ? 0.66 : 0.72) ? Math.max(1, Math.round(H * 0.26)) : 0;
+        const top = Math.round(outer);
+        for (let y = mid - top; y <= mid + top; y++) {
+          if (y >= 0 && y < h && (Math.abs(y - mid) >= inner || u <= 0.18 || u >= 0.68 || Math.abs(u - 0.44) < 0.06)) m[y][x] = 1;
+        }
+        continue;
+      }
+      if (style === 'abyssal') {
+        // Graceful swept-back crescent manta / nautilus bio-cruiser profile
+        const bodyH = H * (cls === 2 ? 0.28 : 0.34) * (u > 0.72 ? Math.pow((1 - u) / 0.28, 0.7) : (0.55 + 0.45 * Math.sin(u * Math.PI)));
+        const wingStart = 0.22, wingEnd = 0.80;
+        let wingTop = bodyH, wingBot = 0;
+        if (u >= wingStart && u <= wingEnd) {
+          const wt = (u - wingStart) / (wingEnd - wingStart);
+          // Leading edge curves gently back; trailing edge scoops inward for a crisp crescent manta silhouette
+          const lead = H * 0.98 * Math.sin(Math.pow(wt, 0.65) * Math.PI);
+          wingTop = Math.max(bodyH, lead);
+          if (wt < 0.36 && cls !== 2) wingBot = Math.max(0, Math.round(H * 0.34 * (1 - wt / 0.36)));
+        }
+        const top = Math.round(wingTop);
+        const coreB = Math.round(bodyH);
+        for (let y = mid - top; y <= mid + top; y++) {
+          if (y < 0 || y >= h) continue;
+          const ay = Math.abs(y - mid);
+          if (ay <= coreB || ay >= wingBot) m[y][x] = 1;
+        }
+        continue;
+      } else if (style === 'grid') {
+        // Sleek angular Tron light-jet / cyber-stealth delta profile
+        const bodyH = H * (cls === 0 ? 0.34 : cls === 1 ? 0.28 : 0.24) * (u > 0.62 ? Math.pow((1 - u) / 0.38, 0.88) : 1);
+        let wingTop = bodyH;
+        const w0 = cls === 0 ? 0.14 : 0.10, w1 = cls === 0 ? 0.68 : 0.72;
+        if (u >= w0 && u <= w1) {
+          const wt = (u - w0) / (w1 - w0);
+          // Razor swept-back angular delta wing with sharp trailing cutoff
+          const delta = H * (cls === 2 ? 0.94 : 0.98) * (1 - wt * 0.86);
+          wingTop = Math.max(wingTop, delta);
+        }
+        // Crisp rear stabilizer tail-fin spikes on flagship & cruisers
+        if (u < 0.12 && cls <= 1) wingTop = Math.max(wingTop, H * 0.72 * (1 - u / 0.12));
+        const top = Math.round(wingTop);
+        const notch = u > 0.10 && u < 0.22 && cls <= 1 ? Math.max(1, Math.round(H * 0.36)) : 0;
+        for (let y = mid - top; y <= mid + top; y++) {
+          if (y < 0 || y >= h) continue;
+          const ay = Math.abs(y - mid);
+          if (!notch || ay <= Math.round(bodyH) || ay >= notch) m[y][x] = 1;
+        }
+        continue;
+      } else if (style === 'chrome') {
+        // Liquid Mercury Chrome: sleek needle-prow fuselage + sharp swept-back crescent chrome blade wings
+        const noseT = u > 0.48 ? Math.pow((1 - u) / 0.52, 0.78) : Math.pow(Math.min(1, u / 0.18), 0.40);
+        const bodyH = H * (cls === 0 ? 0.36 : cls === 1 ? 0.30 : 0.24) * noseT;
+        let wingTop = bodyH;
+        const w0 = cls === 0 ? 0.14 : 0.10, w1 = cls === 0 ? 0.64 : 0.70;
+        if (u >= w0 && u <= w1) {
+          const wt = (u - w0) / (w1 - w0);
+          // Razor swept-back liquid-chrome wing: tall near trailing root, tapering sharply forward into the fuselage
+          const blade = H * (cls === 2 ? 0.90 : 0.98) * Math.pow(1 - wt, 0.72) * Math.min(1, wt * 5.2);
+          wingTop = Math.max(wingTop, blade);
+        }
+        // Sleek rear dorsal tail-fin spike on flagship & cruisers
+        if (u < 0.15 && cls <= 1) wingTop = Math.max(wingTop, H * 0.56 * (1 - u / 0.15));
+        const top = Math.round(wingTop);
+        const scoop = u >= 0.10 && u < 0.24 && cls <= 1 ? Math.max(1, Math.round(H * 0.36 * (1 - (u - 0.10) / 0.14))) : 0;
+        for (let y = mid - top; y <= mid + top; y++) {
+          if (y < 0 || y >= h) continue;
+          const ay = Math.abs(y - mid);
+          if (!scoop || ay <= Math.round(bodyH) || ay >= scoop + Math.round(bodyH * 0.45)) m[y][x] = 1;
+        }
+        continue;
+      } else {
+        if (u >= sweep && u <= sweep + wingLen) {
+          const tW = (u - sweep) / wingLen;
+          const prof = fwdSweep ? (0.25 + 0.75 * tW) : (1 - tW * 0.82);
+          e = Math.max(e, H * (cls === 2 ? 0.92 : 0.96) * prof);
+        }
+        if (u < 0.16 && cls !== 3) e = Math.max(e, H * (cls === 0 ? 0.68 : 0.56) * (1 - u / 0.16));
+      }
+      const top = Math.round(e);
+      for (let y = mid - top; y <= mid + top; y++) if (y >= 0 && y < h) m[y][x] = 1;
+    }
+
+    // Flagship bridge superstructure (or cyber-jet dorsal spire)
+    if (cls === 0) {
+      const bx0 = Math.round(w * 0.24), bx1 = Math.round(w * 0.46);
+      for (let x = bx0; x <= bx1; x++) {
+        let top = mid;
+        while (top > 1 && m[top - 1][x]) top--;
+        if (top > 1) m[top - 1][x] = 1;
+        if (top > 2 && x > bx0 && x < bx1) m[top - 2][x] = (x === bx1 - 1 ? 5 : 1);
+      }
+      // Prow spire / antenna
+      if (w >= 24) m[mid][w - 1] = 2;
+    }
+    if (style === 'grid' && cls <= 1) {
+      // Razor forward-swept energy stabilizer fin
+      const cx0 = Math.round(w * 0.20), cx1 = Math.round(w * 0.42);
+      for (let x = cx0; x <= cx1; x++) {
+        let top = mid;
+        while (top > 1 && m[top - 1][x]) top--;
+        if (top > 1 && x <= cx0 + ((cx1 - cx0) >> 1)) m[top - 1][x] = 2;
+      }
+    }
+
+    // Accent trim: wing stripes + hull racing stripe
+    const band = Math.round((sweep + wingLen * 0.42) * (w - 1));
+    for (let y = 0; y < h; y++) if (m[y][band] && Math.abs(y - mid) > 1) m[y][band] = 2;
+    if (cls <= 1 || R.bool(0.5)) for (let x = 2; x < w - 3; x++) if (m[mid][x] === 1) m[mid][x] = 2;
+
+    // Canopy / bridge windows / carrier portholes
+    if (cls === 3) {
+      for (let x = Math.round(w * 0.24); x < Math.round(w * 0.72); x += 3) {
+        if (m[mid - 2] && m[mid - 2][x]) m[mid - 2][x] = 5;
+        if (m[mid + 2] && m[mid + 2][x]) m[mid + 2][x] = 5;
+      }
+    } else {
+      const cp = Math.round(w * (cls === 2 ? 0.56 : 0.64));
+      const clen = cls === 0 ? 3 : 2;
+      for (let x = cp; x < Math.min(w - 1, cp + clen); x++) {
+        if (m[mid - 1] && m[mid - 1][x]) m[mid - 1][x] = 5;
+        if (cls === 0 && m[mid] && m[mid][x]) m[mid][x] = 5;
+      }
+    }
+
+    // Engine ports at stern
+    const engines = [];
+    if (cls === 0 || cls === 3) {
+      const eo = Math.max(1, Math.min(H - 1, Math.round(H * 0.42)));
+      for (const ey of [mid - eo, mid, mid + eo]) if (ey >= 0 && ey < h && m[ey][0]) { m[ey][0] = 4; engines.push(ey + 1); }
+    } else {
+      for (let ey = mid - 1; ey <= mid + 1; ey++) if (ey >= 0 && ey < h && m[ey][0]) m[ey][0] = 4;
+      engines.push(mid + 1);
+    }
+    if (!engines.length) engines.push(mid + 1);
+
+    const out = Array.from({ length: h + 2 }, () => new Uint32Array(w + 2));
+    const at = (x, y) => (x >= 0 && y >= 0 && x < w && y < h ? m[y][x] : 0);
+
+    if (style === 'chrome') {
+      // Liquid Mercury Chrome: authentic mirror-chrome reflection shader!
+      // High-contrast top razor-white specular -> bright mirror chrome -> sharp dark obsidian horizon band -> coloured metallic bounce -> dark lower rim.
+      const { dark, band, mid: midC, hi, spec, bounce, acc, glass } = pal;
+      for (let x = 0; x < w; x++) {
+        let top = -1, bot = -1;
+        for (let y = 0; y < h; y++) if (m[y][x]) { if (top < 0) top = y; bot = y; }
+        if (top < 0) continue;
+        const span = Math.max(1, bot - top);
+        const u = x / Math.max(1, w - 1);
+        // Subtle organic horizon ripple along fuselage length so chrome reads as liquid metal
+        const horShift = Math.sin(u * 5.2) * 0.05;
+        for (let y = top; y <= bot; y++) {
+          const v = m[y][x];
+          if (!v) continue;
+          const topE = !at(x, y - 1), botE = !at(x, y + 1);
+          const q = (y - top) / span;
+          let c;
+          if (v === 5) {
+            // Obsidian mirror cockpit visor with razor specular glint
+            c = topE ? spec : y < mid ? glass[2] : glass[0];
+          } else if (v === 4) {
+            // Engine nozzle port glowing hot
+            c = y === mid ? acc[3] : acc[2];
+          } else if (topE) {
+            // Blazing razor-white specular ridge along every upward-facing chrome contour
+            c = (x > 1 && x < w - 1) ? spec : hi;
+          } else if (botE) {
+            // Crisp dark-metal underside rim with subtle reflected bounce near prow
+            c = (u > 0.55 && span >= 3) ? band : dark;
+          } else if (v === 2 && Math.abs(y - mid) > 1) {
+            // Sculpted chrome bevel seam reflecting environment accent
+            c = q < 0.45 ? spec : q < 0.62 ? dark : acc[2];
+          } else {
+            // True sky-horizon-ground chrome reflection curve
+            const r = q + horShift;
+            if (r < 0.22) c = (y === top + 1 && u > 0.16 && u < 0.84) ? spec : hi;
+            else if (r < 0.40) c = hi;
+            else if (r < 0.50) c = midC;
+            else if (r < 0.62) c = dark;       // signature razor-sharp dark mirror horizon band!
+            else if (r < 0.74) c = band;
+            else if (r < 0.88) c = bounce;     // warm/cool reflected horizon glow on underside curve
+            else c = band;
+          }
+          // Razor prow glint at needle nose tip
+          if (x >= w - 2 && Math.abs(y - mid) <= 1) c = spec;
+          out[y + 1][x + 1] = c;
+        }
+      }
+      // 1-cell deep obsidian separator outline so razor-white chrome rims pop with maximum contrast
+      for (let y = 0; y < h + 2; y++) for (let x = 0; x < w + 2; x++) {
+        if (!out[y][x] && (at(x - 2, y - 1) || at(x, y - 1) || at(x - 1, y - 2) || at(x - 1, y))) out[y][x] = ink;
+      }
+      return { spr: out, w: w + 2, h: h + 2, mid: mid + 1, engines, cls };
+    }
+
+    if (style === 'abyssal') {
+      // Translucent bioluminescent organism: dark membrane inside, glowing rim & dorsal spots!
+      const mem = pal.mem, midC = pal.mid, rim = pal.rim, acc = pal.acc, core = pal.core;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const v = m[y][x];
+        if (!v) continue;
+        const border = !at(x - 1, y) || !at(x + 1, y) || !at(x, y - 1) || !at(x, y + 1);
+        const topEdge = !at(x, y - 1);
+        let c = mem;
+        if (v === 5) c = core;
+        else if (topEdge) c = core;
+        else if (border) c = rim;
+        else if (v === 2 && ((x + y) & 1)) c = acc;
+        else if (Math.abs(y - mid) <= 1 && x % 3 === 1 && x > 2 && x < w - 2) c = acc;
+        else if (Math.abs(y - mid) <= 2) c = midC;
+        out[y + 1][x + 1] = c;
+      }
+      for (let y = 0; y < h + 2; y++) for (let x = 0; x < w + 2; x++) {
+        if (!out[y][x] && (at(x - 2, y - 1) || at(x, y - 1) || at(x - 1, y - 2) || at(x - 1, y))) out[y][x] = ink;
+      }
+      return { spr: out, w: w + 2, h: h + 2, mid: mid + 1, engines, cls };
+    }
+
+    if (style === 'grid') {
+      // Lightcycle Squadron: glossy obsidian core + razor-bright neon edge outline + blazing energy circuit veins
+      const hull = pal.hull, neon = pal.neon, acc = pal.acc;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const v = m[y][x];
+        if (!v) continue;
+        const topE = !at(x, y - 1), botE = !at(x, y + 1), lftE = !at(x - 1, y), rgtE = !at(x + 1, y);
+        const border = topE || botE || lftE || rgtE;
+        let c = hull[0];
+        if (v === 5) c = acc[3];
+        else if (v === 4) c = acc[3];
+        else if (x >= w - 2 && Math.abs(y - mid) <= 1) c = neon[2];
+        else if (topE) c = neon[2];
+        else if (border) c = neon[1];
+        else if (v === 2) c = (y === mid) ? acc[2] : neon[1];
+        else if (y === mid && x > 2 && x < w - 2) c = acc[2];
+        else if (((x - y) & 7) === 2) c = hull[2];
+        else if (y < mid) c = hull[1];
+        out[y + 1][x + 1] = c;
+      }
+      // 1-cell tinted cyber-void separator outline so neon rims pop razor-sharp over gridlines & landmarks
+      for (let y = 0; y < h + 2; y++) for (let x = 0; x < w + 2; x++) {
+        if (!out[y][x] && (at(x - 2, y - 1) || at(x, y - 1) || at(x - 1, y - 2) || at(x - 1, y))) out[y][x] = ink;
+      }
+      return { spr: out, w: w + 2, h: h + 2, mid: mid + 1, engines, cls };
+    }
+
+    // Standard shaded cylindrical hulls (lit cleanly from above-left)
+    const hull = pal.hull, trim = pal.trim, glass = pal.glass;
+    for (let x = 0; x < w; x++) {
+      let top = -1, bot = -1;
+      for (let y = 0; y < h; y++) if (m[y][x]) { if (top < 0) top = y; bot = y; }
+      if (top < 0) continue;
+      const span = Math.max(1, bot - top), mids = x > w * 0.18 && x < w * 0.78;
+      for (let y = top; y <= bot; y++) {
+        const v = m[y][x];
+        if (!v) continue;
+        let c;
+        if (v === 4) c = y === top ? hull[1] : hull[0];
+        else if (v === 5) c = (!at(x, y - 1) || y < mid) ? glass[2] : glass[1];
+        else if (v === 2) {
+          const q = (y - top) / span;
+          c = !at(x, y - 1) || q < 0.25 ? trim[2] : q < 0.72 ? trim[1] : trim[0];
+        } else {
+          const q = (y - top) / span;
+          c = !at(x, y - 1) ? hull[3] : q < 0.26 ? hull[2] : q < 0.66 ? hull[1] : hull[0];
+          if (mids && y === top + 1 && span >= 4) c = hull[3];
+        }
+        out[y + 1][x + 1] = c;
+      }
+    }
+    // 1-cell ambient-tinted outline (NEVER neutral #000000!)
+    for (let y = 0; y < h + 2; y++) for (let x = 0; x < w + 2; x++) {
+      if (!out[y][x] && (at(x - 2, y - 1) || at(x, y - 1) || at(x - 1, y - 2) || at(x - 1, y))) out[y][x] = ink;
+    }
+    return { spr: out, w: w + 2, h: h + 2, mid: mid + 1, engines, cls };
+  }
+
+  // Build small pre-shaded faceted asteroid sprite for Asteroid Field landmark.
+  function buildAsteroid(R, rad, ramp, ink) {
+    const s = rad * 2 + 3, cx = rad + 1, cy = rad + 1;
+    const m = Array.from({ length: s }, () => new Uint8Array(s));
+    const a0 = R.range(0, U.TAU), a1 = R.range(0, U.TAU);
+    for (let y = 1; y < s - 1; y++) for (let x = 1; x < s - 1; x++) {
+      const dx = x - cx, dy = y - cy, ang = Math.atan2(dy, dx);
+      const r = rad * (0.82 + 0.18 * Math.sin(ang * 3 + a0) + 0.1 * Math.cos(ang * 5 + a1));
+      if (dx * dx + dy * dy <= r * r) m[y][x] = 1;
+    }
+    const out = Array.from({ length: s }, () => new Uint32Array(s));
+    for (let y = 1; y < s - 1; y++) for (let x = 1; x < s - 1; x++) {
+      if (!m[y][x]) continue;
+      const lit = (-(x - cx) * 0.6 - (y - cy) * 0.8) / Math.max(1, rad);
+      out[y][x] = lit > 0.35 ? ramp[3] : lit > -0.05 ? ramp[2] : lit > -0.45 ? ramp[1] : ramp[0];
+    }
+    for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+      if (!out[y][x] && ((y > 0 && m[y - 1][x]) || (y + 1 < s && m[y + 1][x]) || (x > 0 && m[y][x - 1]) || (x + 1 < s && m[y][x + 1]))) out[y][x] = ink;
+    }
+    return { spr: out, w: s, h: s };
+  }
+
+  // Fast integer-bounded sprite blit (flip mirrors horizontally)
+  function flBlit(d, n, spr, w, h, x0, y0, flip) {
+    const ix = Math.round(x0), iy = Math.round(y0);
+    const sy0 = Math.max(0, -iy), sy1 = Math.min(h, n - iy);
+    const sx0 = Math.max(0, -ix), sx1 = Math.min(w, n - ix);
+    for (let y = sy0; y < sy1; y++) {
+      const row = spr[y], dst = (iy + y) * n + ix;
+      if (flip) {
+        for (let x = sx0; x < sx1; x++) { const c = row[w - 1 - x]; if (c) d[dst + x] = c; }
+      } else {
+        for (let x = sx0; x < sx1; x++) { const c = row[x]; if (c) d[dst + x] = c; }
+      }
+    }
+  }
+
+  // Crisp 1-cell ring into packed buffer
+  function flRing(d, n, cx, cy, r, col) {
+    if (r < 0.7) return;
+    const steps = Math.max(12, Math.round(r * 6.5));
+    for (let i = 0; i < steps; i++) {
+      const a = i / steps * U.TAU;
+      const x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy + Math.sin(a) * r);
+      if (x >= 0 && x < n && y >= 0 && y < n) d[y * n + x] = col;
+    }
+  }
+
+  // the lab's helpers for Fleet (import-daily-issue.mjs)
+  function rareOf(g, tag, rareName, secretName) {
+    if (g.home) return { tier: 0, label: 'None', R: null };
+    const h = String(g.hash || '0x0').replace(/^0x/, '').padEnd(64, '0');
+    let s = 0x72617231;
+    for (let i = 0; i < tag.length; i++) s = Math.imul(s ^ tag.charCodeAt(i), 0x9e3779b1) >>> 0;
+    for (let i = 0; i < 64; i += 8) s = Math.imul(s ^ parseInt(h.slice(i, i + 8), 16), 0x85ebca6b) >>> 0;
+    s ^= s >>> 16; s = Math.imul(s, 0x85ebca6b) >>> 0; s ^= s >>> 13; s = Math.imul(s, 0xc2b2ae35) >>> 0;
+    const u = ((s ^ (s >>> 16)) >>> 0) / 4294967296;
+    const tier = u < 1 / 120 ? 2 : u < 5 / 120 ? 1 : 0;
+    let out = '0x';
+    for (let j = 0; j < 8; j++) {
+      s = (s + 0x9e3779b9) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      out += ((t ^ (t >>> 14)) >>> 0).toString(16).padStart(8, '0');
+    }
+    return { tier, label: tier === 2 ? 'Secret · ' + secretName : tier === 1 ? 'Rare · ' + rareName : 'None', R: P.rngFromHash(out) };
+  }
+  function extraOf(g, tag) {
+    const h = String(g.hash || '0x0').replace(/^0x/, '').padEnd(64, '0');
+    let s = 0x65787431;
+    for (let i = 0; i < tag.length; i++) s = Math.imul(s ^ tag.charCodeAt(i), 0x9e3779b1) >>> 0;
+    for (let i = 0; i < 64; i += 8) s = Math.imul(s ^ parseInt(h.slice(i, i + 8), 16), 0x85ebca6b) >>> 0;
+    let out = '0x';
+    for (let j = 0; j < 8; j++) {
+      s = (s + 0x9e3779b9) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      out += ((t ^ (t >>> 14)) >>> 0).toString(16).padStart(8, '0');
+    }
+    return P.rngFromHash(out);
+  }
   P.addPixel({
-    name: 'Fleet', seed: 1, fam: 'Sprites', sizes: [80, 100], fps: 12,
-    recipe: 'Ships drawn by the dice: tapered hulls, swept wings, fins and canopies, each shaded from one palette and lit from above, crossing three depths of stars. A convoy, a patrol turning at the edges, or two squadrons trading fire.',
+    name: 'Fleet', countTraits: ["Formation","Livery","Rare Find"], seed: 1, fam: 'Sprites', sizes: [80, 100], fps: 12,
+    interactive: 'Tap anywhere to fire a flare salvo and summon a dart escort; hold and drag to deploy a steering beacon that bends the fleet.',
+    recipe: 'Starship armadas built to one light: flagships, cruisers, interceptors and twin-hull carriers crossing ringed worlds, orbital arcs, asteroid belts and dawn cloud decks in V-wedge, convoy, skirmish, patrol or warp formations.',
     make(R, U, g) {
-      const { n, d } = g, sc = scheme(R, ['Sweetie', 'Pico', 'Ember', 'Ice', 'Dusk', 'Neon']), mode = R.pick(['convoy', 'convoy', 'patrol', 'skirmish']);
-      const glass = [hex('#1d3a6b'), hex('#41a6f6'), hex('#c4fbff')], space = R.bool(0.7) ? BLACK : sc.ground[0];
-      const stars = Array.from({ length: Math.round(n * n / 60) }, () => ({ x: R.range(0, n), y: R.int(0, n - 1), z: R.pick([0.12, 0.3, 0.7]) }));
-      const planet = R.bool(0.5) ? { x: R.range(0.1, 0.9) * n, y: R.pick([-0.15, 1.1]) * n, r: R.range(0.25, 0.45) * n, ramp: R.pick(sc.ramps) } : null;
-      const flame = [WHITE, hex('#ffec27'), hex('#ffa300'), hex('#ff004d')];
-      const ship = (side) => {
-        const L = R.pick([16, 20, 24, 28, 32, 36].map(v => Math.round(v * n / 100))), ramp = R.pick(sc.ramps), accent = R.pick(sc.ramps);
-        const s = shipSprite(R, L, ramp, accent, glass);
-        // the first fleet starts on screen (new ships still fly in from the edges)
-        return Object.assign(s, { x: R.range(0, n - s.w), y: R.range(2, n - s.h - 2), v: (0.25 + 6 / L) * R.range(0.6, 1) * side, bob: R.range(0, 6), side, cool: R.int(0, 30) });
+      const { n, d } = g, inp = g.input, scN = n / 100;
+      const leg = legOf(g, 'Fleet', ['Quicksilver Vanguard', 'Lightcycle Squadron', 'Abyssal Armada']);
+      T(g, 'Edition', leg ? 'Legendary · ' + leg.name : 'Standard');
+
+      const wchoose = (rng, home, opts) => { const v = wpick(rng, opts); return g.home ? home : v; };
+
+      // Standard traits rolled cleanly from R (never shifted by leg)
+      const sectorName = wchoose(R, 'Deep Orbit', [['Deep Orbit', 22], ['Solar Dawn', 22], ['Crimson Nebula', 20], ['Emerald Drift', 19], ['Amber Dust', 17]]);
+      const formName = wchoose(R, 'V-Wedge', [['V-Wedge', 24], ['Convoy', 22], ['Skirmish', 22], ['Patrol', 18], ['Warp Jump', 14]]);
+      const markName = wchoose(R, 'Ringed World', [['Ringed World', 24], ['Twin Moons', 20], ['Nebula Rift', 18], ['Orbital Ring', 15], ['Asteroid Field', 12], ['Cloud Horizon', 11]]);
+      const livName = wchoose(R, 'Ivory & Crimson', [['Ivory & Crimson', 24], ['Cobalt & Gold', 22], ['Steel & Amber', 20], ['Ochre & Teal', 18], ['Obsidian & Rose', 10], ['Gilded White', 6]]);
+
+      let sec = FL_SECTORS[sectorName];
+      let liv = FL_LIVERIES[livName];
+      let style = 'std';
+      let ink = sec.ink;
+      let flame = sec.flame;
+      let boltA = sec.boltA, boltB = sec.boltB;
+      let activeForm = formName;
+
+      // Legendary configuration (all sub-traits drawn strictly from leg.R)
+      let legCfg = null;
+      if (leg) {
+        const LR = leg.R;
+        if (leg.id === 0) {
+          // 0: Quicksilver Vanguard (Metal: Liquid Mercury Chrome hulls, razor speculars & dark obsidian space)
+          style = 'chrome';
+          const alloy = wpick(LR, [['Liquid Mercury', 38], ['Solar Titanium', 34], ['Prism Chrome', 28]]);
+          const backdrop = wpick(LR, [['Eclipse Ring', 36], ['Chrome Horizon', 34], ['Starburst Rift', 30]]);
+          const wake = wpick(LR, [['Mercury Beads', 38], ['Specular Streaks', 32], ['Glint Slipstream', 30]]);
+          activeForm = wpick(LR, [['V-Wedge', 42], ['Convoy', 30], ['Skirmish', 28]]);
+          const flipScene = LR.bool(0.5);
+          T(g, 'Alloy', alloy); T(g, 'Backdrop', backdrop); T(g, 'Wake', wake); T(g, 'Formation', activeForm);
+          const chSets = {
+            'Liquid Mercury': {
+              sky: flPal(['#040710', '#070c1a', '#0c1428', '#131e38']),
+              ink: hex('#03050d'),
+              dark: hex('#141e32'), band: hex('#344664'), mid: hex('#7a92b6'), hi: hex('#cedff4'), spec: hex('#f7fcff'),
+              bounce: hex('#4ea6dc'),
+              acc: flPal(['#16446e', '#349ae0', '#86e6ff', '#f2fdff']),
+              glass: flPal(['#091428', '#2a6ea6', '#b2f0ff']),
+              stars: flPal(['#384a6c', '#7c96be', '#d8e8ff', '#ffffff']),
+            },
+            'Solar Titanium': {
+              sky: flPal(['#080610', '#100c1c', '#1a132a', '#261c3a']),
+              ink: hex('#06040c'),
+              dark: hex('#221828'), band: hex('#5a423e'), mid: hex('#ad9068'), hi: hex('#eed8a6'), spec: hex('#fffdf0'),
+              bounce: hex('#dc943c'),
+              acc: flPal(['#783410', '#d87620', '#ffca56', '#fff8d8']),
+              glass: flPal(['#160e22', '#64468a', '#f2d4ff']),
+              stars: flPal(['#5a4a68', '#a892b4', '#f4e4c4', '#fffcf0']),
+            },
+            'Prism Chrome': {
+              sky: flPal(['#060412', '#0c0820', '#140e32', '#1f1748']),
+              ink: hex('#05030e'),
+              dark: hex('#1a1436'), band: hex('#4c3474'), mid: hex('#789ccc'), hi: hex('#d8e4ff'), spec: hex('#fbfdff'),
+              bounce: hex('#d85eb8'),
+              acc: flPal(['#581c76', '#be42dc', '#72f0ff', '#f4feff']),
+              glass: flPal(['#101634', '#2c8ab8', '#baf8ff']),
+              stars: flPal(['#4a3e72', '#9288c4', '#e4e8ff', '#ffffff']),
+            },
+          };
+          const ch = chSets[alloy];
+          // Contrasting Obsidian Gunmetal chrome finish for Skirmish opposing wing
+          const rivalCh = {
+            ...ch,
+            dark: ch.ink, band: ch.dark, mid: ch.band, hi: ch.mid, spec: ch.acc[2], bounce: ch.acc[1],
+            acc: [ch.dark, ch.band, ch.hi, ch.spec],
+          };
+          liv = ch; ink = ch.ink;
+          flame = ch.acc;
+          boltA = ch.spec; boltB = ch.acc[2];
+          const horY = Math.round(n * 0.74);
+          legCfg = { id: 0, alloy, backdrop, wake, flipScene, ch, rivalCh, horY };
+        } else if (leg.id === 1) {
+          // 1: Lightcycle Squadron (Tron-like pitch-dark cyber void, glowing perspective grid floor & light-ribbons)
+          style = 'grid';
+          const circuit = wpick(LR, [['Cyan & Amber', 38], ['Amber & Cyan', 34], ['Violet & Ice', 28]]);
+          const arena = wpick(LR, [['Cyber Sun', 34], ['Recognizer Arch', 33], ['Data Spire', 33]]);
+          const lightwall = wpick(LR, [['Stepped Walls', 34], ['Solid Ribbons', 33], ['Pulse Trails', 33]]);
+          activeForm = wpick(LR, [['V-Wedge', 42], ['Skirmish', 33], ['Convoy', 25]]);
+          const arenaFlip = LR.bool(0.5);
+          const horRatio = LR.range(0.61, 0.67);
+          T(g, 'Circuit', circuit); T(g, 'Arena', arena); T(g, 'Lightwall', lightwall); T(g, 'Formation', activeForm);
+          const grSets = {
+            'Cyan & Amber': {
+              sky: flPal(['#040712', '#060c1d', '#09132b', '#0d1d3e']),
+              floor: flPal(['#040814', '#071022', '#0a1830']),
+              grid: flPal(['#0c3e5e', '#1488b8', '#42deff', '#dcfcff']),
+              hull: flPal(['#070c1c', '#111e38', '#243e68']),
+              neon: flPal(['#1494c8', '#42e4ff', '#e8fdff']),
+              acc: flPal(['#8c2a0c', '#ea6216', '#ffae38', '#fff4d0']),
+              ink: hex('#040712'),
+            },
+            'Amber & Cyan': {
+              sky: flPal(['#080410', '#10081a', '#1a0d26', '#28132c']),
+              floor: flPal(['#090512', '#120a1c', '#1e1026']),
+              grid: flPal(['#662810', '#c8581a', '#ff9e36', '#fff2cc']),
+              hull: flPal(['#100918', '#1e122c', '#3a2446']),
+              neon: flPal(['#c8581a', '#ff9e36', '#fff2cc']),
+              acc: flPal(['#0c4c6e', '#1cb8ea', '#76f2ff', '#ecfeff']),
+              ink: hex('#080410'),
+            },
+            'Violet & Ice': {
+              sky: flPal(['#060412', '#0c0820', '#160e34', '#241648']),
+              floor: flPal(['#070514', '#100a26', '#1a113a']),
+              grid: flPal(['#521a76', '#a834dc', '#f26eff', '#ffe8ff']),
+              hull: flPal(['#0d081e', '#1a1236', '#342460']),
+              neon: flPal(['#a834dc', '#f26eff', '#ffecff']),
+              acc: flPal(['#0c4a6c', '#20bae8', '#82f4ff', '#ecfeff']),
+              ink: hex('#060412'),
+            },
+          };
+          const gr = grSets[circuit];
+          const rivalGr = { hull: gr.hull, neon: [gr.acc[1], gr.acc[2], gr.acc[3]], acc: [gr.grid[0], gr.grid[1], gr.grid[2], gr.grid[3]] };
+          liv = { hull: gr.hull, neon: gr.neon, acc: gr.acc };
+          ink = gr.ink;
+          flame = [gr.acc[0], gr.acc[1], gr.acc[2], gr.acc[3]];
+          boltA = gr.acc[2]; boltB = gr.neon[1];
+          const horY = Math.round(n * horRatio);
+          const floorH = Math.max(1, n - 1 - horY);
+          const gridRowCol = new Uint32Array(n);
+          for (let y = horY + 1; y < n; y++) {
+            const f0 = (y - horY) / floorH;
+            gridRowCol[y] = f0 > 0.48 ? gr.grid[2] : f0 > 0.16 ? gr.grid[1] : gr.grid[0];
+          }
+          legCfg = { id: 1, circuit, arena, lightwall, gr, rivalGr, horY, floorH, arenaFlip, gridRowMask: new Uint8Array(n), gridRowCol };
+        } else {
+          // 2: Abyssal Armada
+          style = 'abyssal';
+          const glow = wpick(LR, [['Cyan & Violet', 40], ['Coral & Gold', 35], ['Seafoam & Aqua', 25]]);
+          const depths = wpick(LR, [['Light Shafts', 38], ['Thermal Vents', 32], ['Spore Bloom', 30]]);
+          const wake = wpick(LR, [['Plasma Tendrils', 38], ['Spore Wake', 32], ['Sonar Rings', 30]]);
+          activeForm = wpick(LR, [['V-Wedge', 45], ['Convoy', 30], ['Patrol', 25]]);
+          T(g, 'Glow', glow); T(g, 'Depths', depths); T(g, 'Wake', wake); T(g, 'Formation', activeForm);
+          const abSets = {
+            'Cyan & Violet': {
+              sky: flPal(['#040816', '#070f26', '#0b183a', '#10224e', '#162e62']),
+              shaft: flPal(['#0c1d44', '#143064', '#1e4884']),
+              mem: hex('#0e2246'), mid: hex('#226498'), rim: hex('#56e6ff'), acc: hex('#d868ff'), core: hex('#dffcff'),
+              ink: hex('#040714'), vent: hex('#7a32b4'),
+            },
+            'Coral & Gold': {
+              sky: flPal(['#061018', '#0a1a26', '#102636', '#183448', '#22465c']),
+              shaft: flPal(['#122e40', '#1c445a', '#2a5e76']),
+              mem: hex('#261828'), mid: hex('#8a3846'), rim: hex('#ff8268'), acc: hex('#ffd466'), core: hex('#fff2d4'),
+              ink: hex('#050d14'), vent: hex('#d45c44'),
+            },
+            'Seafoam & Aqua': {
+              sky: flPal(['#051014', '#081a20', '#0d2830', '#143842', '#1c4a56']),
+              shaft: flPal(['#0e303a', '#184854', '#246672']),
+              mem: hex('#0c2a30'), mid: hex('#227468'), rim: hex('#7cf0a4'), acc: hex('#5cd8ff'), core: hex('#e4fff4'),
+              ink: hex('#040c10'), vent: hex('#2ea488'),
+            },
+          };
+          const ab = abSets[glow];
+          liv = ab; ink = ab.ink;
+          flame = [ab.mid, ab.acc, ab.rim, ab.core];
+          boltA = ab.rim; boltB = ab.acc;
+          legCfg = { id: 2, glow, depths, wake, ab };
+        }
+      }
+      let rf = null, navBeacon = null, shieldOpt = null, rfData = null, extraData = null;
+      if (!leg) {
+        T(g, 'Sector', sectorName);
+        T(g, 'Formation', formName);
+        T(g, 'Landmark', markName);
+        T(g, 'Livery', livName);
+        rf = rareOf(g, 'Fleet', 'Icy Comet', 'Space Whale');
+        T(g, 'Rare Find', rf.label);
+        const E = extraOf(g, 'Fleet');
+        navBeacon = g.home ? 'Wingtip Strobe' : wpick(E, [['Wingtip Strobe', 26], ['Relay Buoys', 22], ['Jump Gate', 20], ['Meteor Shower', 18], ['Signal Array', 14]]);
+        shieldOpt = g.home ? 'Hull Bare' : wpick(E, [['Hull Bare', 28], ['Amber Aegis', 20], ['Ion Halo', 20], ['Twin Drones', 18], ['Gold Pennant', 14]]);
+        T(g, 'Nav Beacon', navBeacon);
+        T(g, 'Shielding', shieldOpt);
+        extraData = {
+          gateX: Math.round(n * (E.bool(0.5) ? 0.16 : 0.84)),
+          gateY: Math.round(n * (markName === 'Cloud Horizon' ? 0.20 : E.bool(0.5) ? 0.18 : 0.80)),
+          buoys: [
+            { x: Math.round(n * 0.14), y: Math.round(n * 0.16), ph: 0 },
+            { x: Math.round(n * 0.52), y: Math.round(n * (markName === 'Cloud Horizon' ? 0.12 : 0.88)), ph: 2.1 },
+            { x: Math.round(n * 0.86), y: Math.round(n * 0.22), ph: 4.2 },
+          ],
+          meteors: Array.from({ length: 3 }, (_, i) => ({ x0: E.range(0.18, 0.95) * n, y0: E.range(0.06, 0.36) * n, ph: i * 19 + E.int(0, 11) })),
+          satY: Math.round(n * (markName === 'Cloud Horizon' ? 0.15 : 0.85)),
+          satDir: E.bool(0.5) ? 1 : -1,
+        };
+        if (rf.tier === 1) {
+          rfData = {
+            x0: rf.R.range(0.62, 0.88) * n,
+            y0: rf.R.range(0.12, 0.26) * n,
+            dir: rf.R.bool(0.5) ? -1 : 1,
+            tailLen: Math.round(n * 0.24),
+          };
+        } else if (rf.tier === 2) {
+          const lane = markName === 'Cloud Horizon' ? 0.14 : (rf.R.bool(0.5) ? 0.14 : 0.82);
+          rfData = {
+            x0: rf.R.range(0.22, 0.72) * n,
+            y0: Math.round(n * lane),
+            dir: rf.R.bool(0.5) ? 1 : -1,
+            ph: rf.R.range(0, U.TAU),
+          };
+        }
+      }
+
+      // ---------- Precompute static background layer (0.01 ms copy per frame!) ----------
+      const bg = new Uint32Array(n * n);
+      const putBg = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < n && y >= 0 && y < n) bg[y * n + x] = c; };
+
+      const fillSkyGrad = (ramp, invert) => {
+        const k = ramp.length - 1;
+        for (let y = 0; y < n; y++) {
+          const tY = invert ? (1 - y / (n - 1)) : (y / (n - 1));
+          const v = tY * (k + 0.6) - 0.3, b = Math.floor(v), f = v - b;
+          const row = y * n;
+          for (let x = 0; x < n; x++) {
+            const idx = Math.max(0, Math.min(k, f > 0.65 && (f - 0.65) / 0.35 > X.dith4(x, y) ? b + 1 : b));
+            bg[row + x] = ramp[idx];
+          }
+        }
       };
-      const count = R.int(3, 5);
-      g.trait('Palette', sc.name); g.trait('Formation', cap(mode)); g.trait('Ships', count); g.trait('Planet', planet ? 'Yes' : 'None'); g.trait('Space', space === BLACK ? 'Black' : 'Tinted');
-      const fleet = Array.from({ length: count }, (_, i) => ship(mode === 'skirmish' ? (i & 1 ? -1 : 1) : 1)).sort((a, b) => a.w - b.w);
-      const bolts = [], booms = [];
-      return (t, dt, f) => {
-        d.fill(space);
-        for (const s of stars) {
-          s.x -= s.z * (mode === 'patrol' ? 0.3 : 1); if (s.x < 0) { s.x += n; s.y = R.int(0, n - 1); }
-          X.put(g, s.x, s.y, s.z > 0.5 ? WHITE : s.z > 0.2 ? 0xffa0a0a0 : 0xff505050);
-        }
-        if (planet) {
-          const { x: px, y: py, r, ramp } = planet;
-          for (let y = Math.max(0, Math.floor(py - r)); y < Math.min(n, py + r); y++) for (let x = Math.max(0, Math.floor(px - r)); x < Math.min(n, px + r); x++) {
-            const dx = (x + 0.5 - px) / r, dy = (y + 0.5 - py) / r, q = dx * dx + dy * dy;
+
+      const drawDiscBg = (cx, cy, rad, ramp, lx, ly, banded) => {
+        const y0 = Math.max(0, Math.floor(cy - rad)), y1 = Math.min(n - 1, Math.ceil(cy + rad));
+        const x0 = Math.max(0, Math.floor(cx - rad)), x1 = Math.min(n - 1, Math.ceil(cx + rad));
+        for (let y = y0; y <= y1; y++) {
+          const dy = (y + 0.5 - cy) / rad, row = y * n;
+          for (let x = x0; x <= x1; x++) {
+            const dx = (x + 0.5 - cx) / rad, q = dx * dx + dy * dy;
             if (q > 1) continue;
-            const lit = -dx * 0.6 - dy * 0.5 + Math.sqrt(1 - q) * 0.6, band = Math.sin((dy + Math.sin(dx * 3) * 0.08) * 14) * 0.15;
-            const v = lit + band + (X.dith4(x, y) - 0.5) * 0.35;
-            d[y * n + x] = v > 0.55 ? ramp[2] : v > 0.15 ? ramp[1] : v > -0.25 ? ramp[0] : sc.ground[1];
+            const z = Math.sqrt(1 - q);
+            let lit = dx * lx + dy * ly + z * 0.52;
+            if (banded) lit += Math.sin((dy + Math.sin(dx * 2.5) * 0.08) * 13) * 0.14;
+            const v = lit + (X.dith4(x, y) - 0.5) * 0.26;
+            const k = ramp.length - 1;
+            const idx = Math.max(0, Math.min(k, Math.floor((v + 0.55) * (k + 0.6) / 1.35)));
+            bg[row + x] = ramp[idx];
           }
         }
-        for (const s of fleet) {
-          if (mode === 'patrol' && (s.x > n - s.w - 2 && s.v > 0 || s.x < 2 && s.v < 0) && R() < 0.05) s.v = -s.v;
-          s.x += s.v;
-          if (s.v > 0 && s.x > n + 4) Object.assign(s, ship(s.side), { x: -s.w - R.range(0, 20) });
-          if (s.v < 0 && s.x < -s.w - 4) Object.assign(s, ship(s.side), { x: n + R.range(0, 20) });
-          const flip = s.v < 0, x0 = Math.round(s.x), y0 = Math.round(s.y + Math.sin(t * 0.8 + s.bob));
-          blit(g, s.spr, x0, y0, flip);
-          const len = 2 + ((f + s.bob * 3 | 0) & 1) + (s.w > 20 ? 1 : 0);
-          for (let k = 0; k < len; k++) {
-            const fx = flip ? x0 + s.w + k : x0 - 1 - k, c = flame[Math.min(3, k)];
-            X.put(g, fx, y0 + s.mid, c);
-            if (s.h > 9 && k < len - 1) { X.put(g, fx, y0 + s.mid - 1, flame[Math.min(3, k + 1)]); X.put(g, fx, y0 + s.mid + 1, flame[Math.min(3, k + 1)]); }
-          }
-          if (mode === 'skirmish' && --s.cool < 0 && s.x > 0 && s.x < n - s.w) {
-            s.cool = R.int(15, 40);
-            bolts.push({ x: flip ? x0 : x0 + s.w, y: y0 + s.mid, v: Math.sign(s.v) * 2.5, c: s.side > 0 ? hex('#ff004d') : hex('#00e436'), life: 60 });
+      };
+
+      const drawRingArc = (cx, cy, rx, ry, tilt, ringRamp, front, pr) => {
+        const ct = Math.cos(tilt), st = Math.sin(tilt);
+        const y0 = Math.max(0, Math.floor(cy - rx - 4)), y1 = Math.min(n - 1, Math.ceil(cy + rx + 4));
+        const x0 = Math.max(0, Math.floor(cx - rx - 4)), x1 = Math.min(n - 1, Math.ceil(cx + rx + 4));
+        for (let y = y0; y <= y1; y++) {
+          const row = y * n;
+          for (let x = x0; x <= x1; x++) {
+            const ox = x + 0.5 - cx, oy = y + 0.5 - cy;
+            const u = (ox * ct + oy * st) / rx, v = (-ox * st + oy * ct) / ry;
+            const rr = u * u + v * v;
+            if (rr < 0.54 || rr > 1.0) continue;
+            if (front ? v < 0 : v >= 0) continue;
+            if (!front && ox * ox + oy * oy < pr * pr) continue;
+            const band = rr > 0.82 ? ringRamp[2] : rr > 0.68 ? ringRamp[1] : ringRamp[0];
+            if ((rr > 0.74 && rr < 0.78) && ((x + y) & 1)) continue;
+            bg[row + x] = band;
           }
         }
+      };
+
+      const asteroids = [];
+
+      if (legCfg && legCfg.id === 0) {
+        // ---- Quicksilver Vanguard: Dark Obsidian Space + High-Contrast Chrome Monument ----
+        const { ch, backdrop, flipScene, horY } = legCfg;
+        fillSkyGrad(ch.sky, backdrop !== 'Chrome Horizon');
+
+        // Helper: render a mirror-polished liquid-mercury sphere into bg
+        const drawChromeOrb = (cx, cy, rad) => {
+          const y0 = Math.max(0, Math.floor(cy - rad - 1)), y1 = Math.min(n - 1, Math.ceil(cy + rad + 1));
+          const x0 = Math.max(0, Math.floor(cx - rad - 1)), x1 = Math.min(n - 1, Math.ceil(cx + rad + 1));
+          for (let y = y0; y <= y1; y++) {
+            const dy = (y + 0.5 - cy) / rad, row = y * n;
+            for (let x = x0; x <= x1; x++) {
+              const dx = (x + 0.5 - cx) / rad, q = dx * dx + dy * dy;
+              if (q > 1) continue;
+              const z = Math.sqrt(1 - q);
+              // Razor specular dot high-left, sky reflection top, sharp dark horizon equator, bounce underneath
+              const specD = (dx + 0.36) * (dx + 0.36) + (dy + 0.42) * (dy + 0.42);
+              let col;
+              if (specD < 0.065) col = ch.spec;
+              else if (specD < 0.16) col = ch.hi;
+              else if (dy < -0.10 + Math.sin(dx * 3) * 0.05) col = z > 0.55 ? ch.hi : ch.mid;
+              else if (dy < 0.16 + Math.sin(dx * 3) * 0.05) col = ch.dark;
+              else if (dy < 0.46) col = z > 0.5 ? ch.bounce : ch.band;
+              else col = ch.dark;
+              bg[row + x] = col;
+            }
+          }
+        };
+
+        if (backdrop === 'Eclipse Ring') {
+          // Massive pitch-obsidian eclipsed body with blazing liquid-chrome corona & diamond-ring flare!
+          const ecx = Math.round(n * (flipScene ? 0.74 : 0.26));
+          const ecy = Math.round(n * 0.54);
+          const er = n * 0.24;
+          const haloR = er * 1.58;
+          const y0 = Math.max(0, Math.floor(ecy - haloR)), y1 = Math.min(n - 1, Math.ceil(ecy + haloR));
+          const x0 = Math.max(0, Math.floor(ecx - haloR)), x1 = Math.min(n - 1, Math.ceil(ecx + haloR));
+          for (let y = y0; y <= y1; y++) {
+            const dy = y - ecy, row = y * n;
+            for (let x = x0; x <= x1; x++) {
+              const dx = x - ecx, dist = Math.hypot(dx, dy);
+              if (dist > haloR) continue;
+              if (dist < er - 0.9) {
+                // Pitch-dark obsidian eclipse disc with faint curved chrome reflection rim
+                const nearEdge = dist > er - 2.6 && (dx * (flipScene ? -1 : 1) + dy * -0.8) > 0;
+                bg[row + x] = nearEdge ? ch.band : ch.ink;
+              } else if (dist <= er + 1.1) {
+                // Blazing mirror-chrome corona ring
+                const hot = (dx * (flipScene ? -0.7 : 0.7) - dy * 0.7) > 0;
+                bg[row + x] = hot ? ch.spec : ch.hi;
+              } else {
+                const fHalo = 1 - (dist - er) / (haloR - er);
+                const bias = 0.72 + 0.28 * ((dx * (flipScene ? -0.7 : 0.7) - dy * 0.7) / Math.max(1, dist));
+                const q = fHalo * fHalo * bias + (X.dith4(x, y) - 0.5) * 0.24;
+                if (q > 0.56) bg[row + x] = ch.acc[2];
+                else if (q > 0.30) bg[row + x] = ch.acc[1];
+                else if (q > 0.14) bg[row + x] = ch.acc[0];
+              }
+            }
+          }
+          // Razor diamond-ring specular flare spike on upper lit rim
+          const fx = Math.round(ecx + (flipScene ? -er * 0.72 : er * 0.72));
+          const fy = Math.round(ecy - er * 0.70);
+          for (let k = -11; k <= 11; k++) {
+            const ak = Math.abs(k);
+            const c = ak <= 2 ? ch.spec : ak <= 6 ? ch.hi : ch.acc[2];
+            putBg(fx + k, fy, c);
+            putBg(fx, fy + k, c);
+            if (ak <= 5) { putBg(fx + k, fy + k, ak <= 2 ? ch.hi : ch.acc[1]); putBg(fx + k, fy - k, ak <= 2 ? ch.hi : ch.acc[1]); }
+          }
+          // Twin tiny orbiting mercury droplet moons
+          drawChromeOrb(ecx + (flipScene ? -er * 1.45 : er * 1.45), ecy + er * 0.65, Math.max(3, Math.round(n * 0.042)));
+        } else if (backdrop === 'Chrome Horizon') {
+          // Liquid-mercury mirror planetary limb across bottom 26% with razor specular sheen & reflected glow
+          // Subtle upper-sky specular light beam illuminating the horizon
+          const sunX = Math.round(n * (flipScene ? 0.28 : 0.72));
+          for (let y = 0; y < horY; y++) {
+            const row = y * n;
+            const fy = y / Math.max(1, horY);
+            for (let x = 0; x < n; x++) {
+              const dx = Math.abs(x - sunX) / (n * 0.42);
+              const q = fy * fy * Math.max(0, 1 - dx) + (X.dith4(x, y) - 0.5) * 0.24;
+              if (q > 0.68) bg[row + x] = ch.acc[1];
+              else if (q > 0.38) bg[row + x] = ch.acc[0];
+            }
+          }
+          // Curved liquid-chrome horizon surface
+          for (let x = 0; x < n; x++) {
+            const u = (x - n * 0.5) / (n * 0.5);
+            const curveY = Math.round(horY + u * u * n * 0.045);
+            const sunDist = Math.abs(x - sunX) / (n * 0.26);
+            for (let y = curveY; y < n; y++) {
+              const dy = y - curveY;
+              let col;
+              if (dy === 0) col = sunDist < 0.85 ? ch.spec : ch.hi;
+              else if (dy === 1) col = sunDist < 0.65 ? ch.hi : ch.mid;
+              else if (dy === 2) col = sunDist < 0.45 ? ch.acc[2] : ch.band;
+              else if (dy < 6) col = ch.dark;
+              else {
+                // Rippling liquid-mercury mirror bands + dazzling specular column under the key light
+                const wave = Math.sin(dy * 0.85 + Math.sin(x * 0.14) * 1.1);
+                const gl = Math.max(0, 1 - sunDist * (0.75 + dy * 0.04));
+                if (gl > 0.58 && (dy & 1) === 0) col = ch.spec;
+                else if (gl > 0.34 && wave > 0.0) col = ch.hi;
+                else if (gl > 0.18 && wave > 0.25) col = ch.acc[2];
+                else if (wave > 0.62) col = ch.band;
+                else col = dy > 14 ? ch.ink : ch.dark;
+              }
+              bg[y * n + x] = col;
+            }
+          }
+          // Key-star specular glint perched right on the chrome horizon
+          for (let k = -8; k <= 8; k++) {
+            const ak = Math.abs(k);
+            const c = ak <= 2 ? ch.spec : ak <= 5 ? ch.hi : ch.acc[2];
+            putBg(sunX + k, horY, c);
+            if (ak <= 5) putBg(sunX, horY + k, c);
+          }
+        } else {
+          // Starburst Rift: razor diagonal silver-chrome light-blade cutting obsidian space + floating liquid-mercury orbs
+          const slope = flipScene ? -0.58 : 0.58;
+          const off = flipScene ? 0.78 : 0.22;
+          for (let y = 0; y < n; y++) {
+            const row = y * n, v = y / n;
+            for (let x = 0; x < n; x++) {
+              const u = x / n;
+              const dist = Math.abs(v - (off + u * slope + Math.sin(u * 7.5) * 0.025));
+              if (dist < 0.16) {
+                const q = (1 - dist / 0.16);
+                const qd = q * q + (X.dith4(x, y) - 0.5) * 0.22;
+                if (dist < 0.007) bg[row + x] = ch.spec;
+                else if (dist < 0.017) bg[row + x] = ch.hi;
+                else if (qd > 0.54) bg[row + x] = ch.acc[2];
+                else if (qd > 0.30) bg[row + x] = ch.acc[1];
+                else if (qd > 0.14) bg[row + x] = ch.acc[0];
+              }
+            }
+          }
+          // Floating mirror-chrome mercury spheres catching the rift light
+          const orbs = flipScene
+            ? [[0.20, 0.24, 0.095], [0.80, 0.76, 0.072], [0.68, 0.18, 0.045]]
+            : [[0.80, 0.24, 0.095], [0.20, 0.76, 0.072], [0.32, 0.18, 0.045]];
+          for (const [ox, oy, or] of orbs) drawChromeOrb(n * ox, n * oy, Math.max(3, Math.round(n * or)));
+        }
+      } else if (legCfg && legCfg.id === 1) {
+        // ---- Lightcycle Squadron: Pitch-Dark Cyber Void + Arena Horizon + Perspective Grid Floor ----
+        const { gr, arena, horY, arenaFlip, gridRowMask } = legCfg;
+        // 1. Upper dark cyber void sky (dithered subtle glow concentrated low near horizon)
+        for (let y = 0; y < horY; y++) {
+          const tY = Math.pow(y / Math.max(1, horY - 1), 2.1);
+          const v = tY * (gr.sky.length - 0.5), b = Math.floor(v), f = v - b, row = y * n;
+          for (let x = 0; x < n; x++) {
+            const idx = Math.max(0, Math.min(gr.sky.length - 1, f > 0.55 && (f - 0.55) / 0.45 > X.dith4(x, y) ? b + 1 : b));
+            bg[row + x] = gr.sky[idx];
+          }
+        }
+        // Subtle cyber-horizon atmospheric rim right above horY
+        for (let x = 0; x < n; x++) {
+          if (horY >= 2) bg[(horY - 2) * n + x] = (x & 1) ? gr.sky[3] : gr.grid[0];
+          if (horY >= 1) bg[(horY - 1) * n + x] = gr.grid[0];
+        }
+
+        // 2. Arena Landmark rising dramatically from the cyber horizon
+        if (arena === 'Recognizer Arch') {
+          const drawArch = (cx, archW, archH, bright) => {
+            const x0 = Math.round(cx - archW * 0.5), x1 = Math.round(cx + archW * 0.5);
+            const yTop = Math.max(4, horY - archH);
+            const legW = Math.max(3, Math.round(archW * 0.20));
+            const barH = Math.max(4, Math.round(archH * 0.24));
+            const edgeC = bright ? gr.grid[2] : gr.grid[1];
+            const hotC = bright ? gr.grid[3] : gr.grid[2];
+            const ribC = bright ? gr.grid[1] : gr.grid[0];
+            for (let y = yTop; y < horY; y++) {
+              const inBar = y < yTop + barH;
+              const lean = Math.round((y - yTop) * 0.08);
+              const lx0 = x0 - lean, lx1 = x0 + legW - lean;
+              const rx0 = x1 - legW + lean, rx1 = x1 + lean;
+              for (let x = lx0; x <= rx1; x++) {
+                if (x < 0 || x >= n) continue;
+                const solid = inBar || (x <= lx1) || (x >= rx0);
+                if (!solid) continue;
+                const isOuter = y === yTop || x === lx0 || x === rx1;
+                const isInner = (!inBar && (x === lx1 || x === rx0)) || (y === yTop + barH - 1 && x > lx1 && x < rx0);
+                let col = gr.hull[0];
+                if (y === yTop) col = hotC;
+                else if (isOuter || isInner) col = edgeC;
+                else if (inBar && y === yTop + (barH >> 1) && x > x0 + 2 && x < x1 - 2) col = bright ? gr.acc[2] : ribC;
+                else if (!inBar && ((y - yTop) % 5 === 0)) col = ribC;
+                bg[y * n + x] = col;
+              }
+            }
+            // Recognizer central core slit + twin beacon pylons on top
+            if (bright) {
+              const mx = Math.round(cx), my = yTop + (barH >> 1);
+              for (let dx = -2; dx <= 2; dx++) putBg(mx + dx, my, Math.abs(dx) <= 1 ? gr.acc[3] : gr.acc[2]);
+              for (let k = 1; k <= 3; k++) { putBg(x0 + 1, yTop - k, k === 3 ? gr.acc[2] : edgeC); putBg(x1 - 1, yTop - k, k === 3 ? gr.acc[2] : edgeC); }
+            }
+          };
+          const mainX = arenaFlip ? n * 0.34 : n * 0.66;
+          const subX = arenaFlip ? n * 0.78 : n * 0.22;
+          drawArch(subX, Math.round(n * 0.22), Math.round(n * 0.20), false);
+          drawArch(mainX, Math.round(n * 0.38), Math.round(n * 0.36), true);
+        } else if (arena === 'Cyber Sun') {
+          const sunX = arenaFlip ? n * 0.36 : n * 0.62;
+          const sunR = Math.round(n * 0.23);
+          const sunY = horY - Math.round(sunR * 0.34);
+          for (let y = Math.max(2, sunY - sunR); y < horY; y++) {
+            const dy = y - sunY, row = y * n;
+            // Iconic razor-sharp cyber-sun horizontal void scanline slices widening toward the horizon
+            const visY = (y - (sunY - sunR)) / Math.max(1, horY - (sunY - sunR));
+            if (visY > 0.44 && ((y - horY) % 4 === 0 || (visY > 0.72 && (y - horY + 1) % 4 === 0))) continue;
+            for (let x = Math.max(0, Math.floor(sunX - sunR)); x <= Math.min(n - 1, Math.ceil(sunX + sunR)); x++) {
+              const dx = x - sunX, rr = dx * dx + dy * dy;
+              if (rr > sunR * sunR) continue;
+              const rim = rr > (sunR - 1.3) * (sunR - 1.3);
+              bg[row + x] = rim && dy < 0 ? gr.acc[3] : visY < 0.28 ? gr.acc[3] : visY < 0.56 ? gr.acc[2] : visY < 0.80 ? gr.acc[1] : gr.acc[0];
+            }
+          }
+          // Low angular neon-rimmed cyber mesas flanking the horizon
+          for (let x = 0; x < n; x++) {
+            const dSun = Math.abs(x - sunX) / sunR;
+            if (dSun < 0.88) continue;
+            const u = x / n;
+            const hM = Math.round(Math.max(2, (Math.abs(Math.sin(u * 9.5 + (arenaFlip ? 1.1 : 0))) * 7 + Math.abs(Math.cos(u * 19)) * 3) * Math.min(1, (dSun - 0.88) * 2.2)));
+            const topY = Math.max(4, horY - hM);
+            for (let y = topY; y < horY; y++) bg[y * n + x] = y === topY ? gr.grid[2] : (x % 7 === 0 ? gr.grid[0] : gr.hull[0]);
+          }
+        } else {
+          // Data Spire: faceted wireframe cyber-citadel peaks + blazing orbital uplink beams
+          const peaks = arenaFlip
+            ? [[0.24, 0.34, 0.16], [0.58, 0.22, 0.14], [0.80, 0.38, 0.17]]
+            : [[0.20, 0.38, 0.17], [0.46, 0.22, 0.14], [0.76, 0.34, 0.16]];
+          for (const [pxF, phF, pwF] of peaks) {
+            const px = Math.round(pxF * n), ph = Math.round(phF * n), pw = Math.round(pwF * n);
+            for (let y = Math.max(3, horY - ph); y < horY; y++) {
+              const frac = (y - (horY - ph)) / Math.max(1, ph);
+              const hw = Math.max(0, Math.round(frac * pw));
+              for (let x = Math.max(0, px - hw); x <= Math.min(n - 1, px + hw); x++) {
+                const isEdge = x === px - hw || x === px + hw || x === px;
+                const isBand = ((horY - y) % 6 === 0);
+                bg[y * n + x] = x === px && y < horY - ph + 4 ? gr.grid[3] : isEdge ? gr.grid[2] : isBand ? gr.grid[1] : (x < px ? gr.hull[1] : gr.hull[0]);
+              }
+            }
+          }
+          // Twin vertical orbital uplink laser beams shooting up from the tall spires
+          for (const [pxF, phF] of [peaks[0], peaks[2]]) {
+            const bx = Math.round(pxF * n), topSpire = Math.max(3, horY - Math.round(phF * n));
+            for (let y = 0; y < topSpire; y++) {
+              bg[y * n + bx] = (y & 3) === 0 ? gr.acc[3] : gr.acc[2];
+              if (bx > 0 && (y & 1) === 0) bg[y * n + bx - 1] = gr.grid[0];
+              if (bx < n - 1 && (y & 1) === 0) bg[y * n + bx + 1] = gr.grid[0];
+            }
+            putBg(bx, topSpire, gr.acc[3]);
+          }
+        }
+
+        // 3. Lower Perspective Floor base + razor-bright horizon beam + perspective horizontal gridlines
+        const floorH = Math.max(1, n - 1 - horY);
+        for (let y = horY; y < n; y++) {
+          const frac = (y - horY) / floorH;
+          const baseC = frac < 0.22 ? gr.floor[2] : frac < 0.58 ? gr.floor[1] : gr.floor[0];
+          const row = y * n;
+          for (let x = 0; x < n; x++) bg[row + x] = baseC;
+        }
+        // Blazing horizon beam
+        for (let x = 0; x < n; x++) {
+          bg[horY * n + x] = ((x & 3) === 0) ? gr.grid[3] : gr.grid[2];
+          if (horY + 1 < n) bg[(horY + 1) * n + x] = gr.grid[1];
+        }
+        // True perspective-spaced horizontal gridlines (tight near horizon, wide near bottom)
+        let lastGy = n + 4;
+        for (let k = 0; k < 12; k++) {
+          const gy = Math.round(horY + floorH / (1 + k * 0.48));
+          if (gy <= horY + 1 || gy >= n || lastGy - gy < 2) continue;
+          lastGy = gy;
+          gridRowMask[gy] = 1;
+          const frac = (gy - horY) / floorH;
+          const lineC = frac > 0.50 ? gr.grid[2] : frac > 0.18 ? gr.grid[1] : gr.grid[0];
+          const row = gy * n;
+          for (let x = 0; x < n; x++) bg[row + x] = lineC;
+        }
+      } else if (legCfg && legCfg.id === 2) {
+        // ---- Abyssal Armada Static Depths ----
+        const { ab, depths } = legCfg;
+        fillSkyGrad(ab.sky, true);
+        if (depths === 'Light Shafts') {
+          for (let y = 0; y < n; y++) {
+            const row = y * n, fade = Math.max(0, 1 - y / (n * 0.92));
+            for (let x = 0; x < n; x++) {
+              const u = (x - y * 0.42) / n;
+              const beam = Math.sin(u * 19) * 0.5 + 0.5;
+              const beam2 = Math.sin(u * 11 + 1.4) * 0.5 + 0.5;
+              const v = (beam * beam * 0.65 + beam2 * 0.35) * fade;
+              if (v > 0.34 + (X.dith4(x, y) - 0.5) * 0.25) bg[row + x] = v > 0.68 ? ab.shaft[2] : v > 0.48 ? ab.shaft[1] : ab.shaft[0];
+            }
+          }
+        } else if (depths === 'Thermal Vents') {
+          // Craggy abyssal volcanic chimneys along bottom with glowing mineral vents
+          const vents = [[0.20, 0.19], [0.54, 0.24], [0.83, 0.17]];
+          for (let x = 0; x < n; x++) {
+            const u = x / n;
+            let hV = 0.08 + 0.04 * Math.sin(u * 17 + 0.4) + 0.025 * Math.cos(u * 31);
+            for (const [vx, vh] of vents) {
+              const dV = Math.abs(u - vx);
+              if (dV < 0.09) hV = Math.max(hV, vh * (1 - dV / 0.09) + 0.06);
+            }
+            const topY = Math.max(n - Math.round(n * 0.28), n - Math.round(n * hV));
+            for (let y = topY; y < n; y++) bg[y * n + x] = y === topY ? ab.shaft[2] : y === topY + 1 ? ab.shaft[0] : ab.ink;
+          }
+          for (const [vxF, vhF] of vents) {
+            const vx = Math.round(vxF * n), vy = n - Math.round((vhF + 0.06) * n);
+            putBg(vx, vy, ab.core); putBg(vx - 1, vy, ab.acc); putBg(vx + 1, vy, ab.acc);
+            putBg(vx, vy - 1, ab.rim); putBg(vx, vy + 1, ab.vent);
+          }
+        } else {
+          // Spore Bloom: soft bokeh rings in deep background
+          for (let k = 0; k < 10; k++) {
+            const bx = flH32(k * 71 + 3) * n, by = flH32(k * 97 + 11) * n, br = 3 + flH32(k * 43 + 5) * 7;
+            flRing(bg, n, bx, by, br, ab.shaft[1]);
+            if (br > 5) flRing(bg, n, bx, by, br - 1, ab.shaft[0]);
+          }
+        }
+      } else {
+        // ---- Standard Sector & Celestial Landmark ----
+        fillSkyGrad(sec.sky, sectorName === 'Deep Orbit' || sectorName === 'Emerald Drift');
+        // Subtle dithered nebula ribbon across every sector for atmospheric depth
+        const nSlope = R.range(-0.45, 0.45), nOff = R.range(0.28, 0.72);
+        const nW = markName === 'Nebula Rift' ? 0.30 : 0.16;
+        for (let y = 0; y < n; y++) {
+          const row = y * n;
+          for (let x = 0; x < n; x++) {
+            const u = x / n, v = y / n;
+            const dN = Math.abs(v - (nOff + (u - 0.5) * nSlope + Math.sin(u * 6.5) * 0.06));
+            if (dN < nW) {
+              const q = 1 - dN / nW + (X.dith4(x, y) - 0.5) * 0.38;
+              if (q > 0.72) bg[row + x] = sec.neb[2];
+              else if (q > 0.45) bg[row + x] = sec.neb[1];
+              else if (q > 0.22) bg[row + x] = sec.neb[0];
+            }
+          }
+        }
+
+        if (markName === 'Ringed World') {
+          const px = g.home ? n * 0.18 : R.pick([0.16, 0.84]) * n;
+          const py = g.home ? n * 0.84 : R.pick([0.82, 0.86, 0.16]) * n;
+          const pr = n * (g.home ? 0.22 : R.range(0.18, 0.25));
+          const tilt = px < n * 0.5 ? -0.34 : 0.34;
+          drawRingArc(px, py, pr * 2.05, pr * 0.46, tilt, sec.ring, false, pr);
+          drawDiscBg(px, py, pr, sec.planet, -0.58, -0.52, true);
+          drawRingArc(px, py, pr * 2.05, pr * 0.46, tilt, sec.ring, true, pr);
+        } else if (markName === 'Twin Moons') {
+          const side = R.bool(0.5) ? 1 : -1;
+          const m1x = n * (side > 0 ? 0.20 : 0.80), m1y = n * 0.24, m1r = n * 0.15;
+          drawDiscBg(m1x, m1y, m1r, sec.planet, -0.62, -0.48, false);
+          drawDiscBg(m1x + side * n * 0.19, m1y + n * 0.10, n * 0.065, sec.ring, -0.62, -0.48, false);
+        } else if (markName === 'Orbital Ring') {
+          // Sweeping orbital megastructure arc across space with tiny lit beacons
+          const rcx = n * 0.5, rcy = n * 1.42, rRad = n * 1.18;
+          for (let x = 0; x < n; x++) {
+            const dx = x - rcx, yArc = rcy - Math.sqrt(Math.max(1, rRad * rRad - dx * dx));
+            const iy = Math.round(yArc);
+            if (iy < 3 || iy >= n - 3) continue;
+            bg[(iy - 1) * n + x] = sec.ring[2];
+            bg[iy * n + x] = sec.ring[1];
+            bg[(iy + 1) * n + x] = sec.ring[0];
+            if (x % 9 === 0) { bg[(iy - 2) * n + x] = sec.ring[2]; bg[(iy + 2) * n + x] = sec.ring[0]; }
+            if (x % 14 === 4) bg[iy * n + x] = sec.stars[3];
+          }
+        } else if (markName === 'Cloud Horizon') {
+          // Dramatic low atmospheric twilight cloud deck along bottom 26%
+          for (let x = 0; x < n; x++) {
+            const u = x / n;
+            const c1 = Math.round(n * (0.76 + 0.045 * Math.sin(u * 11 + 0.5) + 0.025 * Math.cos(u * 23)));
+            const c2 = Math.round(n * (0.84 + 0.035 * Math.sin(u * 15 + 2.2) + 0.02 * Math.sin(u * 29)));
+            for (let y = c1; y < n; y++) {
+              const q = (y - c1) / Math.max(1, n - c1);
+              let col = y === c1 ? sec.cloud[3] : q < 0.25 ? sec.cloud[2] : sec.cloud[1];
+              if (y >= c2) col = y === c2 ? sec.cloud[2] : (y - c2 < 3 ? sec.cloud[1] : sec.cloud[0]);
+              bg[y * n + x] = col;
+            }
+          }
+        } else if (markName === 'Asteroid Field') {
+          const countA = 6;
+          for (let k = 0; k < countA; k++) {
+            const rad = R.int(2, 4);
+            asteroids.push({
+              ...buildAsteroid(R, rad, sec.planet, ink),
+              x: R.range(0, n), y: R.range(n * 0.14, n * 0.86),
+              vx: -R.range(0.08, 0.22), vy: R.range(-0.02, 0.03),
+            });
+          }
+        }
+      }
+
+      // ---------- Parallax Stars / Motes (fixed array, deterministic drift) ----------
+      const starCount = style === 'grid' ? 28 : style === 'chrome' ? 44 : 54;
+      const stars = Array.from({ length: starCount }, (_, i) => ({
+        x: R.range(0, n), y: R.range(2, n - 3),
+        z: R.pick([0.14, 0.34, 0.72]),
+        ph: (i * 1.37) % U.TAU,
+        ci: i % 4,
+      }));
+
+      // ---------- Build Fleet Squadron ----------
+      const rivalLiv = FL_LIVERIES[livName === 'Cobalt & Gold' ? 'Ivory & Crimson' : 'Cobalt & Gold'];
+      const makeShip = (cls, side, x, y, speedMul, useRival) => {
+        const baseL = cls === 0 ? 30 : cls === 1 ? 21 : cls === 2 ? 13 : 24;
+        const L = Math.max(10, Math.round((baseL + R.int(-2, 2)) * scN));
+        const usePal = useRival ? (style === 'std' ? rivalLiv : style === 'grid' ? legCfg.rivalGr : style === 'chrome' ? legCfg.rivalCh : liv) : liv;
+        const s = buildFleetShip(R, cls, L, usePal, style, ink);
+        return Object.assign(s, {
+          x, y, baseY: y, vy: 0,
+          v: (0.28 + 5.5 / L) * speedMul * side,
+          bob: R.range(0, U.TAU),
+          side, cool: R.int(8, 28),
+          escort: false, life: 9999, rival: !!useRival,
+        });
+      };
+
+      const fleet = [];
+      const bgShips = [];
+      if (activeForm === 'V-Wedge') {
+        const leadY = n * 0.44;
+        fleet.push(
+          makeShip(0, 1, n * 0.44, leadY - 7 * scN, 0.88, false),
+          makeShip(1, 1, n * 0.24, leadY - 22 * scN, 0.88, false),
+          makeShip(1, 1, n * 0.24, leadY + 12 * scN, 0.88, false),
+          makeShip(2, 1, n * 0.07, leadY - 30 * scN, 0.88, false),
+          makeShip(2, 1, n * 0.07, leadY + 24 * scN, 0.88, false),
+        );
+      } else if (activeForm === 'Convoy') {
+        fleet.push(
+          makeShip(3, 1, n * 0.50, n * 0.34, 0.78, false),
+          makeShip(0, 1, n * 0.18, n * 0.56, 0.78, false),
+          makeShip(2, 1, n * 0.66, n * 0.18, 0.95, false),
+          makeShip(2, 1, n * 0.42, n * 0.74, 0.95, false),
+          makeShip(1, 1, n * 0.08, n * 0.24, 0.85, false),
+        );
+      } else if (activeForm === 'Skirmish') {
+        fleet.push(
+          makeShip(0, 1, n * 0.14, n * 0.40, 0.72, false),
+          makeShip(2, 1, n * 0.28, n * 0.20, 0.88, false),
+          makeShip(2, 1, n * 0.24, n * 0.68, 0.88, false),
+          makeShip(1, -1, n * 0.66, n * 0.36, 0.78, true),
+          makeShip(2, -1, n * 0.58, n * 0.62, 0.92, true),
+          makeShip(2, -1, n * 0.74, n * 0.18, 0.92, true),
+        );
+      } else if (activeForm === 'Patrol') {
+        fleet.push(
+          makeShip(0, 1, n * 0.40, n * 0.36, 0.86, false),
+          makeShip(1, 1, n * 0.14, n * 0.58, 0.86, false),
+          makeShip(1, -1, n * 0.62, n * 0.18, 0.82, false),
+          makeShip(2, 1, n * 0.60, n * 0.66, 0.96, false),
+        );
+        // Distant silhouette patrol pair in far background
+        bgShips.push(
+          { x: n * 0.20, y: n * 0.14, v: 0.18, w: Math.max(5, Math.round(7 * scN)) },
+          { x: n * 0.72, y: n * 0.82, v: -0.15, w: Math.max(5, Math.round(6 * scN)) },
+        );
+      } else {
+        // Warp Jump: staggered fast strike echelon
+        fleet.push(
+          makeShip(0, 1, n * 0.52, n * 0.42, 1.25, false),
+          makeShip(1, 1, n * 0.26, n * 0.22, 1.32, false),
+          makeShip(1, 1, n * 0.24, n * 0.66, 1.28, false),
+          makeShip(2, 1, n * 0.08, n * 0.44, 1.38, false),
+        );
+      }
+
+      // Pre-built dart escort template for tap summoning (never touches R at runtime!)
+      const escortSpr = buildFleetShip(R, 2, Math.max(10, Math.round(13 * scN)), liv, style, ink);
+
+      const bolts = [], booms = [], flares = [], escorts = [], spores = [];
+      let tapSeq = 0;
+      const FL_GOLD_HI = hex('#fff6c8'), FL_GOLD = hex('#ffd25a'), FL_GOLD_DK = hex('#b87420');
+      const FL_CYAN_HI = hex('#dffcff'), FL_CYAN = hex('#5ee6ff'), FL_CYAN_DK = hex('#1d7aa8');
+      const FL_RED_HI = hex('#ff6e78'), FL_WHALE_BODY = hex('#2c5288'), FL_WHALE_HI = hex('#6aa8de'), FL_WHALE_BELLY = hex('#d8eefc'), FL_WHALE_DK = hex('#142544');
+
+      // ---------- Frame Loop (fast, 100% deterministic, zero R() calls) ----------
+      return (t, dt, f) => {
+        d.set(bg);
+
+        // 1. Handle taps: immediate flare ring + homing torpedo salvo + wingman escort!
+        const taps = inp.taps();
+        for (const tp of taps) {
+          tapSeq++;
+          const tx = Math.max(3, Math.min(n - 4, tp.x * n));
+          const ty = Math.max(3, Math.min(n - 4, tp.y * n));
+          flares.push({ x: tx, y: ty, age: 0, max: 16 });
+          // Launch 2 homing bolts from nearest ships toward tap
+          const sorted = fleet.slice().sort((a, b) => ((a.x - tx) ** 2 + (a.y - ty) ** 2) - ((b.x - tx) ** 2 + (b.y - ty) ** 2));
+          for (let k = 0; k < Math.min(2, sorted.length); k++) {
+            const s = sorted[k];
+            const sx = s.v >= 0 ? s.x + s.w : s.x, sy = s.y + s.mid;
+            const dx = tx - sx, dy = ty - sy, dist = Math.max(1, Math.hypot(dx, dy));
+            bolts.push({ x: sx, y: sy, vx: dx / dist * 3.1, vy: dy / dist * 3.1, tx, ty, homing: true, c: k === 0 ? boltA : boltB, life: Math.min(28, Math.ceil(dist / 3.1) + 2), side: s.side });
+          }
+          // Summon a dart wingman escort zooming across the tap altitude (cap at 4)
+          const side = (tapSeq & 1) ? 1 : -1;
+          escorts.push({
+            spr: escortSpr.spr, w: escortSpr.w, h: escortSpr.h, mid: escortSpr.mid, engines: escortSpr.engines,
+            x: side > 0 ? -escortSpr.w + 2 : n - 2,
+            y: Math.max(3, Math.min(n - escortSpr.h - 3, ty - escortSpr.mid)),
+            v: side * 2.1, life: 70, bob: tapSeq * 1.7,
+          });
+          if (escorts.length > 4) escorts.shift();
+          // Immediate bright spark burst at tap
+          booms.push({ x: tx, y: ty, a: 0, big: true });
+        }
+
+        const steering = inp.down && inp.inside;
+        const bx = steering ? inp.x * n : 0;
+        const by = steering ? inp.y * n : 0;
+
+        // 2. Stars / Lightcycle Perspective Grid / Blueprint Radar / Abyssal Bubbles / Warp Streaks
+        if (style === 'grid') {
+          const { gr, horY, floorH, gridRowMask, gridRowCol } = legCfg;
+          const vpX = n * 0.5, gStep = Math.max(10, Math.round(n * 0.14));
+          const scroll = (t * 15 * (steering ? 1.55 : 1)) % gStep;
+          const invH = 1 / floorH, hotNode = gr.grid[3];
+          // Fast incremental 3D perspective receding longitudinal gridlines + pinpoint intersection nodes
+          for (let m = -8; m <= 8; m++) {
+            const worldX = m * gStep - scroll;
+            const xTop = vpX + worldX * 0.13;
+            const stepX = (worldX * 1.42) * invH;
+            let fx = xTop + stepX;
+            for (let y = horY + 1; y < n; y++) {
+              const nx = fx + stepX;
+              let xa = (fx + 0.5) | 0, xb = (nx + 0.5) | 0;
+              if (xa > xb) { const tmp = xa; xa = xb; xb = tmp; }
+              if (xb >= 0 && xa < n) {
+                if (xa < 0) xa = 0;
+                if (xb >= n) xb = n - 1;
+                const row = y * n, col = gridRowCol[y];
+                for (let x = xa; x <= xb; x++) d[row + x] = col;
+                if (gridRowMask[y]) d[row + ((xa + xb) >> 1)] = hotNode;
+              }
+              fx = nx;
+            }
+          }
+          // Subtle cyber-void digital motes drifting in upper sky above horizon
+          const skySpan = horY - 5, invN = 1 / n;
+          for (let i = 0; i < stars.length; i++) {
+            const s = stars[i];
+            s.x -= s.z * (steering ? 1.35 : 0.75);
+            if (s.x < 0) s.x += n;
+            const iy = ((s.y * invN * skySpan) | 0) + 2;
+            const ix = s.x | 0;
+            if (ix >= 0 && ix < n && iy >= 1 && iy < horY - 2) {
+              const tw = ((f + s.ci * 5) & 7) === 0;
+              d[iy * n + ix] = tw ? gr.neon[2] : s.z > 0.5 ? gr.grid[2] : gr.grid[0];
+            }
+          }
+        } else if (style === 'chrome') {
+          const { ch, backdrop, horY } = legCfg;
+          const maxY = backdrop === 'Chrome Horizon' ? horY - 2 : n - 2;
+          for (let i = 0; i < stars.length; i++) {
+            const s = stars[i];
+            s.x -= s.z * (steering ? 1.55 : 0.9);
+            if (s.x < 0) s.x += n;
+            const ix = s.x | 0, iy = Math.min(maxY, Math.max(1, s.y | 0));
+            if (ix < 0 || ix >= n) continue;
+            const glint = s.z > 0.5 && ((f + i * 7) % 13) < 2;
+            if (glint) {
+              // Razor 4-point diamond star-glint sparkle in obsidian void
+              d[iy * n + ix] = ch.spec;
+              if (ix > 0) d[iy * n + ix - 1] = ch.hi;
+              if (ix + 1 < n) d[iy * n + ix + 1] = ch.hi;
+              if (iy > 0) d[(iy - 1) * n + ix] = ch.hi;
+              if (iy + 1 < maxY) d[(iy + 1) * n + ix] = ch.hi;
+            } else {
+              d[iy * n + ix] = s.z > 0.5 ? ch.stars[3] : s.z > 0.25 ? ch.stars[2] : ch.stars[s.ci & 1];
+            }
+          }
+        } else if (style === 'abyssal') {
+          const ab = legCfg.ab;
+          if (legCfg.depths === 'Thermal Vents') {
+            // Rising luminous micro-bubble streams above each seabed vent chimney
+            for (const [vxF, vhF] of [[0.20, 0.19], [0.54, 0.24], [0.83, 0.17]]) {
+              const vx = Math.round(vxF * n), vy0 = n - Math.round((vhF + 0.07) * n);
+              for (let k = 0; k < 5; k++) {
+                const age = ((t * 9 + k * 5.2 + vxF * 13) % 26);
+                const by = Math.round(vy0 - age * 1.1);
+                const bx = Math.round(vx + Math.sin(age * 0.55 + k) * 1.5);
+                if (bx >= 0 && bx < n && by >= 0 && by < n) d[by * n + bx] = age < 7 ? ab.core : age < 16 ? ab.rim : ab.mid;
+              }
+            }
+          }
+          for (const s of stars) {
+            s.x -= s.z * 0.35; s.y -= s.z * 0.22;
+            if (s.x < 0) s.x += n; if (s.y < 0) s.y += n;
+            const ix = Math.round(s.x), iy = Math.round(s.y);
+            if (ix >= 0 && ix < n && iy >= 0 && iy < n) {
+              const tw = ((f + s.ci * 3) & 7) === 0;
+              d[iy * n + ix] = tw ? ab.core : s.z > 0.5 ? ab.rim : s.z > 0.25 ? ab.mid : ab.shaft[1];
+            }
+          }
+        } else {
+          // Standard starfield + Warp Jump slipstream streaks
+          const warp = activeForm === 'Warp Jump';
+          for (const s of stars) {
+            s.x -= s.z * (warp ? 3.2 : activeForm === 'Patrol' ? 0.45 : 1.05) * (steering ? 1.35 : 1);
+            if (s.x < 0) { s.x += n; s.y = 2 + Math.floor(flH32(f * 31 + s.ci * 97 + Math.round(s.ph * 100)) * (n - 4)); }
+            const ix = Math.round(s.x), iy = Math.round(s.y);
+            if (iy < 0 || iy >= n) continue;
+            const col = s.z > 0.5 ? sec.stars[3] : s.z > 0.25 ? sec.stars[2] : sec.stars[s.ci & 1];
+            if (warp) {
+              const slen = s.z > 0.5 ? 7 : s.z > 0.25 ? 4 : 2;
+              for (let k = 0; k < slen; k++) { const xx = ix + k; if (xx >= 0 && xx < n) d[iy * n + xx] = k === 0 ? sec.stars[3] : col; }
+            } else if (ix >= 0 && ix < n) {
+              d[iy * n + ix] = ((f + s.ci * 5) % 19 === 0 && s.z > 0.5) ? sec.stars[3] : col;
+            }
+          }
+        }
+
+        // 3. Mid-layer drifting asteroids or distant patrol silhouettes
+        for (const a of asteroids) {
+          a.x += a.vx; a.y += a.vy;
+          if (a.x < -a.w) a.x = n + 2;
+          if (a.y < 4) a.y = n - 6; if (a.y > n - 6) a.y = 4;
+          flBlit(d, n, a.spr, a.w, a.h, a.x, a.y, false);
+        }
+        for (const bs of bgShips) {
+          bs.x += bs.v;
+          if (bs.v > 0 && bs.x > n + 6) bs.x = -bs.w - 4;
+          if (bs.v < 0 && bs.x < -bs.w - 6) bs.x = n + 4;
+          const bx0 = Math.round(bs.x), by0 = Math.round(bs.y);
+          for (let k = 0; k < bs.w; k++) {
+            const xx = bx0 + k;
+            if (xx >= 0 && xx < n && by0 >= 0 && by0 < n) d[by0 * n + xx] = sec.neb[2];
+          }
+          if (bx0 - (bs.v > 0 ? 1 : -bs.w) >= 0 && bx0 - (bs.v > 0 ? 1 : -bs.w) < n && by0 >= 0 && by0 < n) {
+            d[by0 * n + (bs.v > 0 ? bx0 - 1 : bx0 + bs.w)] = flame[2];
+          }
+        }
+
+        // 4. Update & draw Fleet ships + Edition wakes/callouts/tendrils
+        const lead = fleet[0];
+        for (let si = 0; si < fleet.length; si++) {
+          const s = fleet[si];
+          // Steering beacon pulls formation smoothly toward pointer altitude & boosts speed
+          if (steering) {
+            const targetY = Math.max(3, Math.min(n - s.h - 3, by + (s.baseY - lead.baseY) * 0.85 - s.mid));
+            s.y += (targetY - s.y) * 0.14;
+            const pullX = (bx - (s.x + s.w * 0.5)) * 0.018;
+            s.x += s.v * 1.15 + pullX;
+          } else {
+            s.y += (s.baseY - s.y) * 0.04;
+            if (activeForm === 'Patrol' && ((s.x > n - s.w - 3 && s.v > 0) || (s.x < 3 && s.v < 0))) s.v = -s.v;
+            s.x += s.v;
+          }
+
+          if (s.v > 0 && s.x > n + 5) s.x = -s.w - 4;
+          if (s.v < 0 && s.x < -s.w - 5) s.x = n + 4;
+
+          const flip = s.v < 0;
+          const x0 = Math.round(s.x), y0 = Math.round(s.y + Math.sin(t * 1.1 + s.bob) * 1.1);
+
+          // Edition-specific trailing wakes drawn behind ship
+          if (style === 'chrome') {
+            const { ch, wake, backdrop, horY } = legCfg;
+            const dir = flip ? 1 : -1;
+            const tailX = flip ? x0 + s.w - 1 : x0;
+            const wLen = (s.cls === 0 ? 24 : s.cls === 1 ? 18 : 13) + (steering ? 6 : 0);
+            if (wake === 'Mercury Beads') {
+              // Coalescing liquid-mercury mirror droplets trailing off stern & wingtips!
+              const beads = s.cls === 0 ? 5 : 4;
+              for (let b = 0; b < beads; b++) {
+                const dist = 3 + b * 4 + ((f + si + b) & 1);
+                const bx0 = tailX + dir * dist;
+                const by0 = y0 + s.mid + Math.round(Math.sin(t * 4.5 + b * 1.4 + s.bob) * (b < 2 ? 0.6 : 1.4));
+                if (bx0 < 1 || bx0 >= n - 1 || by0 < 1 || by0 >= n - 1) continue;
+                if (b < 2 && s.cls <= 1) {
+                  // 3x3 mirror-chrome droplet with dark core & razor white top-left specular
+                  d[by0 * n + bx0] = ch.hi;
+                  d[(by0 - 1) * n + bx0] = ch.spec;
+                  d[(by0 + 1) * n + bx0] = ch.dark;
+                  d[by0 * n + bx0 - 1] = ch.mid;
+                  d[by0 * n + bx0 + 1] = ch.bounce;
+                } else {
+                  d[by0 * n + bx0] = b === 2 ? ch.spec : ch.hi;
+                  d[(by0 + 1) * n + bx0] = ch.band;
+                }
+              }
+            } else if (wake === 'Specular Streaks') {
+              // Razor-sharp needle-thin silver/white contrail ribbons with travelling chrome glint pulses
+              for (const ey of s.engines) {
+                const wy = y0 + ey;
+                if (wy < 0 || wy >= n) continue;
+                const row = wy * n;
+                for (let k = 0; k < wLen; k++) {
+                  const wx = tailX + dir * k;
+                  if (wx < 0 || wx >= n) continue;
+                  const pulse = ((k - f * 2 + si * 5) & 7) === 0;
+                  d[row + wx] = (k < 4 || pulse) ? ch.spec : k < wLen * 0.55 ? ch.hi : k < wLen * 0.8 ? ch.acc[2] : ch.band;
+                }
+              }
+            } else {
+              // Glint Slipstream: chrome Mach-cone shockwave chevron + crisp wingtip condensation ribbons
+              const wy0 = y0 + 2, wy1 = y0 + s.h - 3;
+              for (let k = 0; k < wLen; k++) {
+                const wx = tailX + dir * k;
+                if (wx < 0 || wx >= n) continue;
+                const col = k < 5 ? ch.spec : k < wLen * 0.45 ? ch.hi : k < wLen * 0.75 ? ch.acc[2] : ch.acc[1];
+                if (k < wLen * 0.55 || (k & 1) === 0) {
+                  if (wy0 >= 0 && wy0 < n) d[wy0 * n + wx] = col;
+                  if (wy1 >= 0 && wy1 < n) d[wy1 * n + wx] = col;
+                }
+              }
+              // Crisp Mach-cone bow glint flanking flagship & cruiser noses
+              if (s.cls <= 1) {
+                const noseX = flip ? x0 : x0 + s.w - 1;
+                for (let k = 1; k <= 4; k++) {
+                  const mx = noseX + dir * k;
+                  const mu = y0 + s.mid - k, md = y0 + s.mid + k;
+                  const mc = k <= 2 ? ch.spec : ch.acc[2];
+                  if (mx >= 0 && mx < n) {
+                    if (mu >= 0 && mu < n) d[mu * n + mx] = mc;
+                    if (md >= 0 && md < n) d[md * n + mx] = mc;
+                  }
+                }
+              }
+            }
+            // Live mirror reflection streak shimmering on the Chrome Horizon surface directly under the flagship & cruisers
+            if (backdrop === 'Chrome Horizon' && s.cls <= 1) {
+              const cx = x0 + (s.w >> 1);
+              const ry = Math.min(n - 2, horY + 3 + Math.round(((horY - Math.min(horY, y0 + s.mid)) / Math.max(1, horY)) * (n - horY - 6)));
+              const hw = s.cls === 0 ? 7 : 4;
+              for (let dx = -hw; dx <= hw; dx++) {
+                const rx = cx + dx;
+                if (rx >= 0 && rx < n && ry >= 0 && ry < n) {
+                  const ad = Math.abs(dx);
+                  d[ry * n + rx] = ad <= 1 ? ch.spec : ad <= 3 ? ch.hi : ch.acc[2];
+                }
+              }
+            }
+          } else if (style === 'grid') {
+            const { gr, lightwall, horY } = legCfg;
+            const dir = flip ? 1 : -1;
+            const tailX = flip ? x0 + s.w - 1 : x0;
+            const rib = s.rival ? gr.grid : gr.acc;
+            const rLen = (s.cls === 0 ? 30 : s.cls === 1 ? 23 : 17) + (steering ? 6 : 0);
+            if (lightwall === 'Solid Ribbons') {
+              // Razor-straight, high-speed glowing 3-cell Lightcycle ribbon + crisp vertical energy ticks
+              const wy = y0 + s.mid;
+              if (wy >= 1 && wy < n - 1) {
+                const rMid = (rLen * 0.65) | 0, rRim = (rLen * 0.55) | 0;
+                const rowM = wy * n, rowU = (wy - 1) * n, rowD = (wy + 1) * n, rowD2 = wy + 2 < n ? (wy + 2) * n : -1;
+                for (let k = 0; k < rLen; k++) {
+                  const wx = tailX + dir * k;
+                  if (wx < 0 || wx >= n) continue;
+                  d[rowM + wx] = k < 6 ? rib[3] : k < rMid ? rib[2] : rib[1];
+                  const rc = k < rRim ? rib[1] : rib[0];
+                  d[rowU + wx] = rc; d[rowD + wx] = rc;
+                  if (rowD2 >= 0 && k > 2 && (k & 3) === 0) d[rowD2 + wx] = rib[0];
+                }
+              }
+            } else if (lightwall === 'Stepped Walls') {
+              // Iconic 90-degree Tron Lightcycle right-angle stepped energy walls with glowing turn nodes
+              const step1 = Math.round(rLen * 0.36);
+              const step2 = Math.round(rLen * 0.72);
+              const jog = (si & 1) ? -5 : 5;
+              const yA = y0 + s.mid;
+              const yB = Math.max(4, Math.min(n - 5, yA + jog));
+              const yC = Math.max(4, Math.min(n - 5, yB - Math.sign(jog) * 3));
+              const drawSegH = (xa, xb, y, bright) => {
+                const lo = Math.max(0, Math.min(xa, xb)), hi = Math.min(n - 1, Math.max(xa, xb));
+                for (let x = lo; x <= hi; x++) {
+                  if (y >= 0 && y < n) d[y * n + x] = bright ? rib[3] : rib[2];
+                  if (y + 1 >= 0 && y + 1 < n) d[(y + 1) * n + x] = rib[1];
+                  if (y + 2 >= 0 && y + 2 < n && ((x + f) & 1) === 0) d[(y + 2) * n + x] = rib[0];
+                }
+              };
+              const drawSegV = (x, ya, yb) => {
+                if (x < 0 || x >= n) return;
+                const lo = Math.max(0, Math.min(ya, yb)), hi = Math.min(n - 1, Math.max(ya, yb));
+                for (let y = lo; y <= hi; y++) d[y * n + x] = (y === lo || y === hi) ? rib[3] : rib[2];
+              };
+              const x1 = tailX + dir * step1, x2 = tailX + dir * step2, x3 = tailX + dir * rLen;
+              drawSegH(tailX, x1, yA, true);
+              drawSegV(x1, yA, yB);
+              drawSegH(x1, x2, yB, false);
+              drawSegV(x2, yB, yC);
+              drawSegH(x2, x3, yC, false);
+            } else {
+              // Pulse Trails: twin/triple multi-engine energy beams + vertical grid-lock drop beam onto perspective floor
+              for (const ey of s.engines) {
+                for (let k = 0; k < rLen; k++) {
+                  const wx = tailX + dir * k, wy = y0 + ey;
+                  if (wx < 0 || wx >= n || wy < 0 || wy >= n) continue;
+                  const pulse = ((k + f * 2 + si * 3) % 7) === 0;
+                  d[wy * n + wx] = (k < 3 || pulse) ? rib[3] : k < rLen * 0.55 ? rib[2] : rib[0];
+                }
+              }
+              const cx = x0 + (s.w >> 1);
+              const floorY = Math.min(n - 3, horY + 3 + Math.round((Math.max(0, Math.min(horY, y0 + s.mid)) / Math.max(1, horY)) * (n - horY - 7)));
+              if (cx >= 1 && cx < n - 1) {
+                for (let y = y0 + s.h; y < floorY; y += 3) if (y >= 0 && y < n) d[y * n + cx] = gr.grid[0];
+                d[floorY * n + cx] = rib[3];
+                d[floorY * n + cx - 1] = rib[2]; d[floorY * n + cx + 1] = rib[2];
+                if (floorY - 1 >= 0) d[(floorY - 1) * n + cx] = rib[1];
+                if (floorY + 1 < n) d[(floorY + 1) * n + cx] = rib[1];
+              }
+            }
+            // Subtle glowing reflection streak on the perspective floor beneath the flagship (ties ship light to grid!)
+            if (si === 0 && lightwall !== 'Pulse Trails') {
+              const cx = x0 + (s.w >> 1);
+              const ry = Math.min(n - 3, horY + 4 + Math.round((Math.max(0, Math.min(horY, y0 + s.mid)) / Math.max(1, horY)) * (n - horY - 9)));
+              for (let dx = -5; dx <= 5; dx++) {
+                const rx = cx + dx;
+                if (rx >= 0 && rx < n && ry >= 0 && ry < n) d[ry * n + rx] = Math.abs(dx) <= 1 ? rib[2] : Math.abs(dx) <= 3 ? rib[1] : gr.grid[1];
+              }
+            }
+          } else if (style === 'abyssal') {
+            const ab = legCfg.ab;
+            const dir = flip ? 1 : -1;
+            const tailX = flip ? x0 + s.w - 1 : x0;
+            // Delicate trailing bio-filaments on every abyssal vessel (extra long & sinuous for Plasma Tendrils)
+            const tLen = legCfg.wake === 'Plasma Tendrils' ? (s.cls === 0 ? 16 : 11) : (s.cls === 0 ? 8 : 5);
+            for (const ey of s.engines) {
+              for (let k = 0; k < tLen; k++) {
+                const wx = tailX + dir * k;
+                const wy = y0 + ey + Math.round(Math.sin(t * 5 - k * 0.48 + s.bob + ey) * (0.9 + k * 0.08));
+                if (wx >= 0 && wx < n && wy >= 0 && wy < n) d[wy * n + wx] = k < 2 ? ab.core : k < 6 ? ab.rim : k < 10 ? ab.acc : ab.mid;
+              }
+            }
+            if (legCfg.wake === 'Spore Wake' && ((f + si) & 1) === 0) {
+              spores.push({ x: tailX, y: y0 + s.mid + ((f + si) % 3 - 1), age: 0, max: 14 });
+            } else if (legCfg.wake === 'Sonar Rings' && si === 0) {
+              const rS = ((t * 14) % 24);
+              if (rS > 2) flRing(d, n, x0 + (s.w >> 1), y0 + s.mid, rS, rS < 12 ? ab.rim : ab.mid);
+            }
+          }
+
+          // Blit ship sprite
+          flBlit(d, n, s.spr, s.w, s.h, x0, y0, flip);
+
+          // Liquid Mercury Chrome: animated specular sheen gliding across hull + razor 4-point star-glint on flagship prow
+          if (style === 'chrome') {
+            const ch = legCfg.ch;
+            const sheenX = 2 + ((f * 2 + si * 5) % Math.max(4, s.w - 4));
+            const sx = x0 + (flip ? s.w - 1 - sheenX : sheenX);
+            const sy = y0 + Math.max(1, s.mid - 1);
+            if (sx >= 0 && sx < n && sy >= 0 && sy < n && s.spr[Math.max(1, s.mid - 1)][sheenX]) {
+              d[sy * n + sx] = ch.spec;
+              if (sx + 1 < n && s.spr[Math.max(1, s.mid - 1)][Math.min(s.w - 1, sheenX + 1)]) d[sy * n + sx + 1] = ch.spec;
+            }
+            if (si === 0 && (f % 10) < 4) {
+              const gx = flip ? x0 + 2 : x0 + s.w - 3, gy = y0 + s.mid;
+              const arm = (f % 10) < 2 ? 3 : 2;
+              for (let k = -arm; k <= arm; k++) {
+                const c = Math.abs(k) <= 1 ? ch.spec : ch.hi;
+                if (gx + k >= 0 && gx + k < n && gy >= 0 && gy < n) d[gy * n + gx + k] = c;
+                if (gy + k >= 0 && gy + k < n && gx >= 0 && gx < n) d[(gy + k) * n + gx] = c;
+              }
+            }
+          }
+
+          // Thruster plumes (Standard, Chrome plasma-white core, Lightcycle hot core, Abyssal glow core)
+          const boost = steering || activeForm === 'Warp Jump' ? 2 : 0;
+          const pLen = (style === 'chrome' ? 4 : style === 'grid' ? 4 : style === 'abyssal' ? 3 : 3) + (((f + si * 3) & 1) + (s.cls === 0 ? 1 : 0)) + boost;
+          const dir = flip ? 1 : -1;
+          const useFlame = (style === 'grid' && s.rival) ? legCfg.gr.grid : (style === 'chrome' && s.rival) ? legCfg.rivalCh.acc : flame;
+          for (const ey of s.engines) {
+            for (let k = 0; k < pLen; k++) {
+              const fx = flip ? x0 + s.w + k : x0 - 1 - k, fy = y0 + ey;
+              if (fx < 0 || fx >= n || fy < 0 || fy >= n) continue;
+              const ci = Math.max(0, 3 - Math.floor(k * 4 / Math.max(1, pLen)));
+              d[fy * n + fx] = useFlame[ci];
+              if (s.cls === 0 && k < pLen - 2 && fy > 1 && fy < n - 2 && style === 'std') {
+                const c2 = useFlame[Math.max(0, ci - 1)];
+                d[(fy - 1) * n + fx] = c2; d[(fy + 1) * n + fx] = c2;
+              }
+            }
+          }
+
+          // Skirmish autonomous laser exchanges (deterministic cooldown, no R() calls!)
+          if (activeForm === 'Skirmish' && --s.cool <= 0 && x0 > 3 && x0 < n - s.w - 3) {
+            s.cool = 14 + Math.floor(flH32(f * 17 + si * 53 + 7) * 20);
+            bolts.push({
+              x: flip ? x0 - 1 : x0 + s.w, y: y0 + s.mid,
+              vx: Math.sign(s.v) * 2.8, vy: 0, homing: false,
+              c: s.side > 0 ? boltA : boltB, life: 36, side: s.side,
+            });
+          }
+        }
+
+        // 5. Draw summoned wingman escorts
+        for (let i = escorts.length - 1; i >= 0; i--) {
+          const e = escorts[i];
+          e.x += e.v; e.life--;
+          const flip = e.v < 0, x0 = Math.round(e.x), y0 = Math.round(e.y + Math.sin(t * 3 + e.bob) * 0.9);
+          flBlit(d, n, e.spr, e.w, e.h, x0, y0, flip);
+          const eLen = style === 'grid' ? 14 : style === 'chrome' ? 10 : 5;
+          for (let k = 0; k < eLen; k++) {
+            const fx = flip ? x0 + e.w + k : x0 - 1 - k, fy = y0 + e.mid;
+            if (fx >= 0 && fx < n && fy >= 0 && fy < n) {
+              d[fy * n + fx] = flame[Math.max(0, 3 - Math.floor(k * 4 / eLen))];
+              if (style === 'grid' && k < eLen - 3) {
+                if (fy - 1 >= 0) d[(fy - 1) * n + fx] = flame[1];
+                if (fy + 1 < n) d[(fy + 1) * n + fx] = flame[1];
+              }
+            }
+          }
+          if (e.life <= 0 || e.x < -e.w - 8 || e.x > n + 8) escorts.splice(i, 1);
+        }
+
+        // 6. Abyssal spore wake particles
+        if (spores.length) {
+          const ab = legCfg.ab;
+          for (let i = spores.length - 1; i >= 0; i--) {
+            const sp = spores[i];
+            sp.age++; sp.x -= 0.25; sp.y -= 0.15;
+            const ix = Math.round(sp.x), iy = Math.round(sp.y);
+            if (ix >= 0 && ix < n && iy >= 0 && iy < n) d[iy * n + ix] = sp.age < 5 ? ab.core : sp.age < 10 ? ab.rim : ab.mid;
+            if (sp.age >= sp.max) spores.splice(i, 1);
+          }
+        }
+
+        // 7. Bolts / Torpedoes
         for (let i = bolts.length - 1; i >= 0; i--) {
-          const b = bolts[i]; b.x += b.v; b.life--;
-          X.put(g, b.x, b.y, WHITE); X.put(g, b.x - Math.sign(b.v), b.y, b.c); X.put(g, b.x - 2 * Math.sign(b.v), b.y, b.c);
-          const hit = fleet.find(s => s.side * b.v < 0 && b.x > s.x && b.x < s.x + s.w && b.y > s.y && b.y < s.y + s.h);
-          if (hit || b.life < 0 || b.x < 0 || b.x > n) { if (hit) booms.push({ x: b.x, y: b.y, a: 0 }); bolts.splice(i, 1); }
+          const b = bolts[i];
+          b.x += b.vx; b.y += b.vy; b.life--;
+          const bx0 = Math.round(b.x), by0 = Math.round(b.y);
+          const sx = Math.sign(b.vx), sy = Math.sign(b.vy);
+          if (bx0 >= 0 && bx0 < n && by0 >= 0 && by0 < n) d[by0 * n + bx0] = flame[3];
+          for (let k = 1; k <= 2; k++) {
+            const tx = Math.round(b.x - b.vx * k * 0.35), ty = Math.round(b.y - b.vy * k * 0.35);
+            if (tx >= 0 && tx < n && ty >= 0 && ty < n) d[ty * n + tx] = b.c;
+          }
+          let hit = false;
+          if (b.homing) {
+            if ((b.x - b.tx) ** 2 + (b.y - b.ty) ** 2 < 9) hit = true;
+          } else {
+            for (const s of fleet) {
+              if (s.side * b.side < 0 && b.x > s.x && b.x < s.x + s.w && b.y > s.y && b.y < s.y + s.h) { hit = true; break; }
+            }
+          }
+          if (hit || b.life <= 0 || bx0 < -2 || bx0 > n + 2 || by0 < -2 || by0 > n + 2) {
+            if (hit) booms.push({ x: b.x, y: b.y, a: 0, big: b.homing });
+            bolts.splice(i, 1);
+          }
         }
+
+        // 8. Expanding tap flare rings + starbursts
+        for (let i = flares.length - 1; i >= 0; i--) {
+          const fl = flares[i];
+          fl.age++;
+          const rad = fl.age * 0.95;
+          const ringC = fl.age < 5 ? flame[3] : fl.age < 10 ? boltA : boltB;
+          flRing(d, n, fl.x, fl.y, rad, ringC);
+          if (fl.age < 8) {
+            const arm = Math.max(2, 6 - (fl.age >> 1));
+            const fx = Math.round(fl.x), fy = Math.round(fl.y);
+            for (let k = -arm; k <= arm; k++) {
+              if (fx + k >= 0 && fx + k < n && fy >= 0 && fy < n) d[fy * n + fx + k] = flame[3];
+              if (fy + k >= 0 && fy + k < n && fx >= 0 && fx < n) d[(fy + k) * n + fx] = flame[3];
+            }
+          }
+          if (fl.age >= fl.max) flares.splice(i, 1);
+        }
+
+        // 9. Pixel burst booms
         for (let i = booms.length - 1; i >= 0; i--) {
-          const b = booms[i]; b.a += 1;
-          const r = b.a * 0.7;
-          for (let k = 0; k < 10; k++) { const a = k / 10 * U.TAU; X.put(g, b.x + Math.cos(a) * r, b.y + Math.sin(a) * r, flame[Math.min(3, b.a >> 1)]); }
-          if (b.a > 6) booms.splice(i, 1);
+          const b = booms[i];
+          b.a++;
+          const r = b.a * (b.big ? 0.9 : 0.7), pts = b.big ? 12 : 8;
+          const col = flame[Math.max(0, 3 - (b.a >> 1))];
+          for (let k = 0; k < pts; k++) {
+            const a = k / pts * U.TAU + b.a * 0.15;
+            const px = Math.round(b.x + Math.cos(a) * r), py = Math.round(b.y + Math.sin(a) * r);
+            if (px >= 0 && px < n && py >= 0 && py < n) d[py * n + px] = col;
+          }
+          if (b.a > 7) booms.splice(i, 1);
+        }
+
+        // 10. Hold/Drag Steering Beacon Reticle + Dotted Guide Tether to Flagship
+        if (steering) {
+          const gx = Math.round(bx), gy = Math.round(by);
+          const pulse = 3 + ((f >> 1) & 1);
+          flRing(d, n, gx, gy, pulse + 1.2, boltB);
+          for (let k = -pulse; k <= pulse; k++) {
+            if (Math.abs(k) >= 2) {
+              if (gx + k >= 0 && gx + k < n && gy >= 0 && gy < n) d[gy * n + gx + k] = flame[3];
+              if (gy + k >= 0 && gy + k < n && gx >= 0 && gx < n) d[(gy + k) * n + gx] = flame[3];
+            }
+          }
+          if (gx >= 0 && gx < n && gy >= 0 && gy < n) d[gy * n + gx] = flame[2];
+          // Subtle dotted guide vector to flagship nose
+          const lx = lead.v >= 0 ? lead.x + lead.w : lead.x, ly = lead.y + lead.mid;
+          const steps = 10;
+          for (let k = 1; k < steps; k += 2) {
+            const tx = Math.round(lx + (gx - lx) * k / steps), ty = Math.round(ly + (gy - ly) * k / steps);
+            if (tx >= 0 && tx < n && ty >= 0 && ty < n) d[ty * n + tx] = boltB;
+          }
+        }
+
+        // 11. Standard shown-only diversity traits & Rare Find overlays (never on legendaries)
+        if (!leg) {
+          const putP = (x, y, c) => { const ix = x | 0, iy = y | 0; if (ix >= 0 && ix < n && iy >= 0 && iy < n) d[iy * n + ix] = c; };
+          // Extra trait 1: Nav Beacon
+          if (navBeacon === 'Wingtip Strobe') {
+            const on = (f % 8) < 3;
+            for (let si = 0; si < fleet.length; si++) {
+              const s = fleet[si];
+              const sx = Math.round(s.x + (s.w >> 1));
+              const syT = Math.round(s.y + 1), syB = Math.round(s.y + s.h - 2);
+              if (on) {
+                putP(sx, syT, (si & 1) ? FL_CYAN : FL_RED_HI);
+                putP(sx, syB, (si & 1) ? FL_RED_HI : FL_CYAN);
+              }
+            }
+          } else if (navBeacon === 'Relay Buoys' && extraData) {
+            for (let bi = 0; bi < extraData.buoys.length; bi++) {
+              const bu = extraData.buoys[bi];
+              const bx0 = bu.x, by0 = bu.y + Math.round(Math.sin(t * 2.2 + bu.ph) * 0.9);
+              putP(bx0, by0 - 2, ((f + bi * 5) % 10) < 4 ? FL_GOLD_HI : FL_GOLD_DK);
+              putP(bx0, by0 - 1, FL_CYAN_DK);
+              putP(bx0 - 1, by0, FL_WHALE_DK); putP(bx0, by0, FL_CYAN); putP(bx0 + 1, by0, FL_WHALE_DK);
+              putP(bx0, by0 + 1, FL_WHALE_DK);
+              if (((f + bi * 5) % 10) === 0) flRing(d, n, bx0, by0 - 2, 3, FL_CYAN_DK);
+            }
+          } else if (navBeacon === 'Jump Gate' && extraData) {
+            const gx0 = extraData.gateX, gy0 = extraData.gateY, gr = Math.max(5, Math.round(6.5 * scN));
+            flRing(d, n, gx0, gy0, gr, FL_CYAN_DK);
+            flRing(d, n, gx0, gy0, gr - 1, FL_CYAN);
+            for (let k = 0; k < 4; k++) {
+              const ang = t * 1.4 + k * (Math.PI * 0.5);
+              putP(Math.round(gx0 + Math.cos(ang) * gr), Math.round(gy0 + Math.sin(ang) * gr), FL_GOLD_HI);
+            }
+            if ((f & 3) < 2) putP(gx0, gy0, FL_CYAN_HI);
+          } else if (navBeacon === 'Meteor Shower' && extraData) {
+            for (let mi = 0; mi < extraData.meteors.length; mi++) {
+              const mt = extraData.meteors[mi];
+              const age = (f + mt.ph) % 30;
+              if (age < 12) {
+                const mx = mt.x0 - age * 2.4 * scN, my = mt.y0 + age * 1.15 * scN;
+                for (let k = 0; k < 5; k++) {
+                  putP(Math.round(mx + k * 1.3), Math.round(my - k * 0.65), k === 0 ? FL_GOLD_HI : k < 3 ? FL_GOLD : FL_CYAN_DK);
+                }
+              }
+            }
+          } else if (navBeacon === 'Signal Array' && extraData) {
+            const sx0 = ((n * 0.5 + extraData.satDir * t * 3.5) % n + n) % n;
+            const sy0 = extraData.satY + Math.round(Math.sin(t * 1.8) * 1.1);
+            const ix = Math.round(sx0);
+            for (let dx = -3; dx <= 3; dx++) putP(ix + dx, sy0, Math.abs(dx) >= 2 ? FL_CYAN : FL_WHALE_HI);
+            putP(ix, sy0 - 1, FL_GOLD); putP(ix, sy0 + 1, FL_WHALE_DK);
+            const arcR = 3 + (f % 6);
+            putP(ix + extraData.satDir * arcR, sy0 - 2, FL_CYAN_HI);
+            putP(ix + extraData.satDir * arcR, sy0 - 1, FL_CYAN);
+          }
+
+          // Extra trait 2: Flagship Shielding
+          if (lead && shieldOpt !== 'Hull Bare') {
+            const lFlip = lead.v < 0;
+            const lx0 = Math.round(lead.x), ly0 = Math.round(lead.y + Math.sin(t * 1.1 + lead.bob) * 1.1);
+            const lMid = ly0 + lead.mid;
+            const noseX = lFlip ? lx0 - 2 : lx0 + lead.w + 1;
+            const dirN = lFlip ? -1 : 1;
+            if (shieldOpt === 'Amber Aegis' || shieldOpt === 'Ion Halo') {
+              const sHi = shieldOpt === 'Amber Aegis' ? FL_GOLD_HI : FL_CYAN_HI;
+              const sMid = shieldOpt === 'Amber Aegis' ? FL_GOLD : FL_CYAN;
+              const sDk = shieldOpt === 'Amber Aegis' ? FL_GOLD_DK : FL_CYAN_DK;
+              const radH = Math.max(4, (lead.h >> 1) + 1);
+              for (let dy = -radH; dy <= radH; dy++) {
+                const curve = Math.round((1 - (dy * dy) / (radH * radH + 1)) * 2.5);
+                const px = noseX + dirN * curve, py = lMid + dy;
+                const bright = ((Math.abs(dy) + (f >> 1)) & 3) === 0;
+                putP(px, py, bright ? sHi : Math.abs(dy) < radH - 1 ? sMid : sDk);
+              }
+            } else if (shieldOpt === 'Twin Drones') {
+              const lcx = lx0 + (lead.w >> 1);
+              for (let di = 0; di < 2; di++) {
+                const ang = t * 2.6 + di * Math.PI;
+                const dx = Math.round(lcx + Math.cos(ang) * (lead.w * 0.55));
+                const dy = Math.round(lMid + Math.sin(ang) * (lead.h * 0.65 + 2));
+                putP(dx, dy, FL_GOLD_HI);
+                putP(dx - 1, dy, FL_CYAN); putP(dx + 1, dy, FL_CYAN);
+              }
+            } else if (shieldOpt === 'Gold Pennant') {
+              const tailX = lFlip ? lx0 + lead.w : lx0 - 1;
+              const dirT = lFlip ? 1 : -1;
+              for (const wy of [ly0 + 1, ly0 + lead.h - 2]) {
+                for (let k = 0; k < 10; k++) {
+                  const px = tailX + dirT * k;
+                  const py = wy + Math.round(Math.sin(t * 5 - k * 0.55) * 1.1);
+                  putP(px, py, k < 3 ? FL_GOLD_HI : k < 7 ? FL_GOLD : FL_GOLD_DK);
+                }
+              }
+            }
+          }
+
+          // Rare Find Tier 1: Icy Comet (luminous nucleus + sweeping twin ion/gold tail)
+          if (rf && rf.tier === 1 && rfData) {
+            const drift = ((t * 1.6) % (n * 0.35)) - n * 0.14;
+            const cx = Math.round(rfData.x0 + rfData.dir * drift);
+            const cy = Math.round(rfData.y0 + Math.sin(t * 0.9) * 1.6);
+            const tDir = -rfData.dir;
+            for (let k = 1; k <= rfData.tailLen; k++) {
+              const u = k / rfData.tailLen;
+              const tx = cx + tDir * k;
+              const ty = cy - Math.round(k * 0.32);
+              const w = u < 0.35 ? 2 : u < 0.72 ? 1 : 0;
+              const colCore = u < 0.25 ? FL_GOLD_HI : u < 0.58 ? FL_CYAN_HI : FL_CYAN;
+              const colEdge = u < 0.45 ? FL_CYAN : FL_CYAN_DK;
+              if (u < 0.82 || ((k + f) & 1) === 0) putP(tx, ty, colCore);
+              if (w >= 1) { putP(tx, ty - 1, colEdge); putP(tx, ty + 1, u < 0.4 ? FL_GOLD : colEdge); }
+              if (w >= 2 && ((k + f) & 1) === 0) { putP(tx, ty - 2, FL_CYAN_DK); putP(tx, ty + 2, FL_GOLD_DK); }
+            }
+            // Bright comet head + 4-point star glint
+            putP(cx, cy, FL_GOLD_HI);
+            putP(cx - 1, cy, FL_GOLD_HI); putP(cx + 1, cy, FL_GOLD_HI);
+            putP(cx, cy - 1, FL_CYAN_HI); putP(cx, cy + 1, FL_GOLD);
+            if ((f % 6) < 3) {
+              putP(cx - 2, cy, FL_CYAN); putP(cx + 2, cy, FL_CYAN);
+              putP(cx, cy - 2, FL_GOLD_HI); putP(cx, cy + 2, FL_GOLD_HI);
+            }
+          }
+
+          // Rare Find Tier 2: Secret Space Whale (serene animated cosmic whale with star-bubbles!)
+          if (rf && rf.tier === 2 && rfData) {
+            const wx = ((rfData.x0 + rfData.dir * t * 3.8) % (n + 26) + (n + 26)) % (n + 26) - 13;
+            const wy = Math.round(rfData.y0 + Math.sin(t * 1.5 + rfData.ph) * 2.2);
+            const ix = Math.round(wx), dir = rfData.dir;
+            const tailWag = Math.round(Math.sin(t * 4.5 + rfData.ph) * 1.2);
+            const blink = (f % 36) === 0;
+            // Whale body (13x5 crisp shaded pixel silhouette)
+            for (let dx = -5; dx <= 5; dx++) {
+              const px = ix + dx * dir;
+              const top = dx >= -2 && dx <= 3 ? -2 : -1;
+              const bot = dx >= -3 && dx <= 4 ? 1 : 0;
+              for (let dy = top; dy <= bot; dy++) {
+                let c = FL_WHALE_BODY;
+                if (dy === top) c = FL_WHALE_HI;
+                else if (dy === bot && dx >= -1 && dx <= 4) c = FL_WHALE_BELLY;
+                else if (dx === -5 || dx === 5) c = FL_WHALE_DK;
+                putP(px, wy + dy, c);
+              }
+            }
+            // Pectoral fin + undulating tail fluke
+            putP(ix + 1 * dir, wy + 2, FL_WHALE_HI);
+            putP(ix + 0 * dir, wy + 2, FL_WHALE_DK);
+            putP(ix - 6 * dir, wy + tailWag, FL_WHALE_BODY);
+            putP(ix - 7 * dir, wy + tailWag - 1, FL_WHALE_HI);
+            putP(ix - 7 * dir, wy + tailWag + 1, FL_WHALE_BODY);
+            putP(ix - 8 * dir, wy + tailWag - 2, FL_CYAN);
+            putP(ix - 8 * dir, wy + tailWag + 2, FL_WHALE_DK);
+            // Eye + luminous star-spot markings on back
+            putP(ix + 3 * dir, wy, blink ? FL_WHALE_DK : FL_GOLD_HI);
+            putP(ix - 1 * dir, wy - 1, FL_CYAN_HI);
+            putP(ix - 3 * dir, wy - 1, FL_GOLD);
+            // Rising golden star-bubbles from blowhole
+            for (let b = 0; b < 3; b++) {
+              const bAge = (f * 0.45 + b * 4.3) % 12;
+              const bx1 = ix + 2 * dir - Math.round(bAge * 0.35 * dir);
+              const by1 = wy - 3 - Math.round(bAge * 0.65);
+              putP(bx1, by1, bAge < 4 ? FL_GOLD_HI : bAge < 8 ? FL_CYAN_HI : FL_CYAN_DK);
+            }
+          }
         }
       };
     },

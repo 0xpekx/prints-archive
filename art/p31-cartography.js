@@ -251,89 +251,1582 @@
     },
   });
 
+  // the lab's helpers for Treasure Map (import-daily-issue.mjs)
+  function legOf(g, tag, names) {
+    if (g.home) return null;
+    const h = String(g.hash || '0x0').replace(/^0x/, '').padEnd(64, '0');
+    let s = 0x6c656731;
+    for (let i = 0; i < tag.length; i++) s = Math.imul(s ^ tag.charCodeAt(i), 0x9e3779b1) >>> 0;
+    for (let i = 0; i < 64; i += 8) s = Math.imul(s ^ parseInt(h.slice(i, i + 8), 16), 0x85ebca6b) >>> 0;
+    s ^= s >>> 16; s = Math.imul(s, 0x85ebca6b) >>> 0; s ^= s >>> 13; s = Math.imul(s, 0xc2b2ae35) >>> 0;
+    const u = ((s ^ (s >>> 16)) >>> 0) / 4294967296;
+    if (u >= 1 / 400) return null;
+    const id = Math.min(2, Math.floor(u * 1200));
+    let out = '0x';
+    for (let j = 0; j < 8; j++) {
+      s = (s + 0x9e3779b9) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      out += ((t ^ (t >>> 14)) >>> 0).toString(16).padStart(8, '0');
+    }
+    return { id, name: names[id], R: P.rngFromHash(out) };
+  }
+  const wpick = (R, opts) => { let s = 0; for (const o of opts) s += o[1]; let r = R() * s; for (const o of opts) { r -= o[1]; if (r < 0) return o[0]; } return opts[0][0]; };
+
+  const TM_SPR = {
+    mount: K.spr(['...o...', '..oSo..', '.oLLDo.', 'oLLLDD.', 'oLLDDDo']),
+    hill: K.spr(['..oo..', '.oLDo.', 'oLLDDo']),
+    palm: K.spr(['g.g.g', '.gGg.', '..t..', '..t..', '.o.o.']),
+    pine: K.spr(['..o..', '.oGo.', 'oGGgo', '.oGo.', '..t..']),
+    skull: K.spr(['..ooooo..', '.oWWWWWo.', 'oWWoWoWWo', 'oWWoWoWWo', '.oWWoWWo.', '..oWoWo..', '..ooooo..']),
+    volc: K.spr(['..oFFo..', '.oDDDDoo', 'oDDLLDDo', 'oDDLLDDo', 'oDDDDDDo']),
+    fort: K.spr(['o.o.o.o.o', 'oLLLLLLLo', 'oLLoLoLLo', 'oLDDDDDLo', 'oLLLLLLLo', 'ooooooooo']),
+    light: K.spr(['..o..', '.oYo.', '.oWo.', '.oRo.', '.oWo.', '.oRo.', 'oWWWo']),
+    boat: K.spr(['..o..', '..W..', '.WWo.', 'oHHHo', '.ooo.']),
+    galleon: K.spr(['....r....', '...oWo...', '..oWWWo..', '.oWWoWWo.', '....o....', 'oHHHHHHHo', '.oHHHHHo.', '..ooooo..']),
+    junk: K.spr(['...rrr...', '..rWWWr..', '..rWWWr..', '...rWr...', 'oHHHHHHHo', '.oHHHHHo.']),
+    holoCraft: K.spr(['...g...', '..gCg..', '.gCCCg.', 'cCCHCCc', '..c.c..']),
+    tronCraft: K.spr(['...w...', '..wCw..', '.wCWCw.', 'aCCCCCw', '..a.a..']),
+    nn: K.spr(['k..k', 'kk.k', 'k.kk', 'k..k']),
+  };
+
+  // the lab's helpers for Treasure Map (import-daily-issue.mjs)
+  function rareOf(g, tag, rareName, secretName) {
+    if (g.home) return { tier: 0, label: 'None', R: null };
+    const h = String(g.hash || '0x0').replace(/^0x/, '').padEnd(64, '0');
+    let s = 0x72617231;
+    for (let i = 0; i < tag.length; i++) s = Math.imul(s ^ tag.charCodeAt(i), 0x9e3779b1) >>> 0;
+    for (let i = 0; i < 64; i += 8) s = Math.imul(s ^ parseInt(h.slice(i, i + 8), 16), 0x85ebca6b) >>> 0;
+    s ^= s >>> 16; s = Math.imul(s, 0x85ebca6b) >>> 0; s ^= s >>> 13; s = Math.imul(s, 0xc2b2ae35) >>> 0;
+    const u = ((s ^ (s >>> 16)) >>> 0) / 4294967296;
+    const tier = u < 1 / 120 ? 2 : u < 5 / 120 ? 1 : 0;
+    let out = '0x';
+    for (let j = 0; j < 8; j++) {
+      s = (s + 0x9e3779b9) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      out += ((t ^ (t >>> 14)) >>> 0).toString(16).padStart(8, '0');
+    }
+    return { tier, label: tier === 2 ? 'Secret · ' + secretName : tier === 1 ? 'Rare · ' + rareName : 'None', R: P.rngFromHash(out) };
+  }
   add({
-    name: 'Treasure Map', seed: 0, sizes: [40, 50], fps: 12,
-    interactive: 'Click the island to move the X; the route walks to it.',
-    recipe: 'A treasure map in chunky pixels: one to three islands in flat sand and jungle with mountains, palms and a skull rock, inked coastlines and wave marks on a scorched parchment border, a compass rose and a sea serpent or a ship. A dotted red route walks from the boat to the X. Click the island to move the X.',
+    name: 'Treasure Map', countTraits: ["Chart","At Sea","Atmosphere","Rare Find"], seed: 0, sizes: [80, 100], fps: 12,
+    interactive: 'Tap anywhere to plant a new X (or splash sea & spin compass); hold and drag to sail the ship and sweep the spyglass.',
+    recipe: 'A hand-charted pixel treasure map with diverse archipelagos, landmarks (skull crag, volcano, lighthouse, ruined fort, twin falls), compass rose, rhumb lines, sea creatures or galleons, and an animated dotted route walking to the X. Tap to move the X or splash the sea; hold and drag to steer the ship and sweep a spyglass.',
     make(R, U, g) {
-      const { n, d } = g, s = n / 40, bg = new Uint32Array(n * n), land = new Uint8Array(n * n), H = new Float32Array(n * n);
-      const SCH = R.pick([
-        { nm: 'Parchment', p: ['#e8cf98', '#d6b47a', '#a8783c', '#5a3416'], sand: '#f0dca8', green: ['#6a8a3a', '#4a6a2a'], ink: '#3a2210', red: '#c0281e' },
-        { nm: 'Old Hide', p: ['#d8c090', '#c0a070', '#8a6030', '#3a2010'], sand: '#e8d8a8', green: ['#5a7a3a', '#3a5a2a'], ink: '#2a1808', red: '#a82018' },
-        { nm: 'Night Chart', p: ['#1e3a6a', '#16305a', '#0e2244', '#060e1e'], sand: '#e8e0c8', green: ['#c8d8e8', '#a8b8c8'], ink: '#e8eef8', red: '#ff5a4a' },
-        { nm: 'Vellum', p: ['#f2e6c8', '#e0cfa0', '#b8955a', '#6a4422'], sand: '#f6e8b8', green: ['#7a9a4a', '#5a7a34'], ink: '#4a2a14', red: '#d23020' },
-      ]);
-      T(g, 'Map', SCH.nm);
-      const P = SCH.p.map(K.hx), sand = K.hx(SCH.sand), G = SCH.green.map(K.hx), ink = K.hx(SCH.ink), red = K.hx(SCH.red);
-      const nz = U.noise(R), isl = Array.from({ length: R.int(1, 3) }, (_, k) => ({ x: n * R.range(0.3, 0.7) + (k ? R.sign() * n * 0.22 : 0), y: n * R.range(0.38, 0.62) + (k ? R.sign() * n * 0.18 : 0), r: (k ? R.range(0.12, 0.18) : R.range(0.27, 0.34)) * n }));
-      const f = 3 / n;
-      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-        let h = -1;
-        for (const I of isl) h = Math.max(h, 1 - Math.hypot((x - I.x) / I.r, (y - I.y) / (I.r * 0.85)) + nz.fbm(x * f, y * f, 0.5, 3) * 0.55);
-        const i = y * n + x, e = Math.min(x, y, n - 1 - x, n - 1 - y);
-        H[i] = h; land[i] = h > 0 ? 1 : 0;
-        // parchment: flat, a scorched ragged border, a few stains
-        let c = P[0];
-        // stains are soft-edged blots from the noise field (not square blocks)
-        if (e < 1 + K.hash(x + y, 1) * 2.2 * s) c = P[3]; else if (e < 2.5 * s + K.hash(x, y, 2) * 1.5) c = P[2]; else if (nz.n2(x * 4.5 / n + 17, y * 4.5 / n + 3) > 0.62 || (e < 4 * s && K.hash(x, y, 9) < 0.18)) c = P[1];
-        if (land[i] && e > 2) c = h > 0.55 ? G[1] : h > 0.22 ? G[0] : sand;
-        bg[i] = c;
-      }
-      // ink: coastline, wave marks, a second shoreline ring
-      for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) {
-        const i = y * n + x;
-        if (land[i] && (!land[i - 1] || !land[i + 1] || !land[i - n] || !land[i + n])) bg[i] = ink;
-        else if (!land[i] && Math.min(x, y, n - 1 - x, n - 1 - y) > 3 * s) {
-          let near = false;
-          for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) if (land[(y + dy) * n + x + dx]) near = true;
-          if (near && (x + y) % 2 === 0) bg[i] = P[2];
+      const { n, d } = g, s = n / 80, half = n * 0.5;
+      const leg = legOf(g, 'Treasure Map', ['Astral Brass', 'Holo-Atlas Deck', 'Laser Topo Grid']);
+      T(g, 'Edition', leg ? 'Legendary · ' + leg.name : 'Standard');
+
+      // Standard trait rolls (always draw the same R stream so R never shifts on legendaries)
+      const chartRoll = wpick(R, [['Parchment', 38], ['Aged Hide', 24], ['Sea Chart', 22], ['Midnight Map', 16]]);
+      const archRoll = wpick(R, [['Twin Isles', 30], ['Crescent Atoll', 24], ['Skull Isle', 22], ['Three Cays', 16], ['Sunken Ring', 8]]);
+      const markRoll = wpick(R, [['Skull Crag', 28], ['Volcano', 24], ['Lighthouse', 20], ['Ruined Fort', 18], ['Twin Falls', 10]]);
+      const seaRoll = wpick(R, [['Galleon', 32], ['Sea Serpent', 26], ['Kraken', 18], ['Whale Pod', 14], ['Ghost Sloop', 10]]);
+      const atmoRoll = wpick(R, [['Trade Winds', 36], ['Squall', 24], ['Sunburst', 22], ['Lantern Glow', 18]]);
+      const chartName = g.home ? 'Parchment' : chartRoll;
+      const archName = g.home ? 'Twin Isles' : archRoll;
+      const markName = g.home ? 'Skull Crag' : markRoll;
+      const seaName = g.home ? 'Galleon' : seaRoll;
+      const atmoName = g.home ? 'Trade Winds' : atmoRoll;
+
+      // Legendary-specific traits from leg.R (each rolls 3 visible traits)
+      let legT1 = '', legT2 = '', legT3 = '';
+      if (leg) {
+        if (leg.id === 0) {
+          legT1 = wpick(leg.R, [['Lapis', 40], ['Obsidian', 32], ['Malachite', 28]]);
+          legT2 = wpick(leg.R, [['Burnished Gold', 42], ['Rose Copper', 30], ['Moon Silver', 28]]);
+          legT3 = wpick(leg.R, [['Solar Eclipse', 36], ['Comet Arc', 34], ['Zodiac Ring', 30]]);
+          T(g, 'Enamel', legT1); T(g, 'Metal', legT2); T(g, 'Transit', legT3); T(g, 'Archipelago', archName);
+        } else if (leg.id === 1) {
+          legT1 = wpick(leg.R, [['Cyan & Gold', 40], ['Solar Amber', 32], ['Prism Violet', 28]]);
+          legT2 = wpick(leg.R, [['Ring Deck', 38], ['Tri-Core', 34], ['Orbital Pad', 28]]);
+          legT3 = wpick(leg.R, [['Holo-Scanlines', 38], ['Contour Slice', 32], ['Tactical Lock', 30]]);
+          T(g, 'Projection', legT1); T(g, 'Emitter', legT2); T(g, 'Scan Mode', legT3); T(g, 'Archipelago', archName);
+        } else {
+          legT1 = wpick(leg.R, [['Tron Cyan', 40], ['Clu Amber', 32], ['Synth Magenta', 28]]);
+          legT2 = wpick(leg.R, [['Perspective', 38], ['Hex Matrix', 32], ['Circuit Bus', 30]]);
+          legT3 = wpick(leg.R, [['Linear Sweep', 38], ['Radar Arc', 34], ['Cross-Scan', 28]]);
+          T(g, 'Laser', legT1); T(g, 'Matrix', legT2); T(g, 'Scanner', legT3); T(g, 'Archipelago', archName);
         }
       }
-      // wave marks: little inked crests on a staggered grid, kept clear of the land and the border
-      for (let y = Math.round(4 * s); y < n - 4 * s; y += 6) for (let x0 = Math.round(4 * s) + ((y / 6 | 0) & 1) * 4; x0 < n - 5 * s; x0 += 8) {
-        let clear = true;
-        for (let dy = -2; dy <= 2 && clear; dy++) for (let dx = -2; dx <= 4; dx++) if (land[(y + dy) * n + x0 + dx]) { clear = false; break; }
-        if (!clear) continue;
-        bg[y * n + x0] = P[2]; bg[(y - 1) * n + x0 + 1] = P[2]; bg[y * n + x0 + 2] = P[2];
+      let rf = null;
+      if (!leg) {
+        T(g, 'Chart', chartName);
+        T(g, 'Archipelago', archName);
+        T(g, 'Landmark', markName);
+        T(g, 'At Sea', seaName);
+        T(g, 'Atmosphere', atmoName);
+        rf = rareOf(g, 'Treasure Map', 'Wax Seal', 'Pirate Parrot');
+        T(g, 'Rare Find', rf.label);
       }
-      // landmarks: mountains, palms, skull rock
+
+      // Curated OKLCH-disciplined ramps (zero #000000, zero #1afe49)
+      const STD_PAL = {
+        Parchment: {
+          sea: ['#efe0b8', '#e3ce9b', '#cfb178', '#b0884c'],
+          border: ['#6e4620', '#482a12', '#2f1a0b'],
+          sand: '#f8eed2', land: ['#92a84e', '#638034', '#3f5724'],
+          mt: ['#d8c08e', '#a48454', '#f8f0d8'],
+          ink: '#2d1a0d', rhumb: '#cfb482', wave: '#ba9962', foam: '#fbf4de',
+          red: '#cc2c1e', redHi: '#f45e42', gold: '#f2c144', goldHi: '#fff0a6',
+          sail: '#fbf4e2', hull: '#6a3c1e', water: '#5890a4', dark: false,
+        },
+        'Aged Hide': {
+          sea: ['#d9be8e', '#c6a56e', '#a88148', '#805a2c'],
+          border: ['#543318', '#38200e', '#241308'],
+          sand: '#ebd9ac', land: ['#788f44', '#4e682c', '#32471d'],
+          mt: ['#c2a472', '#8a683e', '#ede0bc'],
+          ink: '#221208', rhumb: '#b5925b', wave: '#9c7844', foam: '#f2e4be',
+          red: '#b8221c', redHi: '#e84c36', gold: '#e8b33c', goldHi: '#ffea98',
+          sail: '#efe2c2', hull: '#542d16', water: '#4c7c88', dark: false,
+        },
+        'Sea Chart': {
+          sea: ['#a8c6c2', '#8eb4b4', '#6d989d', '#49737c'],
+          border: ['#3a5662', '#243a46', '#16252f'],
+          sand: '#f2e1b4', land: ['#dfc282', '#c09c5a', '#8e6b38'],
+          mt: ['#b58f52', '#7e5c30', '#f5ebd0'],
+          ink: '#182834', rhumb: '#7ea4a8', wave: '#5e8890', foam: '#e6f2ee',
+          red: '#cf3224', redHi: '#f7644a', gold: '#f0be46', goldHi: '#fff0aa',
+          sail: '#f6f2e6', hull: '#4e2e1c', water: '#629eb0', dark: false,
+        },
+        'Midnight Map': {
+          sea: ['#1c3054', '#152544', '#0f1b34', '#0a1226'],
+          border: ['#2a446e', '#172848', '#080e1d'],
+          sand: '#d8e0ea', land: ['#9bb0c4', '#6e88a2', '#47617c'],
+          mt: ['#d2b46e', '#94783e', '#f5e8bc'],
+          ink: '#081020', rhumb: '#2a4674', wave: '#325282', foam: '#d2e2f2',
+          red: '#ff5240', redHi: '#ff967a', gold: '#f4c852', goldHi: '#fff2b4',
+          sail: '#e6eef8', hull: '#7e5232', water: '#58a0d4', dark: true,
+        },
+      };
+
+      const hx = K.hx;
+      let pal;
+      if (!leg) {
+        const sp = STD_PAL[chartName];
+        pal = {
+          sea: sp.sea.map(hx), border: sp.border.map(hx), sand: hx(sp.sand),
+          land: sp.land.map(hx), mt: sp.mt.map(hx), ink: hx(sp.ink),
+          rhumb: hx(sp.rhumb), wave: hx(sp.wave), foam: hx(sp.foam),
+          red: hx(sp.red), redHi: hx(sp.redHi), gold: hx(sp.gold), goldHi: hx(sp.goldHi),
+          sail: hx(sp.sail), hull: hx(sp.hull), water: hx(sp.water), dark: sp.dark,
+        };
+      } else if (leg.id === 0) {
+        const en = {
+          Lapis: ['#13254c', '#0e1d3d', '#09142c', '#060d1e', '#1f3b72', '#2c5092'],
+          Obsidian: ['#221836', '#181028', '#110b1d', '#0a0714', '#362652', '#4a356e'],
+          Malachite: ['#103030', '#0b2426', '#071a1c', '#051114', '#1a4c4a', '#266864'],
+        }[legT1];
+        const mt = {
+          'Burnished Gold': ['#4c3210', '#865b1e', '#c69238', '#e8c464', '#fff0a8', '#ff643c'],
+          'Rose Copper': ['#4e241a', '#8c4432', '#c87256', '#ea9e7e', '#ffe0c4', '#ffca54'],
+          'Moon Silver': ['#2a3444', '#566882', '#92a8c2', '#c8daf0', '#f4f8ff', '#ff6e5a'],
+        }[legT2];
+        pal = {
+          sea: en.slice(0, 4).map(hx), border: [hx(mt[1]), hx(mt[2]), hx(mt[0])],
+          sand: hx(mt[3]), land: [hx(mt[2]), hx(mt[1]), hx(mt[0])],
+          mt: [hx(mt[3]), hx(mt[1]), hx(mt[4])], ink: hx(en[3]),
+          rhumb: hx(en[4]), wave: hx(en[5]), foam: hx(mt[4]),
+          red: hx(mt[5]), redHi: hx(mt[4]), gold: hx(mt[3]), goldHi: hx(mt[4]),
+          sail: hx(mt[4]), hull: hx(mt[1]), water: hx(en[5]), dark: true,
+          metal: mt.map(hx),
+        };
+      } else if (leg.id === 1) {
+        // Holo-Atlas Deck: Futuristic Volumetric Hologram Deck (OKLCH ramps, zero #000000 / #1afe49)
+        const vd = {
+          'Cyan & Gold': ['#060b18', '#0a1226', '#101d3a', '#182b52'],
+          'Solar Amber': ['#070a18', '#0d1228', '#151c3c', '#1e2854'],
+          'Prism Violet': ['#08061a', '#100c2c', '#191342', '#241c5a'],
+        }[legT1];
+        const ho = {
+          'Cyan & Gold': ['#0b2c46', '#145a82', '#22a4d6', '#56e6ff', '#cefaff'],
+          'Solar Amber': ['#381d0a', '#7c4012', '#d27a1c', '#ffc042', '#fff2ac'],
+          'Prism Violet': ['#240e40', '#54208a', '#9640e0', '#d682ff', '#f6dcff'],
+        }[legT1];
+        const ac = {
+          'Cyan & Gold': ['#764410', '#d68a1e', '#ffc83c', '#fff3a8'],
+          'Solar Amber': ['#104c68', '#22a4d6', '#66ecff', '#d6fbff'],
+          'Prism Violet': ['#0e525c', '#1ec8cc', '#62f8ec', '#d4fff9'],
+        }[legT1];
+        const dk = ['#131d2e', '#22334e', '#3a5478', '#6c90ba', '#c8e2fa'];
+        pal = {
+          sea: vd.map(hx), border: [hx(ho[2]), hx(ho[3]), hx(vd[0])],
+          sand: hx(ho[2]), land: [hx(ho[1]), hx(ho[2]), hx(ho[3])],
+          mt: [hx(ho[3]), hx(ho[1]), hx(ac[3])], ink: hx(vd[0]),
+          rhumb: hx(ho[0]), wave: hx(ho[1]), foam: hx(ho[4]),
+          red: hx(ac[2]), redHi: hx(ac[3]), gold: hx(ac[2]), goldHi: hx(ac[3]),
+          sail: hx(ho[4]), hull: hx(dk[2]), water: hx(ho[3]), dark: true,
+          holo: ho.map(hx), accent: ac.map(hx), deck: dk.map(hx),
+        };
+      } else {
+        // Laser Topo Grid: Tron-like Laser Wireframe Matrix on pitch-dark indigo void
+        const vd = {
+          'Tron Cyan': ['#050718', '#080c24', '#0e163a', '#162454'],
+          'Clu Amber': ['#08061a', '#0f0a28', '#1a123e', '#261c56'],
+          'Synth Magenta': ['#070518', '#0e0926', '#19103c', '#261856'],
+        }[legT1];
+        const wr = {
+          'Tron Cyan': ['#0c2f5c', '#1672b0', '#24ccff', '#8ef4ff', '#eafdff'],
+          'Clu Amber': ['#4d1e08', '#a8460e', '#ff8e1c', '#ffd46a', '#fff6ce'],
+          'Synth Magenta': ['#480a3a', '#a41a78', '#ff36b4', '#ff9ae0', '#ffe6f9'],
+        }[legT1];
+        const ac = {
+          'Tron Cyan': ['#6c2a08', '#d66014', '#ff9824', '#ffe488'],
+          'Clu Amber': ['#0c4866', '#1caae0', '#5ef0ff', '#d8fcff'],
+          'Synth Magenta': ['#0c4c60', '#1ebadc', '#60f4ff', '#daffff'],
+        }[legT1];
+        pal = {
+          sea: vd.map(hx), border: [hx(wr[1]), hx(wr[2]), hx(vd[0])],
+          sand: hx(wr[2]), land: [hx(wr[1]), hx(wr[2]), hx(wr[3])],
+          mt: [hx(wr[2]), hx(wr[0]), hx(wr[4])], ink: hx(vd[0]),
+          rhumb: hx(wr[0]), wave: hx(wr[1]), foam: hx(wr[4]),
+          red: hx(ac[2]), redHi: hx(ac[3]), gold: hx(ac[2]), goldHi: hx(ac[3]),
+          sail: hx(wr[4]), hull: hx(wr[1]), water: hx(wr[2]), dark: true,
+          wire: wr.map(hx), accent: ac.map(hx),
+        };
+      }
+
+      const bg = new Uint32Array(n * n);
+      const land = new Uint8Array(n * n);
+      const coast = new Uint8Array(n * n);
+      const H = new Float32Array(n * n);
+      const nz = U.noise(R);
+      const tilt = R.range(0, TAU);
+      const mrg = leg && leg.id === 0 ? Math.round(n * 0.13) : leg && leg.id === 2 ? Math.round(n * 0.08) : Math.round(n * 0.095);
+      const mrgBot = leg && leg.id === 1 ? Math.round(n * 0.24) : mrg;
+      const emY = Math.round(n * 0.875);
+
+      // Archipelago height field generator
+      const cays = [];
+      if (archName === 'Twin Isles') {
+        const ax = Math.cos(tilt) * n * 0.175, ay = Math.sin(tilt) * n * 0.155;
+        cays.push({ x: half - ax * 0.78, y: half - ay * 0.78, rx: n * 0.21, ry: n * 0.19 });
+        cays.push({ x: half + ax * 1.08, y: half + ay * 1.08, rx: n * 0.135, ry: n * 0.125 });
+      } else if (archName === 'Skull Isle') {
+        cays.push({ x: half + R.range(-0.04, 0.04) * n, y: half + R.range(-0.03, 0.03) * n, rx: n * 0.275, ry: n * 0.245 });
+        cays.push({ x: half + Math.cos(tilt) * n * 0.29, y: half + Math.sin(tilt) * n * 0.25, rx: n * 0.075, ry: n * 0.07 });
+      } else if (archName === 'Three Cays') {
+        for (let k = 0; k < 3; k++) {
+          const a = tilt + k * (TAU / 3) + R.range(-0.22, 0.22);
+          const dist = n * (k === 0 ? 0.19 : R.range(0.19, 0.23));
+          cays.push({ x: half + Math.cos(a) * dist, y: half + Math.sin(a) * dist * 0.9, rx: n * (k === 0 ? 0.155 : 0.125), ry: n * (k === 0 ? 0.145 : 0.115) });
+        }
+      }
+      const mouthAng = R.range(0, TAU);
+      const whirlX = half + R.range(-0.03, 0.03) * n, whirlY = half + R.range(-0.03, 0.03) * n;
+      const f = 3.2 / n;
+      // Fast coarse-grid 2-octave simplex noise with bilinear interpolation (4x fewer noise evals -> make < 8ms!)
+      const gw = (n >> 1) + 2, cg = new Float32Array(gw * gw);
+      for (let gy = 0; gy < gw; gy++) {
+        const py = gy * 2 * f;
+        for (let gx = 0; gx < gw; gx++) {
+          const px = gx * 2 * f;
+          cg[gy * gw + gx] = nz.n2(px, py) * 0.68 + nz.n2(px * 2.07 + 7.1, py * 2.07 + 3.4) * 0.32;
+        }
+      }
+      const noiseBuf = new Float32Array(n * n);
+
+      const needRC_H = archName === 'Crescent Atoll' || archName === 'Sunken Ring' || (leg && leg.id === 0);
+      for (let y = 0; y < n; y++) {
+        const gy = y >> 1, fy = (y & 1) * 0.5, r0 = gy * gw, r1 = r0 + gw;
+        const ny = y - half, ny2 = ny * ny;
+        for (let x = 0; x < n; x++) {
+          const i = y * n + x, gx = x >> 1, fx = (x & 1) * 0.5;
+          const a = cg[r0 + gx] + (cg[r0 + gx + 1] - cg[r0 + gx]) * fx;
+          const b = cg[r1 + gx] + (cg[r1 + gx + 1] - cg[r1 + gx]) * fx;
+          const nRaw = a + (b - a) * fy;
+          const nx = x - half, rC = needRC_H ? Math.sqrt(nx * nx + ny2) : 0;
+          noiseBuf[i] = nRaw;
+          const nv = nRaw * 0.34;
+          let h = -1;
+          if (archName === 'Crescent Atoll') {
+            const ang = Math.atan2(ny, nx);
+            let da = Math.abs(((ang - mouthAng + Math.PI * 3) % TAU) - Math.PI);
+            const ring = 1 - Math.abs(rC - n * 0.215) / (n * 0.105);
+            const cut = da < 0.72 ? (0.72 - da) * 1.9 : 0;
+            h = ring - cut + nv * 0.85;
+          } else if (archName === 'Sunken Ring') {
+            const ang = Math.atan2(ny, nx) + tilt;
+            const ring = 1 - Math.abs(rC - n * 0.225) / (n * 0.092);
+            const breaks = Math.sin(ang * 3.0) * 0.36;
+            h = ring + breaks + nv * 0.7;
+          } else {
+            for (let k = 0; k < cays.length; k++) {
+              const c = cays[k], ux = (x - c.x) / c.rx, uy = (y - c.y) / c.ry;
+              const v = 1 - Math.sqrt(ux * ux + uy * uy);
+              if (v > h) h = v;
+            }
+            if (archName === 'Twin Isles') {
+              const midX = (cays[0].x * 0.42 + cays[1].x * 0.58), midY = (cays[0].y * 0.42 + cays[1].y * 0.58);
+              const mx = x - midX, my = y - midY, dMid = Math.sqrt(mx * mx + my * my) / (n * 0.085);
+              if (dMid < 1) h -= (1 - dMid) * 0.42;
+            } else if (archName === 'Skull Isle') {
+              const c1x = x - (half - n * 0.22), c1y = y - (half + n * 0.1);
+              const cove1 = Math.sqrt(c1x * c1x + c1y * c1y) / (n * 0.11);
+              const c2x = x - (half + n * 0.22), c2y = y - (half - n * 0.08);
+              const cove2 = Math.sqrt(c2x * c2x + c2y * c2y) / (n * 0.1);
+              if (cove1 < 1) h -= (1 - cove1) * 0.55;
+              if (cove2 < 1) h -= (1 - cove2) * 0.48;
+            }
+            h += nv;
+          }
+          // Taper cleanly near edges (or astrolabe bezel / floating holo-plate bounds)
+          const edgeD = leg && leg.id === 0
+            ? (n * 0.395 - rC)
+            : leg && leg.id === 1
+              ? Math.min(x - mrg * 0.9, n - 1 - x - mrg * 0.9, y - mrg * 0.85, (n - mrgBot) - y)
+              : Math.min(x, y, n - 1 - x, n - 1 - y) - mrg * 0.78;
+          if (edgeD < 5 * s) h -= (5 * s - edgeD) / (4.5 * s);
+          H[i] = h;
+          land[i] = h > 0 ? 1 : 0;
+        }
+      }
+
+      // Compute coast & shallow ring masks
+      for (let y = 1; y < n - 1; y++) {
+        for (let x = 1; x < n - 1; x++) {
+          const i = y * n + x;
+          if (land[i] && (!land[i - 1] || !land[i + 1] || !land[i - n] || !land[i + n])) coast[i] = 1;
+        }
+      }
+
+      // Helper writing to static bg
+      const bgPut = (x, y, c) => { const ix = Math.round(x), iy = Math.round(y); if (ix >= 0 && iy >= 0 && ix < n && iy < n) bg[iy * n + ix] = c; };
+      const bgMix = (x, y, c, a) => { const ix = Math.round(x), iy = Math.round(y); if (ix >= 0 && iy >= 0 && ix < n && iy < n) { const ii = iy * n + ix; bg[ii] = mix(bg[ii], c, a); } };
+      const bgLine = (x0, y0, x1, y1, c, step = 1) => {
+        const dx = x1 - x0, dy = y1 - y0, L = Math.max(Math.abs(dx), Math.abs(dy));
+        for (let k = 0; k <= L; k += step) bgPut(x0 + dx * (k / (L || 1)), y0 + dy * (k / (L || 1)), c);
+      };
+
+      // ---- Bake Static Background (Sea, Border, Land, Topography) ----
+      const holoEdges = []; // shimmering holographic rim pixels for Holo-Atlas Deck
+      const holoSlices = leg && leg.id === 1 ? Array.from({ length: 16 }, () => []) : null;
+      const wireMask = leg && leg.id === 2 ? new Uint8Array(n * n) : null;
+      const wireNodes = []; // pulsing matrix nodes for Laser Topo Grid
+      const waterGlints = []; // shimmering water pixels
+      const plateBot = n - mrgBot;
+
+      const needRC_BG = leg && (leg.id === 0 || leg.id === 2);
+      for (let y = 0; y < n; y++) {
+        const dy = y - half, dy2 = dy * dy;
+        for (let x = 0; x < n; x++) {
+          const i = y * n + x;
+          const e = Math.min(x, y, n - 1 - x, n - 1 - y);
+          const dx = x - half, rC = needRC_BG ? Math.sqrt(dx * dx + dy2) : 0;
+          let c = pal.sea[0];
+
+          if (leg && leg.id === 0) {
+            // Astral Brass: deep celestial enamel disc inside riveted brass bezel
+            const rOuter = n * 0.475, rMid = n * 0.435, rInner = n * 0.405;
+            if (rC > rOuter) {
+              c = pal.sea[3];
+            } else if (rC > rInner) {
+              const ang = Math.atan2(dy, dx);
+              const lit = Math.cos(ang + 0.85) * 0.5 + 0.5;
+              const ringBand = rC > rOuter - 1.2 * s || rC < rInner + 1.2 * s;
+              const degTick = Math.abs(rC - rMid) < 1.2 * s && (Math.round(((ang + Math.PI) / TAU) * 48) % 2 === 0);
+              c = ringBand ? pal.metal[0] : degTick ? pal.metal[4] : lit > 0.65 ? pal.metal[3] : lit > 0.32 ? pal.metal[2] : pal.metal[1];
+            } else {
+              const grad = rC / rInner;
+              c = grad > 0.78 ? pal.sea[2] : grad > 0.45 ? pal.sea[1] : pal.sea[0];
+              // Subtle engraved concentric latitude rings & rhumb spokes
+              if (Math.abs(rC - n * 0.28) < 0.55 || Math.abs(rC - n * 0.14) < 0.55) c = pal.rhumb;
+              else if (Math.abs(dx) < 0.6 || Math.abs(dy) < 0.6 || Math.abs(Math.abs(dx) - Math.abs(dy)) < 0.65) {
+                if ((x + y) % 3 === 0) c = pal.rhumb;
+              }
+            }
+          } else if (leg && leg.id === 1) {
+            // Holo-Atlas Deck: Deep bridge chamber void + upward volumetric projection cone + floating holo-grid plate
+            const ny01 = y / n;
+            c = ny01 > 0.72 ? pal.sea[2] : ny01 > 0.35 ? pal.sea[1] : pal.sea[0];
+            // Volumetric light cone fanning upward from emitter core (half, emY) to floating holo-plate edges
+            if (y <= emY && y >= mrg - 2) {
+              const coneF = (emY - y) / Math.max(1, emY - mrg);
+              const halfW = n * (0.14 + coneF * 0.32);
+              const absX = Math.abs(dx);
+              if (absX < halfW) {
+                const edgeSoft = 1 - absX / halfW;
+                const beamBoost = (y & 1) === 0 ? 0.34 : 0.18;
+                c = mix(c, pal.holo[1], beamBoost * (0.35 + edgeSoft * 0.65));
+                // Crisp volumetric fan rays rising from emitter aperture
+                if (Math.abs(absX - halfW * 0.96) < 0.9 || Math.abs(absX - halfW * 0.52) < 0.65) {
+                  c = mix(c, pal.holo[2], 0.42);
+                }
+              }
+            }
+            // Floating holographic chart plate grid (subtle glowing coordinate lattice)
+            if (x >= mrg && x <= n - mrg && y >= mrg && y <= plateBot) {
+              const gx = (x - mrg) % 8, gy = (y - mrg) % 8;
+              if (gx === 0 && gy === 0) c = pal.holo[2];
+              else if ((gx === 0 || gy === 0) && ((x + y) & 1) === 0) c = mix(c, pal.holo[1], 0.45);
+              else if ((y & 1) === 0) c = mix(c, pal.holo[0], 0.38);
+            }
+          } else if (leg && leg.id === 2) {
+            // Laser Topo Grid: Pitch-dark deep indigo-black void with glowing Tron perspective/hex/circuit matrix
+            const hLineY = Math.round(mrg + 7 * s);
+            c = rC < n * 0.34 ? pal.sea[1] : pal.sea[0];
+            if (e >= 4 && e < n) {
+              if (legT2 === 'Perspective') {
+                if (y < hLineY) {
+                  const tSky = y / Math.max(1, hLineY);
+                  c = tSky > 0.72 ? pal.sea[3] : tSky > 0.38 ? pal.sea[2] : pal.sea[0];
+                } else if (y === hLineY) {
+                  c = pal.wire[2];
+                } else {
+                  const depth = (y - hLineY) / Math.max(1, n - mrg - hLineY);
+                  const perspZ = 1 / (depth + 0.16);
+                  const rayU = (dx / (n * 0.5)) * (0.28 + depth * 1.45);
+                  const hGrid = Math.abs((perspZ * 2.15) - Math.round(perspZ * 2.15)) < 0.082;
+                  const vGrid = Math.abs(rayU * 5.2 - Math.round(rayU * 5.2)) < 0.042 * (1 + depth * 0.25);
+                  if (hGrid && vGrid) { c = pal.wire[2]; if (K.hash(x, y, 23) < 0.25) wireNodes.push(i); }
+                  else if (hGrid || vGrid) c = depth > 0.55 ? pal.wire[1] : pal.wire[0];
+                }
+              } else if (legT2 === 'Hex Matrix') {
+                const cell = 8;
+                const row = Math.floor(y / 7);
+                const hx0 = ((x + (row & 1) * 4) % cell);
+                const hy0 = y % 7;
+                const onEdge = (hy0 === 0 && hx0 >= 2 && hx0 <= 6) || (hy0 > 0 && hy0 < 4 && (hx0 === 2 - (hy0 >> 1) || hx0 === 6 + (hy0 >> 1))) || (hy0 >= 4 && (hx0 === (hy0 - 3) || hx0 === 7 - (hy0 - 4)));
+                if (onEdge) c = (hy0 === 0 && (hx0 === 2 || hx0 === 6)) ? pal.wire[2] : pal.wire[0];
+                if (hy0 === 0 && hx0 === 2 && K.hash(x, y, 37) < 0.35) wireNodes.push(i);
+              } else {
+                // Circuit Bus: sleek 45-degree routed PCB/Tron conduits radiating from corners
+                const gx = x % 10, gy = y % 10;
+                const diag = Math.abs(((x + y) % 16) - 8) === 0 || Math.abs(((x - y + 256) % 16) - 8) === 0;
+                if (gx === 0 && gy === 0) { c = pal.wire[2]; if (K.hash(x, y, 51) < 0.35) wireNodes.push(i); }
+                else if (gx === 0 || gy === 0) c = pal.wire[0];
+                else if (diag && (e < Math.round(16 * s) || ((x >> 3) + (y >> 3)) % 3 === 0)) c = pal.wire[0];
+              }
+            }
+          } else {
+            // Standard Cartography: ragged scorched / inked chart border + stained parchment or tinted sea
+            const borderLim = 6 * s;
+            let inBorder = false;
+            if (e < borderLim) {
+              const rag = K.hash(x, y, 5) * 1.8 * s + (noiseBuf[i] + 0.5) * 1.8 * s;
+              if (e < 1.2 * s + rag * 0.45) { c = pal.border[2]; inBorder = true; }
+              else if (e < 2.4 * s + rag * 0.6) { c = pal.border[1]; inBorder = true; }
+              else if (e < 3.6 * s + rag * 0.5) { c = pal.border[0]; inBorder = true; }
+            }
+            if (!inBorder) {
+              const st = noiseBuf[i] + 0.5;
+              c = st > 0.66 ? pal.sea[1] : st < 0.32 && chartName === 'Midnight Map' ? pal.sea[2] : pal.sea[0];
+              if (e < 5.2 * s && K.hash(x, y, 17) < 0.22) c = pal.sea[2];
+              if ((chartName === 'Sea Chart' || chartName === 'Midnight Map') && e === Math.round(4.6 * s)) {
+                c = ((x + y) >> 2) & 1 ? pal.ink : pal.sand;
+              }
+            }
+          }
+
+          // Paint land elevation bands
+          if (land[i]) {
+            const h = H[i];
+            if (leg && leg.id === 0) {
+              // Hammered metal relief island with lit top-left facet & engraved contour ring
+              const slope = (x > 0 && y > 0) ? (h - H[(y - 1) * n + (x - 1)]) : 0;
+              if (coast[i]) c = pal.metal[4];
+              else if (h > 0.56) c = slope > -0.01 ? pal.metal[4] : pal.metal[3];
+              else if (h > 0.24) c = slope > 0 ? pal.metal[3] : pal.metal[2];
+              else c = pal.metal[1];
+              if (Math.abs(h - 0.35) < 0.03) c = pal.metal[0];
+            } else if (leg && leg.id === 1) {
+              // Holo-Atlas Deck base footprint shadow on floating plate (3D extruded hologram drawn right after loop!)
+              c = coast[i] ? pal.holo[2] : mix(c, pal.holo[0], 0.72);
+            } else if (leg && leg.id === 2) {
+              // Laser Topo Grid: obsidian-indigo dark core with crisp neon topographic contour isobars & blazing shoreline
+              if (coast[i]) {
+                c = pal.wire[4];
+                wireMask[i] = 2;
+              } else if (Math.abs(h - 0.20) < 0.028 || Math.abs(h - 0.40) < 0.028 || Math.abs(h - 0.60) < 0.03) {
+                c = h > 0.5 ? pal.wire[3] : pal.wire[2];
+                wireMask[i] = 1;
+              } else {
+                c = h > 0.45 ? pal.sea[2] : h > 0.2 ? pal.sea[1] : pal.sea[0];
+              }
+            } else {
+              // Standard cel-stepped cartography island
+              if (coast[i]) c = pal.ink;
+              else if (h > 0.56) c = pal.land[2];
+              else if (h > 0.22) c = pal.land[1];
+              else if (h > 0.09) c = pal.land[0];
+              else c = pal.sand;
+              if (!coast[i] && h <= 0.14 && x > 1 && y > 1 && coast[(y - 1) * n + (x - 1)]) c = pal.foam;
+            }
+          } else {
+            // Shallow shoreline contour ring & ripple dots on open water
+            const borderSafe = leg && leg.id === 0 ? rC < n * 0.39 : e > Math.round(5.5 * s);
+            if (borderSafe && !leg) {
+              let d2 = false, d4 = false;
+              if (x >= 2 && x < n - 2 && y >= 2 && y < n - 2) {
+                if (land[i - 2] || land[i + 2] || land[i - 2 * n] || land[i + 2 * n]) d2 = true;
+                else if (x >= 4 && x < n - 4 && y >= 4 && y < n - 4 && (land[i - 4] || land[i + 4] || land[i - 4 * n] || land[i + 4 * n])) d4 = true;
+              }
+              if (d2 && ((x + y) & 1) === 0) c = pal.wave;
+              else if (d4 && ((x + y) % 3 === 0)) c = pal.rhumb;
+              if (d2 && K.hash(x, y, 83) < 0.08) waterGlints.push(i);
+            } else if (borderSafe && leg && leg.id === 2) {
+              // Crisp stepped 1-2px neon outer glow spill around laser wireframe island coasts
+              if (x >= 1 && x < n - 1 && y >= 1 && y < n - 1 && (land[i - 1] || land[i + 1] || land[i - n] || land[i + n])) {
+                c = pal.wire[1];
+              } else if (x >= 2 && x < n - 2 && y >= 2 && y < n - 2 && (land[i - 2] || land[i + 2] || land[i - 2 * n] || land[i + 2 * n])) {
+                c = mix(c, pal.wire[0], 0.72);
+              }
+            }
+          }
+          bg[i] = c;
+        }
+      }
+
+      // ---- Post-Bake 3D Volumetric Hologram (leg 1) & 3D Laser Wireframe Mesh + Bezel (leg 2) ----
+      if (leg && leg.id === 1) {
+        // 1. Back-to-front 3D volumetric holographic terrain extrusion (lifted upward by elevation!)
+        for (let y = 0; y < n; y++) {
+          for (let x = 0; x < n; x++) {
+            const i = y * n + x;
+            if (!land[i]) continue;
+            const h = H[i];
+            const lift = Math.min(Math.round(5.5 * s), Math.max(1, Math.floor(h * 7.2 * s)));
+            const topY = y - lift;
+            // Vertical translucent holographic extrusion wall with crisp scanline banding
+            for (let py = y; py > topY; py--) {
+              if (py < 0 || py >= n) continue;
+              const wallC = coast[i]
+                ? ((py & 1) ? pal.holo[2] : pal.holo[1])
+                : ((py & 1) ? pal.holo[1] : pal.holo[0]);
+              bg[py * n + x] = mix(bg[py * n + x], wallC, coast[i] ? 0.85 : 0.65);
+            }
+            // Top holographic terrace cap + crisp glowing contour rims (translucent scanlined interior, no flat blobs!)
+            if (topY >= 0 && topY < n) {
+              const ti = topY * n + x;
+              const isContour = Math.abs(h - 0.24) < 0.030 || Math.abs(h - 0.46) < 0.030 || Math.abs(h - 0.64) < 0.032;
+              let capC;
+              if (coast[i]) {
+                capC = pal.holo[4];
+                if (K.hash(x, y, 67) < 0.45) holoEdges.push(ti);
+              } else if (isContour) {
+                capC = h > 0.42 ? pal.accent[2] : pal.holo[3];
+                if (K.hash(x, y, 79) < 0.35) holoEdges.push(ti);
+              } else if (h > 0.52) {
+                capC = ((topY & 1) === 0) ? pal.holo[3] : pal.holo[2];
+                if (K.hash(x, y, 73) < 0.22) holoEdges.push(ti);
+              } else if (h > 0.26) {
+                capC = ((topY & 1) === 0) ? pal.holo[2] : pal.holo[1];
+              } else {
+                capC = ((topY & 1) === 0) ? pal.holo[1] : pal.holo[0];
+              }
+              bg[ti] = capC;
+              // Bucket into 16 elevation slices for ultra-fast animated Contour Slice mode!
+              const sl = Math.min(15, Math.max(0, Math.floor(h * 18)));
+              if (holoSlices[sl].length < 180) holoSlices[sl].push(ti);
+            }
+          }
+        }
+        // 2. Floating Holo-Plate crisp glowing frame & HUD corner brackets
+        const pL = mrg - 1, pR = n - mrg, pT = mrg - 1, pB = plateBot + 1;
+        bgLine(pL, pT, pR, pT, pal.holo[1]); bgLine(pL, pB, pR, pB, pal.holo[2]);
+        bgLine(pL, pT, pL, pB, pal.holo[1]); bgLine(pR, pT, pR, pB, pal.holo[1]);
+        const bLen = Math.round(6 * s);
+        for (const [cx, cy, sx, sy] of [[pL, pT, 1, 1], [pR, pT, -1, 1], [pL, pB, 1, -1], [pR, pB, -1, -1]]) {
+          bgLine(cx, cy, cx + sx * bLen, cy, pal.holo[4]);
+          bgLine(cx, cy, cx, cy + sy * bLen, pal.holo[4]);
+          bgPut(cx + sx, cy + sy, pal.accent[2]);
+        }
+        // Top HUD telemetry ticks
+        for (let k = 0; k < 7; k++) {
+          const tx0 = Math.round(half - 12 * s + k * 4 * s);
+          bgPut(tx0, pT - 2, k === 3 ? pal.accent[2] : pal.holo[2]);
+          bgPut(tx0 + 1, pT - 2, k === 3 ? pal.accent[3] : pal.holo[1]);
+        }
+        // 3. Sleek Brushed-Titanium Emitter Pedestal at Bottom (3 distinct hardware designs via legT2!)
+        if (legT2 === 'Ring Deck') {
+          const rx = n * 0.40, ry = n * 0.068;
+          for (let yy = -Math.ceil(ry + 3); yy <= Math.ceil(ry + 3); yy++) {
+            for (let xx = -Math.ceil(rx + 3); xx <= Math.ceil(rx + 3); xx++) {
+              const px = Math.round(half + xx), py = emY + yy;
+              if (px < 0 || py < 0 || px >= n || py >= n) continue;
+              const u = (xx * xx) / (rx * rx) + (yy * yy) / (ry * ry);
+              const uLow = (xx * xx) / ((rx + 1) * (rx + 1)) + ((yy - 2.2 * s) * (yy - 2.2 * s)) / (ry * ry);
+              if (u <= 1.0) {
+                const lit = 0.5 - (xx / rx) * 0.35 + (yy > 0 ? 0.25 : -0.15);
+                if (u < 0.34) bg[py * n + px] = u < 0.14 ? pal.holo[4] : pal.holo[3];
+                else if (u < 0.52) bg[py * n + px] = pal.holo[1];
+                else if (u > 0.82) bg[py * n + px] = (yy > 0 && Math.abs(xx) < rx * 0.5) ? pal.deck[4] : lit > 0.55 ? pal.deck[3] : pal.deck[2];
+                else bg[py * n + px] = pal.deck[0];
+              } else if (uLow <= 1.0 && yy > 0) {
+                bg[py * n + px] = Math.abs(xx) < rx * 0.25 ? pal.deck[2] : pal.deck[1];
+              }
+            }
+          }
+          // Lateral thruster/stabilizer pods
+          for (const side of [-1, 1]) {
+            const sx0 = Math.round(half + side * (rx + 1));
+            bgPut(sx0, emY, pal.deck[3]); bgPut(sx0 + side, emY, pal.accent[2]);
+            bgPut(sx0, emY + 1, pal.deck[1]);
+          }
+        } else if (legT2 === 'Tri-Core') {
+          const bw = Math.round(n * 0.39), bh = Math.round(4.5 * s);
+          for (let yy = -bh; yy <= bh; yy++) {
+            const shrink = Math.max(0, -yy) * 1.4;
+            const wRow = Math.round(bw - shrink);
+            for (let xx = -wRow; xx <= wRow; xx++) {
+              const px = Math.round(half + xx), py = emY + yy;
+              if (px < 0 || py < 0 || px >= n || py >= n) continue;
+              const isEdge = Math.abs(xx) >= wRow - 1 || yy === -bh || yy === bh;
+              const litSpec = yy === -bh + 1 && Math.abs(xx) < wRow * 0.4;
+              bg[py * n + px] = yy === -bh ? pal.deck[4] : litSpec ? pal.deck[3] : isEdge ? pal.deck[2] : yy > 1 ? pal.deck[0] : pal.deck[1];
+            }
+          }
+          // Three glowing emitter nodes & converging projection beams + front accent status slits
+          for (const ox of [-Math.round(n * 0.21), 0, Math.round(n * 0.21)]) {
+            const ex = Math.round(half + ox), ey = emY - bh;
+            for (let dx = -2; dx <= 2; dx++) {
+              bgPut(ex + dx, ey, Math.abs(dx) <= 1 ? pal.holo[4] : pal.holo[2]);
+              bgPut(ex + dx, ey + 1, Math.abs(dx) <= 1 ? pal.holo[3] : pal.holo[1]);
+            }
+            bgPut(ex, emY + 1, pal.accent[2]); bgPut(ex - 1, emY + 1, pal.holo[2]); bgPut(ex + 1, emY + 1, pal.holo[2]);
+            bgLine(ex, ey - 1, Math.round(half + ox * 1.65), plateBot + 1, pal.holo[2]);
+          }
+        } else {
+          // Orbital Pad: sleek command console deck with front telemetry LED strip
+          const bw = Math.round(n * 0.43), bh = Math.round(4.2 * s);
+          for (let yy = -bh; yy <= bh; yy++) {
+            const wRow = yy < 0 ? bw + yy : bw;
+            for (let xx = -wRow; xx <= wRow; xx++) {
+              const px = Math.round(half + xx), py = emY + yy;
+              if (px < 0 || py < 0 || px >= n || py >= n) continue;
+              if (yy === -bh) bg[py * n + px] = Math.abs(xx) < bw * 0.65 ? pal.holo[3] : pal.deck[3];
+              else if (yy === -bh + 1 && Math.abs(xx) < bw * 0.58) bg[py * n + px] = pal.holo[4];
+              else if (yy === 1 && (Math.abs(xx) % 5 === 0) && Math.abs(xx) < bw - 4) bg[py * n + px] = (Math.abs(xx) % 10 === 0) ? pal.accent[2] : pal.holo[3];
+              else if (yy === bh) bg[py * n + px] = pal.deck[0];
+              else bg[py * n + px] = Math.abs(xx) >= wRow - 1 ? pal.deck[3] : pal.deck[1];
+            }
+          }
+        }
+      } else if (leg && leg.id === 2) {
+        // 1. 3D Displaced Laser Wireframe Terrain Mesh inside every island!
+        const meshStep = Math.max(5, Math.round(5.5 * s));
+        for (let y = mrg; y < n - mrg; y++) {
+          for (let x = mrg; x < n - mrg; x++) {
+            const i = y * n + x;
+            if (!land[i]) continue;
+            const onX = (x % meshStep) === 0, onY = (y % meshStep) === 0;
+            if (!onX && !onY) continue;
+            const h = H[i];
+            const lift = Math.round(h * 6.5 * s);
+            const py = y - lift;
+            if (py >= mrg && py < n - mrg) {
+              const pi = py * n + x;
+              const mc = (onX && onY) ? pal.wire[4] : h > 0.42 ? pal.wire[3] : pal.wire[2];
+              bg[pi] = mc;
+              wireMask[pi] = Math.max(wireMask[pi], (onX && onY) ? 2 : 1);
+            }
+          }
+        }
+        // 2. Razor-sharp Chamfered Tron Neon Frame & Corner Circuit Traces
+        const b1 = 2, b2 = 4, ch = Math.round(6 * s);
+        for (let k = ch; k < n - ch; k++) {
+          bgPut(k, b1, pal.wire[2]); bgPut(k, n - 1 - b1, pal.wire[2]);
+          bgPut(b1, k, pal.wire[2]); bgPut(n - 1 - b1, k, pal.wire[2]);
+          if (k % 3 !== 0) {
+            bgPut(k, b2, pal.wire[0]); bgPut(k, n - 1 - b2, pal.wire[0]);
+            bgPut(b2, k, pal.wire[0]); bgPut(n - 1 - b2, k, pal.wire[0]);
+          }
+        }
+        // 45-degree beveled neon corners
+        for (let q = 0; q <= ch - b1; q++) {
+          bgPut(b1 + q, ch - q, pal.wire[4]); bgPut(n - 1 - b1 - q, ch - q, pal.wire[4]);
+          bgPut(b1 + q, n - 1 - ch + q, pal.wire[4]); bgPut(n - 1 - b1 - q, n - 1 - ch + q, pal.wire[4]);
+        }
+        // Bright corner accent nodes
+        for (const [cx, cy] of [[b1 + 1, ch + 1], [n - 2 - b1, ch + 1], [b1 + 1, n - 2 - ch], [n - 2 - b1, n - 2 - ch]]) {
+          bgPut(cx, cy, pal.accent[2]);
+        }
+      }
+
+      // Subtle compass rhumb lines across open water (standard Trade Winds / Sunburst / Sea Chart / Midnight)
+      const roseMargin = leg && leg.id === 0 ? Math.round(n * 0.264) : leg && leg.id === 1 ? Math.round(n * 0.19) : Math.round(n * 0.185);
+      const RC = leg && leg.id === 1
+        ? [
+          [n - roseMargin, roseMargin + Math.round(6 * s)],
+          [roseMargin, roseMargin + Math.round(6 * s)],
+        ]
+        : [
+          [n - roseMargin, roseMargin + Math.round(2 * s)],
+          [roseMargin, roseMargin + Math.round(2 * s)],
+          [n - roseMargin, n - roseMargin],
+          [roseMargin, n - roseMargin],
+        ];
+      let rose = RC[0], bestRose = 1e9;
+      for (const [rx, ry] of RC) {
+        let cnt = 0;
+        for (let yy = ry - 8; yy <= ry + 8; yy++) for (let xx = rx - 8; xx <= rx + 8; xx++) {
+          if (xx >= 0 && yy >= 0 && xx < n && yy < n && land[yy * n + xx]) cnt++;
+        }
+        if (cnt < bestRose) { bestRose = cnt; rose = [rx, ry]; }
+      }
+      if ((!leg && (atmoName === 'Trade Winds' || atmoName === 'Sunburst' || chartName === 'Sea Chart' || chartName === 'Midnight Map')) || (leg && leg.id === 0)) {
+        const [rx, ry] = rose;
+        for (let k = 0; k < 16; k++) {
+          const a = k * (TAU / 16), ca = Math.cos(a), sa = Math.sin(a);
+          for (let q = Math.round(8 * s); q < n * 1.1; q += 2) {
+            const px = Math.round(rx + ca * q), py = Math.round(ry + sa * q);
+            if (px < mrg || py < mrg || px >= n - mrg || py >= n - mrg) break;
+            if (leg && leg.id === 0 && Math.hypot(px - half, py - half) > n * 0.395) break;
+            const idx = py * n + px;
+            if (!land[idx]) bg[idx] = pal.rhumb;
+          }
+        }
+      }
+
+      // Standard open-sea wave crests (staggered, clean of land & rose)
+      if (!leg) {
+        const stepY = Math.round(7 * s), stepX = Math.round(10 * s);
+        for (let y = mrg + 2; y < n - mrg - 2; y += stepY) {
+          for (let x0 = mrg + 2 + (((y / stepY) | 0) & 1) * (stepX >> 1); x0 < n - mrg - 4; x0 += stepX) {
+            if (Math.hypot(x0 - rose[0], y - rose[1]) < 9 * s) continue;
+            let clear = true;
+            for (let dy = -2; dy <= 2 && clear; dy++) for (let dx = -2; dx <= 4; dx++) {
+              const xx = x0 + dx, yy = y + dy;
+              if (xx < 0 || yy < 0 || xx >= n || yy >= n || land[yy * n + xx]) { clear = false; break; }
+            }
+            if (!clear) continue;
+            bgPut(x0, y, pal.wave); bgPut(x0 + 1, y - 1, pal.wave); bgPut(x0 + 2, y, pal.wave);
+            if (K.hash(x0, y, 41) < 0.32) waterGlints.push(y * n + x0 + 1);
+          }
+        }
+      }
+
+      // Legendary-specific static celestial / holographic / vector motifs
+      if (leg && leg.id === 0) {
+        // Astral Brass corner celestial emblem outside the astrolabe bezel
+        for (const [cx, cy] of [[4, 4], [n - 5, 4], [4, n - 5], [n - 5, n - 5]]) {
+          bgPut(cx, cy, pal.metal[4]);
+          bgPut(cx - 1, cy, pal.metal[2]); bgPut(cx + 1, cy, pal.metal[2]);
+          bgPut(cx, cy - 1, pal.metal[2]); bgPut(cx, cy + 1, pal.metal[2]);
+        }
+        if (legT3 === 'Solar Eclipse') {
+          const ex = rose[0] > half ? Math.round(n * 0.24) : Math.round(n * 0.76);
+          const ey = rose[1] > half ? Math.round(n * 0.24) : Math.round(n * 0.76);
+          for (let yy = -5; yy <= 5; yy++) for (let xx = -5; xx <= 5; xx++) {
+            const r = Math.hypot(xx, yy);
+            if (r > 3.0 && r <= 4.6) bgPut(ex + xx, ey + yy, pal.metal[4]);
+            else if (r <= 3.0) bgPut(ex + xx, ey + yy, pal.sea[3]);
+          }
+        }
+      } else if (leg && leg.id === 1) {
+        // Holo-Atlas Deck corner HUD telemetry data block opposite the azimuth dial
+        const hx0 = rose[0] > half ? Math.round(mrg + 2 * s) : Math.round(n - mrg - 11 * s);
+        const hy0 = Math.round(mrg + 2 * s);
+        for (let r = 0; r < 3; r++) {
+          const len = (r === 1 ? 8 : r === 0 ? 6 : 4);
+          for (let q = 0; q < len; q++) bgPut(hx0 + q, hy0 + r * 2, q === 0 ? pal.accent[2] : pal.holo[2]);
+        }
+      }
+
+      // ---- Place Main Centerpiece Landmark & Secondary Terrain Features ----
+      let peakX = Math.round(half), peakY = Math.round(half), peakH = -9;
+      for (let y = mrg; y < n - mrgBot; y++) for (let x = mrg; x < n - mrg; x++) {
+        const h = H[y * n + x];
+        if (h > peakH) { peakH = h; peakX = x; peakY = y; }
+      }
+      // Find a coastal headland for Lighthouse
+      let headX = peakX, headY = peakY, bestHead = -9;
+      for (let y = mrg + 2; y < n - mrgBot - 2; y++) for (let x = mrg + 2; x < n - mrg - 2; x++) {
+        const i = y * n + x;
+        if (land[i] && !coast[i] && H[i] > 0.1 && H[i] < 0.42) {
+          const score = Math.hypot(x - rose[0], y - rose[1]) * 0.02 + (y < half ? 1.2 : 0) + K.hash(x, y, 7) * 0.4;
+          if (score > bestHead) { bestHead = score; headX = x; headY = y; }
+        }
+      }
+      const mainMark = {
+        x: markName === 'Lighthouse' ? headX : peakX,
+        y: markName === 'Lighthouse' ? headY : peakY,
+        kind: markName,
+      };
+
       const spots = [];
-      for (let k = 0; k < 600 && spots.length < 14; k++) { const x = R.int(3, n - 4), y = R.int(3, n - 4), h = H[y * n + x]; if (h > 0.2 && !spots.some(p => Math.hypot(p.x - x, p.y - y) < 4 * s)) spots.push({ x, y, kind: h > 0.55 ? 'mount' : R.bool(0.15) ? 'skull' : 'palm' }); }
-      const MOUNT = K.spr(['..o..', '.oLo.', 'oLLDo', 'LLDDD']), PALM = K.spr(['g.g.g', '.ggg.', '..t..', '..t..']), SKULL = K.spr(['.www.', 'wkwkw', '.www.', '.w.w.']);
-      // a compass rose with a red north arm and an N over it (an ink star, so it never reads as the X)
-      const ROSE = K.spr(['....R....', '....R....', '...iRi...', '.d.iRi.d.', 'KKKKoKKKK', '.d.iki.d.', '...iki...', '....k....', '....k....']), NN = K.spr(['k..k', 'kk.k', 'k.kk', 'k..k', 'k..k']);
-      const BOAT = K.spr(['..w..', '..ww.', '..m..', 'hhhhh', '.hhh.']);
-      // the rose goes in whichever corner has the least land (top right when it is clear)
-      const RC = [[n - 12 * s, 3 * s + 6], [3 * s, 3 * s + 6], [n - 12 * s, n - 3 * s - 9], [3 * s, n - 3 * s - 9]].map(([x, y]) => [Math.round(x), Math.round(y)]);
-      let rose = RC[0], roseLand = 1e9;
-      for (const [x, y] of RC) { let c = 0; for (let yy = y - 7; yy < y + 10; yy++) for (let xx = x - 1; xx < x + 10; xx++) if (xx >= 0 && yy >= 0 && xx < n && yy < n && land[yy * n + xx]) c++; if (c < roseLand) { roseLand = c; rose = [x, y]; } }
-      const beaches = []; for (let y = 2; y < n - 2; y++) for (let x = 2; x < n - 2; x++) { const i = y * n + x; if (!land[i] && (land[i + 1] || land[i - 1])) beaches.push([x, y]); }
-      const boat = beaches.length ? beaches[R.int(0, beaches.length - 1)] : [4, 4];
-      const inland = spots.filter(p => p.kind !== 'mount');
-      let X = inland.length ? { x: inland[inland.length - 1].x + 2, y: inland[inland.length - 1].y + 2 } : { x: n / 2, y: n / 2 };
-      let route = [], born = 0;
-      function plot(t) {
-        route = []; born = t;
-        const via = inland.slice(0, R.int(1, 3));
-        const pts = [boat, ...via.map(p => [p.x + 1, p.y + 3]), [X.x, X.y]];
-        for (let k = 1; k < pts.length; k++) { const [ax, ay] = pts[k - 1], [bx, by] = pts[k], L = Math.hypot(bx - ax, by - ay); for (let q = 0; q < L; q += 1) route.push([ax + (bx - ax) * q / L + Math.sin(q * 0.7 + k) * 0.8, ay + (by - ay) * q / L]); }
+      const minMarkSq = (7.5 * s) * (7.5 * s), minSpotSq = (5.5 * s) * (5.5 * s);
+      for (let k = 0; k < 800 && spots.length < 18; k++) {
+        const x = R.int(mrg + 2, n - mrg - 3), y = R.int(mrg + 2, n - mrg - 3), h = H[y * n + x];
+        if (y < n - mrgBot - 2 && h > 0.16) {
+          const dmx = x - mainMark.x, dmy = y - mainMark.y;
+          if (dmx * dmx + dmy * dmy > minMarkSq) {
+            let far = true;
+            for (let j = 0; j < spots.length; j++) {
+              const dx = spots[j].x - x, dy = spots[j].y - y;
+              if (dx * dx + dy * dy < minSpotSq) { far = false; break; }
+            }
+            if (far) spots.push({ x, y, kind: h > 0.48 ? 'mount' : R.bool(0.32) ? 'hill' : 'tree' });
+          }
+        }
       }
-      plot(0);
-      const extra = R.pick(['serpent', 'ship', 'none']), ex = n * (R.bool() ? 0.18 : 0.78), ey = n * (R.bool() ? 0.2 : 0.8);
-      T(g, 'Islands', isl.length); { const mt = spots.filter(p => p.kind === 'mount').length; T(g, 'Terrain', mt === 0 ? 'Lowland' : mt < 3 ? 'Hills' : 'Mountains'); } T(g, 'At Sea', { serpent: 'Sea Serpent', ship: 'Galleon', none: 'Calm' }[extra]); T(g, 'Grid', n);
-      return (t) => {
-        for (const tp of g.input.taps()) { const x = Math.round(tp.x * n), y = Math.round(tp.y * n); if (land[y * n + x]) { X = { x, y }; plot(t); } }
-        if (t - born > 30) { X = inland.length ? { x: R.pick(inland).x + 2, y: R.pick(inland).y + 2 } : X; plot(t); }
+
+      // Use hoisted pixel-art sprites (zero per-make allocation)
+      const { mount: MOUNT_SP, hill: HILL_SP, palm: PALM_SP, pine: PINE_SP, skull: SKULL_SP, volc: VOLC_SP, fort: FORT_SP, light: LIGHT_SP, boat: BOAT_SP, galleon: GALLEON_SP, junk: JUNK_SP, holoCraft: HOLO_SP, tronCraft: TRON_SP, nn: NN_SP } = TM_SPR;
+
+      // Bake static landmarks into bg so frame() stays < 0.25 ms!
+      const bgG = { n, d: bg };
+      const treeSp = chartName === 'Sea Chart' ? PINE_SP : PALM_SP;
+      const isHoloOrTron = leg && (leg.id === 1 || leg.id === 2);
+      const liftAt = (px, py) => (leg && (leg.id === 1 || leg.id === 2)) ? Math.round(Math.max(0, H[U.clamp(py, 0, n - 1) * n + U.clamp(px, 0, n - 1)]) * (leg.id === 1 ? 6.5 : 5.5) * s) : 0;
+      for (const p of spots) {
+        const ly = p.y - liftAt(p.x, p.y);
+        if (isHoloOrTron) {
+          // Futuristic holographic / laser-wireframe elevation spires & waypoint markers
+          if (p.kind === 'mount') {
+            const peakC = leg.id === 1 ? pal.holo[4] : pal.wire[4];
+            const midC = leg.id === 1 ? pal.holo[3] : pal.wire[2];
+            bgLine(p.x - 3, ly + 1, p.x, ly - 3, midC);
+            bgLine(p.x + 3, ly + 1, p.x, ly - 3, midC);
+            bgPut(p.x, ly - 3, peakC);
+            if (wireMask && ly >= 2 && ly < n - 2) wireMask[(ly - 2) * n + p.x] = 2;
+          } else if (p.kind === 'hill') {
+            const c0 = leg.id === 1 ? pal.holo[3] : pal.wire[2];
+            bgPut(p.x, ly - 1, c0); bgPut(p.x - 1, ly, c0); bgPut(p.x + 1, ly, c0);
+          } else {
+            // Subtle holo-node / vector spire
+            bgPut(p.x, ly, leg.id === 1 ? pal.holo[3] : pal.wire[2]);
+            bgPut(p.x, ly - 1, leg.id === 1 ? pal.accent[2] : pal.wire[3]);
+          }
+        } else if (p.kind === 'mount') {
+          K.blit(bgG, MOUNT_SP, p.x - 3, p.y - 3, { o: pal.ink, S: pal.mt[2], L: pal.mt[0], D: pal.mt[1] });
+        } else if (p.kind === 'hill') {
+          K.blit(bgG, HILL_SP, p.x - 3, p.y - 2, { o: pal.ink, L: pal.land[0], D: pal.land[2] });
+        } else {
+          K.blit(bgG, treeSp, p.x - 2, p.y - 4, { o: pal.ink, g: pal.land[2], G: pal.land[1], t: pal.hull });
+        }
+      }
+      // Bake centerpiece landmark base (lifted neatly onto 3D terrain peak for Holo/Tron!)
+      const mmY = mainMark.y - liftAt(mainMark.x, mainMark.y);
+      const mmOutline = leg && leg.id === 1 ? pal.holo[3] : leg && leg.id === 2 ? pal.wire[3] : pal.ink;
+      const mmFill = leg && leg.id === 1 ? pal.accent[3] : leg && leg.id === 2 ? pal.sea[0] : pal.mt[2];
+      if (mainMark.kind === 'Skull Crag') {
+        K.blit(bgG, SKULL_SP, mainMark.x - 4, mmY - 4, { o: mmOutline, W: mmFill });
+      } else if (mainMark.kind === 'Volcano') {
+        K.blit(bgG, VOLC_SP, mainMark.x - 4, mmY - 3, { o: mmOutline, F: pal.redHi, L: pal.mt[0], D: pal.mt[1] });
+      } else if (mainMark.kind === 'Ruined Fort') {
+        K.blit(bgG, FORT_SP, mainMark.x - 4, mmY - 3, { o: mmOutline, L: mmFill, D: pal.mt[1] });
+      } else if (mainMark.kind === 'Lighthouse') {
+        K.blit(bgG, LIGHT_SP, mainMark.x - 2, mmY - 5, { o: mmOutline, Y: pal.goldHi, W: pal.sail, R: pal.red });
+      } else if (mainMark.kind === 'Twin Falls') {
+        K.blit(bgG, MOUNT_SP, mainMark.x - 3, mmY - 4, { o: mmOutline, S: pal.mt[2], L: pal.mt[0], D: pal.mt[1] });
+        // Carve a short river down from the peak
+        let rx = mainMark.x, ry = mmY + 1;
+        for (let k = 0; k < 10 && ry < n - mrgBot; k++) {
+          bgPut(rx, ry, pal.water); bgPut(rx + 1, ry, pal.foam);
+          ry++; if ((k & 1) === 0) rx += (rx < half ? -1 : 1);
+          if (!land[U.clamp(ry, 0, n - 1) * n + U.clamp(rx, 0, n - 1)]) break;
+        }
+      }
+
+      // Bake static compass rose dial & N letter (high-contrast on both light & dark seas!)
+      const roseInk = pal.dark ? (leg && leg.id === 0 ? pal.metal[3] : leg && leg.id === 1 ? pal.holo[3] : leg && leg.id === 2 ? pal.wire[3] : pal.sand) : pal.ink;
+      const roseMid = pal.dark ? (leg && leg.id === 0 ? pal.metal[2] : leg && leg.id === 1 ? pal.holo[1] : leg && leg.id === 2 ? pal.wire[1] : pal.rhumb) : pal.wave;
+      {
+        const [rx, ry] = rose, rr = Math.round(5 * s);
+        // Clean circular compass backing disc so rose always reads cleanly even over waves or edge of shore
+        for (let yy = -rr - 1; yy <= rr + 1; yy++) for (let xx = -rr - 1; xx <= rr + 1; xx++) {
+          if (xx * xx + yy * yy <= (rr + 1) * (rr + 1)) {
+            const px = rx + xx, py = ry + yy;
+            if (px >= 0 && py >= 0 && px < n && py < n && (land[py * n + px] || pal.dark)) {
+              bg[py * n + px] = pal.sea[0];
+            }
+          }
+        }
+        // Compass outer circle & cardinal ticks
+        for (let a = 0; a < 36; a++) {
+          const ang = a * (TAU / 36);
+          bgPut(rx + Math.cos(ang) * rr, ry + Math.sin(ang) * rr, roseInk);
+        }
+        bgLine(rx - rr - 1, ry, rx + rr + 1, ry, roseInk);
+        bgLine(rx, ry - rr - 1, rx, ry + rr + 1, roseInk);
+        // Diagonal short ticks
+        const dr = Math.round(rr * 0.65);
+        bgLine(rx - dr, ry - dr, rx + dr, ry + dr, roseMid);
+        bgLine(rx - dr, ry + dr, rx + dr, ry - dr, roseMid);
+        K.blit(bgG, NN_SP, rx - 2, ry - rr - 6, { k: pal.dark ? pal.goldHi : pal.ink });
+      }
+
+      // ---- Pick Anchored Boat, Sea Patrol Path & Initial Treasure X ----
+      const beaches = [];
+      const roseMin10Sq = (10 * s) * (10 * s);
+      for (let y = mrg + 2; y < n - mrgBot - 2; y++) for (let x = mrg + 2; x < n - mrg - 2; x++) {
+        const i = y * n + x;
+        if (!land[i] && (land[i + 1] || land[i - 1] || land[i + n] || land[i - n])) {
+          const dx = x - rose[0], dy = y - rose[1];
+          if (dx * dx + dy * dy > roseMin10Sq) beaches.push([x, y]);
+        }
+      }
+      const boat = beaches.length ? beaches[R.int(0, beaches.length - 1)] : [mrg + 4, Math.round((mrg + plateBot) * 0.5)];
+
+      // Choose X solidly inland (never clipped on the coast) and far from the anchored boat!
+      const landPts = [];
+      const markMin65Sq = (6.5 * s) * (6.5 * s);
+      for (let y = mrg + 3; y < n - mrgBot - 3; y += 2) for (let x = mrg + 3; x < n - mrg - 3; x += 2) {
+        const i = y * n + x;
+        if (land[i] && H[i] > 0.14 && !coast[i] && land[i - 2] && land[i + 2] && land[i - 2 * n] && land[i + 2 * n]) {
+          const dx = x - mainMark.x, dy = y - mainMark.y;
+          if (dx * dx + dy * dy > markMin65Sq) landPts.push([x, y]);
+        }
+      }
+      if (!landPts.length) {
+        for (let y = mrg + 2; y < n - mrgBot - 2; y += 2) for (let x = mrg + 2; x < n - mrg - 2; x += 2) {
+          if (land[y * n + x] && !coast[y * n + x]) landPts.push([x, y]);
+        }
+      }
+      landPts.sort((a, b) => ((b[0] - boat[0]) * (b[0] - boat[0]) + (b[1] - boat[1]) * (b[1] - boat[1])) - ((a[0] - boat[0]) * (a[0] - boat[0]) + (a[1] - boat[1]) * (a[1] - boat[1])));
+      const initXPt = landPts.length ? landPts[R.int(0, Math.min(8, landPts.length - 1))] : [Math.round(half), Math.round((mrg + plateBot) * 0.5)];
+      let tx = initXPt[0], ty = initXPt[1], xOnSea = false;
+
+      // Open-sea patrol anchor for ship / serpent / kraken / whale
+      const seaPts = [];
+      const roseMin12Sq = (12 * s) * (12 * s), astMaxSq = (n * 0.36) * (n * 0.36);
+      for (let y = mrg + 5; y < n - mrgBot - 5; y += 3) for (let x = mrg + 5; x < n - mrg - 5; x += 3) {
+        if (leg && leg.id === 0) { const dx = x - half, dy = y - half; if (dx * dx + dy * dy > astMaxSq) continue; }
+        const rdx = x - rose[0], rdy = y - rose[1];
+        if (rdx * rdx + rdy * rdy < roseMin12Sq) continue;
+        let ok = true;
+        for (let dy = -4; dy <= 4 && ok; dy += 2) for (let dx = -4; dx <= 4; dx += 2) {
+          if (land[(y + dy) * n + (x + dx)]) { ok = false; break; }
+        }
+        if (ok) seaPts.push([x, y]);
+      }
+      const seaHome = seaPts.length ? seaPts[R.int(0, seaPts.length - 1)] : [rose[0] > half ? mrg + 10 : n - mrg - 10, n - mrgBot - 8];
+      let shipX = seaHome[0], shipY = seaHome[1], shipDir = 1;
+      let shipTargetX = seaHome[0], shipTargetY = seaHome[1], shipManual = 0;
+
+      // Deterministic route builder (never calls R!)
+      let route = [], born = -1.8, tapCounter = 0;
+      function plot(tNow, seedK) {
+        route = []; born = tNow;
+        // Pick 1-2 intermediate waypoints near spots or curved midpoint
+        const dx = tx - boat[0], dy = ty - boat[1], dist = Math.hypot(dx, dy) || 1;
+        const perpX = -dy / dist, perpY = dx / dist;
+        const bend = ((seedK & 1) ? 1 : -1) * Math.min(12 * s, dist * 0.28);
+        const mx1 = U.clamp(boat[0] + dx * 0.36 + perpX * bend, mrg + 2, n - mrg - 3);
+        const my1 = U.clamp(boat[1] + dy * 0.36 + perpY * bend, mrg + 2, n - mrg - 3);
+        const mx2 = U.clamp(boat[0] + dx * 0.70 - perpX * bend * 0.55, mrg + 2, n - mrg - 3);
+        const my2 = U.clamp(boat[1] + dy * 0.70 - perpY * bend * 0.55, mrg + 2, n - mrg - 3);
+        const pts = [boat, [mx1, my1], [mx2, my2], [tx, ty]];
+        for (let k = 1; k < pts.length; k++) {
+          const [ax, ay] = pts[k - 1], [bx, by] = pts[k], L = Math.hypot(bx - ax, by - ay);
+          const steps = Math.max(2, Math.ceil(L));
+          for (let q = 0; q < steps; q++) {
+            const u = q / steps;
+            const wob = Math.sin(q * 0.55 + k * 2.1) * 0.65;
+            route.push([ax + (bx - ax) * u + perpX * wob, ay + (by - ay) * u + perpY * wob]);
+          }
+        }
+        route.push([tx, ty]);
+      }
+      plot(-1.8, R.int(0, 7));
+
+      // Pre-seeded ambient particles (stars, embers, gulls, rain, fireflies)
+      const stars = [];
+      for (let k = 0; k < 28; k++) {
+        const sx = R.int(mrg, n - mrg - 1), sy = R.int(mrg, n - mrg - 1);
+        if (!land[sy * n + sx] && (!leg || leg.id !== 0 || Math.hypot(sx - half, sy - half) < n * 0.39)) {
+          stars.push([sx, sy, R.range(0, TAU), R.range(1.5, 4.0)]);
+        }
+      }
+      const embers = Array.from({ length: 22 }, () => ({ x: R.range(mrg, n - mrg), y: R.range(mrg, n - mrg), sp: R.range(4, 10), ph: R.range(0, TAU) }));
+      const gulls = Array.from({ length: 4 }, (_, k) => ({ x: R.range(mrg, n - mrg), y: R.range(mrg, n - mrg), sp: R.range(3.5, 6.5), ph: k * 1.7 + R.range(0, 2) }));
+
+      // Interactive state (rings, bursts, wake dots, compass spin — zero R draws!)
+      const bursts = []; // { x, y, t0, kind }
+      const wake = [];   // { x, y, t0 }
+      let needleAng = -Math.PI * 0.5, needleVel = 0;
+      let dragTrail = [];
+
+      // Fast bounds-checked pixel writer
+      const putC = (x, y, c) => { const ix = Math.round(x), iy = Math.round(y); if (ix >= 0 && iy >= 0 && ix < n && iy < n) d[iy * n + ix] = c; };
+      const mixC = (x, y, c, a) => { const ix = Math.round(x), iy = Math.round(y); if (ix >= 0 && iy >= 0 && ix < n && iy < n) { const idx = iy * n + ix; d[idx] = mix(d[idx], c, a); } };
+      const drawRing = (cx, cy, r, c) => {
+        const segs = Math.max(12, Math.round(r * 6));
+        for (let k = 0; k < segs; k++) {
+          const a = (k / segs) * TAU;
+          putC(cx + Math.cos(a) * r, cy + Math.sin(a) * r, c);
+        }
+      };
+
+      return (t, dt) => {
+        // ---- Handle Taps (plant X / splash sea / spin compass) ----
+        for (const tp of g.input.taps()) {
+          tapCounter++;
+          const ix = U.clamp(Math.round(tp.x * n), 2, n - 3);
+          const iy = U.clamp(Math.round(tp.y * n), 2, n - 3);
+          if (Math.hypot(ix - rose[0], iy - rose[1]) < 8 * s) {
+            needleVel += 12;
+            bursts.push({ x: rose[0], y: rose[1], t0: t, kind: 'compass' });
+          } else {
+            tx = ix; ty = iy;
+            xOnSea = !land[iy * n + ix];
+            plot(t, tapCounter);
+            bursts.push({ x: ix, y: iy, t0: t, kind: xOnSea ? 'splash' : 'gold' });
+            needleVel += (ix > rose[0] ? 5 : -5);
+            if (xOnSea) { shipTargetX = ix; shipTargetY = iy; shipManual = t + 6; }
+          }
+          if (bursts.length > 8) bursts.shift();
+        }
+
+        // ---- Handle Hold / Drag (steer ship + spyglass reticle + compass tracking) ----
+        const dragging = g.input.down && g.input.inside;
+        const ptrX = U.clamp(g.input.x * n, 2, n - 3);
+        const ptrY = U.clamp(g.input.y * n, 2, n - 3);
+        if (dragging) {
+          const aim = Math.atan2(ptrY - rose[1], ptrX - rose[0]);
+          const diff = Math.atan2(Math.sin(aim - needleAng), Math.cos(aim - needleAng));
+          needleAng += diff * 0.35;
+          if (!land[Math.round(ptrY) * n + Math.round(ptrX)]) {
+            shipTargetX = ptrX; shipTargetY = ptrY; shipManual = t + 4;
+          }
+          if (!dragTrail.length || Math.hypot(ptrX - dragTrail[dragTrail.length - 1][0], ptrY - dragTrail[dragTrail.length - 1][1]) >= 2) {
+            dragTrail.push([ptrX, ptrY, t]);
+            if (dragTrail.length > 26) dragTrail.shift();
+          }
+        } else {
+          // Gentle trade-wind needle sway & damped spin recovery
+          const rest = -Math.PI * 0.5 + Math.sin(t * 1.4) * 0.12;
+          const diff = Math.atan2(Math.sin(rest - needleAng), Math.cos(rest - needleAng));
+          needleVel = (needleVel + diff * 14 * dt) * 0.86;
+          needleAng += needleVel * dt;
+        }
+
+        // Auto-cycle treasure X gently after 28s of idle (deterministic via landPts index, never touches R)
+        if (t - born > 28 && landPts.length > 1) {
+          tapCounter++;
+          const next = landPts[(tapCounter * 7) % landPts.length];
+          tx = next[0]; ty = next[1]; xOnSea = false;
+          plot(t, tapCounter);
+        }
+
+        // ---- 1. Copy Pre-baked Static Map ----
         d.set(bg);
-        for (const p of spots) K.blit(g, p.kind === 'mount' ? MOUNT : p.kind === 'palm' ? PALM : SKULL, p.x - 2, p.y - 3, p.kind === 'mount' ? { o: ink, L: P[1], D: P[2] } : p.kind === 'palm' ? { g: G[1], t: ink } : { w: K.hx('#f2ece0'), k: ink });
-        { const [rx, ry] = rose; if (roseLand) rect(g, rx - 1, ry - 7, 11, 17, P[0]); K.blit(g, ROSE, rx, ry, { R: red, k: ink, K: ink, i: P[1], d: P[2], o: P[0] }); K.blit(g, NN, rx + 3, ry - 6, { k: ink }); }
-        if (extra === 'serpent') for (let k = 0; k < 4; k++) { const x = ex + k * 2.5 * s, y = ey + Math.sin(t * 2 + k) * s; K.ell(g, x, y, 1.2 * s, 1.2 * s, (xx, yy, nx, ny) => ny > 0.2 ? 0 : G[0]); }
-        if (extra === 'ship') { const x = ex + Math.sin(t * 0.3) * 2 * s; rect(g, x - 3 * s, ey, 6 * s, 1.5 * s, ink); line(g, x, ey, x, ey - 5 * s, ink); rect(g, x - 2 * s, ey - 4.5 * s, 3 * s, 3 * s, P[0]); }
-        // the route walks itself in red dashes, then the X
-        const walked = Math.min(route.length, ((t - born) * 6) | 0);
-        for (let k = 0; k < walked; k += 2) put(g, route[k][0], route[k][1], red);
-        K.blit(g, BOAT, boat[0] - 2, boat[1] - 3, { w: K.hx('#f2ece0'), m: ink, h: K.hx('#6a4022') }, boat[0] > n / 2);
-        if (walked >= route.length - 1 || (t * 3 | 0) % 2) { line(g, X.x - 1.5 * s, X.y - 1.5 * s, X.x + 1.5 * s, X.y + 1.5 * s, red); line(g, X.x - 1.5 * s, X.y + 1.5 * s, X.x + 1.5 * s, X.y - 1.5 * s, red); }
+
+        // ---- 2. Animated Ocean / Border Shimmer ----
+        if (leg && leg.id === 0) {
+          // Astral Brass: twinkling stars + rotating astrolabe bezel pips + Zodiac / Comet
+          for (let k = 0; k < stars.length; k++) {
+            const st = stars[k], tw = Math.sin(t * st[3] + st[2]);
+            if (tw > 0.2) d[st[1] * n + st[0]] = tw > 0.72 ? pal.metal[4] : pal.metal[3];
+          }
+          // Rotating bezel pointers
+          const rRot = n * 0.435;
+          for (let k = 0; k < 4; k++) {
+            const a = t * 0.25 + k * (Math.PI * 0.5);
+            putC(half + Math.cos(a) * rRot, half + Math.sin(a) * rRot, pal.metal[4]);
+          }
+          if (legT3 === 'Zodiac Ring') {
+            for (let k = 0; k < 12; k++) {
+              const a = -t * 0.14 + k * (TAU / 12);
+              const px = Math.round(half + Math.cos(a) * n * 0.37), py = Math.round(half + Math.sin(a) * n * 0.37);
+              if (px >= 0 && py >= 0 && px < n && py < n && !land[py * n + px]) d[py * n + px] = (k % 3 === 0) ? pal.red : pal.metal[3];
+            }
+          } else if (legT3 === 'Comet Arc') {
+            const ca = t * 0.55;
+            for (let q = 0; q < 8; q++) {
+              const a = ca - q * 0.09;
+              const px = Math.round(half + Math.cos(a) * n * 0.35), py = Math.round(half + Math.sin(a) * n * 0.35);
+              if (px >= 0 && py >= 0 && px < n && py < n && !land[py * n + px]) d[py * n + px] = q === 0 ? pal.metal[4] : q < 4 ? pal.metal[3] : pal.rhumb;
+            }
+          }
+        } else if (leg && leg.id === 1) {
+          // Holo-Atlas Deck: volumetric scanline sweep, emitter pulse, rising holo-motes & Scan Mode overlays
+          const pH = Math.max(8, plateBot - mrg);
+          const scanY = mrg + ((t * 16 * s) % pH) | 0;
+          // Crisp volumetric horizontal scanline refresh wave
+          for (let sy = scanY - 2; sy <= scanY + 1; sy++) {
+            if (sy < mrg || sy > plateBot) continue;
+            const a = sy === scanY ? 0.58 : sy === scanY - 1 ? 0.28 : 0.14;
+            const row = sy * n;
+            for (let x = mrg; x <= n - mrg; x++) {
+              d[row + x] = mix(d[row + x], pal.holo[4], a);
+            }
+          }
+          // Shimmering holographic terrain rims (flicker interference)
+          const flk = (t * 9) | 0;
+          for (let k = 0; k < holoEdges.length; k++) {
+            if (((k + flk) & 3) === 0) d[holoEdges[k]] = ((k + flk) & 7) === 0 ? pal.accent[3] : pal.holo[4];
+          }
+          // Pulsing projector emitter core glow
+          const corePulse = 0.5 + 0.5 * Math.sin(t * 5.2);
+          const coreC = corePulse > 0.65 ? pal.accent[3] : pal.holo[4];
+          for (let dx = -4; dx <= 4; dx++) {
+            putC(half + dx, emY - (legT2 === 'Ring Deck' ? 1 : Math.round(4 * s)), Math.abs(dx) < 2 ? coreC : pal.holo[3]);
+          }
+          // Scan Mode bespoke volumetric animation
+          if (legT3 === 'Contour Slice' && holoSlices) {
+            const slIdx = ((t * 5.5) | 0) % 14;
+            const buck = holoSlices[slIdx];
+            for (let k = 0; k < buck.length; k++) d[buck[k]] = pal.accent[3];
+            const buck2 = holoSlices[(slIdx + 1) % 14];
+            for (let k = 0; k < buck2.length; k++) d[buck2[k]] = pal.accent[2];
+          } else if (legT3 === 'Tactical Lock') {
+            // Rotating segmented orbital target lock around main island landmark
+            const rLock = Math.round(10 * s);
+            const a0 = t * 1.1;
+            for (let seg = 0; seg < 4; seg++) {
+              for (let q = 0; q < 5; q++) {
+                const a = a0 + seg * (Math.PI * 0.5) + q * 0.14;
+                putC(mainMark.x + Math.cos(a) * rLock, mmY + Math.sin(a) * rLock, q === 2 ? pal.accent[3] : pal.accent[2]);
+              }
+            }
+          }
+          // Rising volumetric photon motes drifting up from the emitter cone into the hologram
+          for (let k = 0; k < 16; k++) {
+            const em = embers[k];
+            const span = emY - mrg - 4;
+            const prog = ((t * (0.28 + (k % 4) * 0.08) + em.ph) % 1 + 1) % 1;
+            const my = emY - 3 - prog * span;
+            const spread = (0.12 + prog * 0.34) * n;
+            const mx = half + Math.sin(em.ph * 3.7 + k) * spread;
+            putC(mx, my, prog > 0.72 ? pal.accent[3] : pal.holo[4]);
+          }
+        } else if (leg && leg.id === 2) {
+          // Laser Topo Grid: sweeping high-intensity laser scan-beam igniting wireframe contours & matrix nodes!
+          for (let k = 0; k < wireNodes.length; k++) {
+            if (Math.sin(t * 3.8 + k * 1.7) > 0.55) d[wireNodes[k]] = pal.wire[4];
+          }
+          if (legT3 === 'Linear Sweep') {
+            const span = n - 12;
+            const sx = 6 + (((t * 22 * s + span * 0.42) % span) | 0);
+            // Glowing laser emitter caps sliding along top & bottom neon rails
+            for (let dx = -1; dx <= 1; dx++) {
+              putC(sx + dx, 2, dx === 0 ? pal.accent[3] : pal.accent[2]);
+              putC(sx + dx, 3, pal.accent[2]);
+              putC(sx + dx, n - 3, dx === 0 ? pal.accent[3] : pal.accent[2]);
+              putC(sx + dx, n - 4, pal.accent[2]);
+            }
+            for (let y = 4; y < n - 4; y++) {
+              const row = y * n;
+              // Crisp 6px trailing laser phosphor band with blazing leading beam
+              for (let dtX = 0; dtX < 6; dtX++) {
+                const px = sx - dtX;
+                if (px < 5 || px >= n - 5) continue;
+                const ii = row + px;
+                if (dtX === 0) {
+                  d[ii] = wireMask[ii] ? pal.wire[4] : mix(d[ii], pal.accent[3], 0.85);
+                } else if (wireMask[ii]) {
+                  d[ii] = dtX <= 2 ? pal.accent[3] : pal.wire[4];
+                } else if (dtX <= 4) {
+                  d[ii] = mix(d[ii], pal.accent[2], (5 - dtX) * 0.11);
+                }
+              }
+            }
+          } else if (legT3 === 'Radar Arc') {
+            const ang0 = t * 1.25;
+            const maxR = n * 0.44;
+            for (let trail = 0; trail < 5; trail++) {
+              const a = ang0 - trail * 0.055, ca = Math.cos(a), sa = Math.sin(a);
+              for (let r = 3; r < maxR; r += 1) {
+                const px = Math.round(half + ca * r), py = Math.round(half + sa * r);
+                if (px < 5 || py < 5 || px >= n - 5 || py >= n - 5) break;
+                const ii = py * n + px;
+                if (trail === 0) d[ii] = wireMask[ii] ? pal.accent[3] : mix(d[ii], pal.accent[2], 0.82);
+                else if (wireMask[ii]) d[ii] = trail < 3 ? pal.accent[3] : pal.wire[4];
+                else if (trail < 3) d[ii] = mix(d[ii], pal.wire[2], (3 - trail) * 0.12);
+              }
+            }
+          } else {
+            // Cross-Scan: synchronized orthogonal laser scanner beams with rail emitters & blazing intersection node
+            const span = n - 12;
+            const sx = 6 + (((t * 18 * s + span * 0.3) % span) | 0);
+            const sy = 6 + (((t * 13 * s + span * 0.45) % span) | 0);
+            putC(sx, 2, pal.accent[3]); putC(sx, n - 3, pal.accent[3]);
+            putC(2, sy, pal.accent[3]); putC(n - 3, sy, pal.accent[3]);
+            for (let y = 4; y < n - 4; y++) {
+              const ii = y * n + sx;
+              d[ii] = wireMask[ii] ? pal.accent[3] : mix(d[ii], pal.accent[2], 0.62);
+              if (sx > 5 && wireMask[ii - 1]) d[ii - 1] = pal.wire[4];
+            }
+            const row = sy * n;
+            for (let x = 4; x < n - 4; x++) {
+              const ii = row + x;
+              d[ii] = wireMask[ii] ? pal.accent[3] : mix(d[ii], pal.accent[2], 0.62);
+              if (sy > 5 && wireMask[ii - n]) d[ii - n] = pal.wire[4];
+            }
+            // Blazing laser intersection diamond
+            putC(sx, sy, pal.accent[3]);
+            putC(sx - 1, sy, pal.accent[2]); putC(sx + 1, sy, pal.accent[2]);
+            putC(sx, sy - 1, pal.accent[2]); putC(sx, sy + 1, pal.accent[2]);
+          }
+        } else {
+          // Standard shimmering water glints & Sunken Ring whirlpool
+          for (let k = 0; k < waterGlints.length; k++) {
+            if (Math.sin(t * 2.6 + k * 2.3) > 0.62) d[waterGlints[k]] = atmoName === 'Sunburst' ? pal.goldHi : pal.foam;
+          }
+          if (chartName === 'Midnight Map') {
+            for (let k = 0; k < stars.length; k++) {
+              const st = stars[k];
+              if (Math.sin(t * st[3] + st[2]) > 0.55) d[st[1] * n + st[0]] = pal.goldHi;
+            }
+          }
+        }
+
+        // Sunken Ring animated central whirlpool
+        if (archName === 'Sunken Ring') {
+          for (let a = 0; a < 2; a++) {
+            for (let q = 1; q < 9; q++) {
+              const ang = t * 1.8 + a * Math.PI + q * 0.65;
+              const rr = q * 0.75 * s;
+              const px = Math.round(whirlX + Math.cos(ang) * rr), py = Math.round(whirlY + Math.sin(ang) * rr);
+              if (px >= 0 && py >= 0 && px < n && py < n && !land[py * n + px]) d[py * n + px] = q < 4 ? pal.ink : pal.foam;
+            }
+          }
+        }
+
+        // ---- 3. Animated Centerpiece Landmark Flourish ----
+        if (mainMark.kind === 'Volcano') {
+          for (let k = 0; k < 3; k++) {
+            const p = (t * 0.9 + k * 0.33) % 1;
+            const sx = mainMark.x + Math.sin(t * 1.6 + k * 2) * 1.4 + p * 3;
+            const sy = mmY - 3.5 - p * 6 * s;
+            putC(sx, sy, p < 0.35 ? pal.redHi : pal.mt[2]);
+            if (p > 0.25) putC(sx + 1, sy, pal.mt[1]);
+          }
+        } else if (mainMark.kind === 'Lighthouse') {
+          const ba = t * 1.4;
+          for (let q = 2; q < 11 * s; q++) {
+            const bx = mainMark.x + Math.cos(ba) * q, by = mmY - 4 + Math.sin(ba) * q;
+            mixC(bx, by, pal.goldHi, 0.55 * (1 - q / (12 * s)));
+          }
+          putC(mainMark.x, mmY - 4, (t * 4 | 0) & 1 ? pal.goldHi : pal.gold);
+        } else if (mainMark.kind === 'Ruined Fort') {
+          // Fluttering pennant
+          const fy = mmY - 5;
+          putC(mainMark.x, fy, mmOutline); putC(mainMark.x, fy + 1, mmOutline);
+          const fl = (t * 5 | 0) & 1;
+          putC(mainMark.x + 1, fy, pal.red); putC(mainMark.x + 2, fy + fl, pal.redHi);
+        } else if (mainMark.kind === 'Twin Falls') {
+          // Animated waterfall shimmer
+          const step = (t * 8 | 0) % 4;
+          putC(mainMark.x, mmY + 1 + step, pal.foam);
+          putC(mainMark.x + 1, mmY + 2 + ((step + 2) % 4), pal.foam);
+        } else if (mainMark.kind === 'Skull Crag') {
+          // Occasional glint in skull eye
+          if (Math.sin(t * 2.2) > 0.72) putC(mainMark.x - 1, mmY - 1, pal.goldHi);
+        }
+
+        // ---- 4. Animated Sea Vessel / Creature ----
+        const patrolX = seaHome[0] + Math.sin(t * 0.55) * 4.5 * s;
+        const patrolY = seaHome[1] + Math.cos(t * 0.42) * 2.5 * s;
+        const goalX = t < shipManual ? shipTargetX : patrolX;
+        const goalY = t < shipManual ? shipTargetY : patrolY;
+        const sdx = goalX - shipX, sdy = goalY - shipY, sDist = Math.hypot(sdx, sdy);
+        if (sDist > 0.35) {
+          const spd = (t < shipManual ? 18 : 6) * s * dt;
+          const step = Math.min(sDist, spd);
+          const nx = shipX + (sdx / sDist) * step, ny = shipY + (sdy / sDist) * step;
+          if (!land[U.clamp(Math.round(ny), 0, n - 1) * n + U.clamp(Math.round(nx), 0, n - 1)] || t < shipManual) {
+            shipX = nx; shipY = ny;
+          }
+          if (Math.abs(sdx) > 0.25) shipDir = sdx >= 0 ? 1 : -1;
+          if ((t * 12 | 0) % 3 === 0) {
+            wake.push({ x: shipX - shipDir * 3, y: shipY + 2, t0: t });
+            if (wake.length > 14) wake.shift();
+          }
+        }
+        // Draw ship/creature wake dots (glowing plasma / hard-light ribbon on Holo/Tron!)
+        for (let k = wake.length - 1; k >= 0; k--) {
+          const age = t - wake[k].t0;
+          if (age > 2.2) { wake.splice(k, 1); continue; }
+          if (leg && leg.id === 2) {
+            putC(wake[k].x, wake[k].y, age < 0.7 ? pal.accent[3] : age < 1.4 ? pal.accent[2] : pal.accent[1]);
+          } else {
+            putC(wake[k].x, wake[k].y, age < 0.8 ? pal.foam : pal.wave);
+          }
+        }
+
+        const effectiveSea = leg ? (leg.id === 1 ? 'HoloCraft' : leg.id === 2 ? 'TronCraft' : 'Galleon') : seaName;
+        if (effectiveSea === 'HoloCraft') {
+          const bob = Math.sin(t * 3.4) * 0.7;
+          K.blit(g, HOLO_SP, shipX - 3, shipY - 3 + bob, { g: pal.accent[3], C: pal.holo[3], c: pal.holo[2], H: pal.holo[4] }, shipDir < 0);
+          putC(shipX - shipDir * 4, shipY + bob, pal.accent[2]);
+        } else if (effectiveSea === 'TronCraft') {
+          const bob = Math.sin(t * 3.0) * 0.4;
+          K.blit(g, TRON_SP, shipX - 3, shipY - 3 + bob, { w: pal.wire[4], C: pal.wire[2], W: pal.wire[3], a: pal.accent[2] }, shipDir < 0);
+          putC(shipX - shipDir * 4, shipY + bob, pal.accent[3]);
+        } else if (effectiveSea === 'Galleon' || effectiveSea === 'Ghost Sloop' || effectiveSea === 'Junk') {
+          const bob = Math.sin(t * 3.1) * 0.6;
+          const sp = effectiveSea === 'Junk' ? JUNK_SP : GALLEON_SP;
+          const isGhost = effectiveSea === 'Ghost Sloop';
+          const hullC = isGhost ? pal.water : pal.hull;
+          const sailC = isGhost ? pal.foam : pal.sail;
+          K.blit(g, sp, shipX - 4, shipY - 5 + bob, { o: pal.ink, H: hullC, W: sailC, r: pal.red }, shipDir < 0);
+          if (isGhost) putC(shipX + shipDir * 3, shipY - 1 + bob, pal.goldHi);
+        } else if (effectiveSea === 'Sea Serpent') {
+          for (let k = 0; k < 4; k++) {
+            const sx = shipX + (k - 1.5) * 3.2 * s, sy = shipY + Math.sin(t * 2.8 + k * 1.1) * 1.6 * s;
+            putC(sx, sy - 2, pal.ink); putC(sx - 1, sy - 1, pal.ink); putC(sx + 1, sy - 1, pal.ink);
+            putC(sx, sy - 1, pal.land[1]); putC(sx, sy, pal.land[0]);
+            putC(sx - 1, sy + 1, pal.foam); putC(sx + 1, sy + 1, pal.foam);
+            if (k === 0) { putC(sx - 1, sy - 2, pal.redHi); putC(sx - 2, sy - 1, pal.ink); }
+          }
+        } else if (effectiveSea === 'Kraken') {
+          for (let k = 0; k < 4; k++) {
+            const ang = k * 1.55 + Math.sin(t * 2.2 + k) * 0.35;
+            for (let q = 1; q <= 4; q++) {
+              const tx0 = shipX + Math.cos(ang) * q * 1.3 + Math.sin(t * 3 + q + k) * 0.7;
+              const ty0 = shipY + Math.sin(ang) * q * 1.1 - q * 0.5;
+              putC(tx0, ty0, q === 4 ? pal.redHi : pal.red);
+              putC(tx0, ty0 + 1, pal.ink);
+            }
+          }
+          putC(shipX, shipY, pal.ink); putC(shipX + 1, shipY, pal.red);
+        } else if (effectiveSea === 'Whale Pod') {
+          const bob = Math.sin(t * 1.8) * 0.8;
+          for (let dx = -3; dx <= 2; dx++) putC(shipX + dx, shipY + bob, pal.ink);
+          for (let dx = -2; dx <= 1; dx++) putC(shipX + dx, shipY - 1 + bob, pal.water);
+          putC(shipX + 3, shipY - 1 + bob, pal.ink); putC(shipX + 3, shipY + 1 + bob, pal.ink);
+          // Periodic water spout
+          const spPhase = (t * 0.9) % 2.4;
+          if (spPhase < 0.9) {
+            const hSp = Math.round(spPhase * 5);
+            for (let q = 1; q <= hSp; q++) putC(shipX - 1, shipY - 1 - q + bob, pal.foam);
+            if (hSp >= 3) { putC(shipX - 2, shipY - 1 - hSp + bob, pal.foam); putC(shipX, shipY - 1 - hSp + bob, pal.foam); }
+          }
+        }
+
+        // ---- 5. Dotted Animated Treasure Route, Anchored Boat & Pulsing X ----
+        const walked = Math.min(route.length, Math.max(4, ((t - born) * 14) | 0));
+        const dashOut = pal.dark ? pal.ink : pal.sand;
+        if (leg && leg.id === 2) {
+          // Tron hard-light continuous neon vector path with crisp void halo + travelling photon packet
+          const pkt = ((t * 20) | 0) % Math.max(1, walked);
+          for (let k = 0; k < walked; k++) {
+            const rx = Math.round(route[k][0]), ry = Math.round(route[k][1]) - liftAt(route[k][0], route[k][1]);
+            putC(rx + 1, ry + 1, pal.sea[0]);
+            const hot = Math.abs(k - pkt) <= 2;
+            putC(rx, ry, hot ? pal.accent[3] : pal.accent[2]);
+          }
+          // Glowing vector launch node
+          putC(boat[0], boat[1], pal.wire[4]);
+          putC(boat[0] - 1, boat[1], pal.wire[2]); putC(boat[0] + 1, boat[1], pal.wire[2]);
+          putC(boat[0], boat[1] - 1, pal.wire[2]); putC(boat[0], boat[1] + 1, pal.wire[2]);
+        } else if (leg && leg.id === 1) {
+          // Holographic glowing waypoint route + hovering landing beacon pod
+          const pkt = ((t * 16) | 0) % Math.max(1, walked);
+          for (let k = 0; k < walked; k += 2) {
+            const rx = Math.round(route[k][0]), ry = Math.round(route[k][1]) - liftAt(route[k][0], route[k][1]);
+            putC(rx, ry, Math.abs(k - pkt) <= 3 ? pal.accent[3] : pal.accent[2]);
+          }
+          // Hovering holo-anchor pod
+          putC(boat[0], boat[1] - 1, pal.holo[4]);
+          putC(boat[0] - 1, boat[1], pal.holo[3]); putC(boat[0] + 1, boat[1], pal.holo[3]);
+          putC(boat[0], boat[1], pal.accent[2]);
+        } else {
+          for (let k = 0; k < walked; k += 3) {
+            const rx = Math.round(route[k][0]), ry = Math.round(route[k][1]);
+            putC(rx + 1, ry + 1, dashOut);
+            putC(rx, ry, pal.red);
+            if (k + 1 < walked) putC(Math.round(route[k + 1][0]), Math.round(route[k + 1][1]), pal.red);
+          }
+          // Anchored landing boat
+          K.blit(g, BOAT_SP, boat[0] - 2, boat[1] - 3, { o: pal.ink, W: pal.sail, H: pal.hull }, boat[0] > half);
+        }
+
+        // Bold 2-cell-thick Treasure X (with crisp contrasting outline & treasure gleam / Holo beacon / Laser lock)
+        const arrived = walked >= route.length - 1;
+        const pulse = arrived && ((t * 3.5) | 0) % 2 === 0;
+        const xr = Math.max(3, Math.round(3.0 * s));
+        const xLift = liftAt(tx, ty);
+        const xty = ty - xLift;
+        if (leg && leg.id === 1) {
+          // Volumetric Vertical Light Pillar rising from the holographic treasure X!
+          const beamH = Math.round(11 * s);
+          for (let q = 1; q <= beamH; q++) {
+            const a = 0.72 * (1 - q / (beamH + 2));
+            mixC(tx, xty - q, pal.accent[3], a);
+            mixC(tx - 1, xty - q, pal.accent[2], a * 0.45);
+            mixC(tx + 1, xty - q, pal.accent[2], a * 0.45);
+          }
+          // Hovering diamond holo-marker atop beacon
+          const bTop = xty - beamH - (((t * 4) | 0) & 1);
+          putC(tx, bTop, pal.accent[3]);
+          putC(tx - 1, bTop + 1, pal.accent[2]); putC(tx + 1, bTop + 1, pal.accent[2]);
+        }
+        const xOut = pal.dark ? pal.ink : pal.foam;
+        for (let k = -xr; k <= xr; k++) {
+          putC(tx + k, xty + k - 1, xOut); putC(tx + k, xty + k + 1, xOut);
+          putC(tx + k + 1, xty + k, xOut); putC(tx + k - 1, xty + k, xOut);
+          putC(tx + k, xty - k - 1, xOut); putC(tx + k, xty - k + 1, xOut);
+          putC(tx + k + 1, xty - k, xOut); putC(tx + k - 1, xty - k, xOut);
+        }
+        for (let k = -xr; k <= xr; k++) {
+          const col = (pulse && Math.abs(k) <= 1) ? pal.goldHi : (Math.abs(k) === 0 ? pal.redHi : pal.red);
+          putC(tx + k, xty + k, col);
+          putC(tx + k, xty - k, col);
+          if (Math.abs(k) < xr) { putC(tx + k + 1, xty + k, col); putC(tx + k + 1, xty - k, col); }
+        }
+        if (arrived) {
+          const spR = xr + 1 + (((t * 4) | 0) & 1);
+          putC(tx - spR, xty, pal.goldHi); putC(tx + spR, xty, pal.goldHi);
+          putC(tx, xty - spR, pal.goldHi); putC(tx, xty + spR, pal.goldHi);
+          if (leg && leg.id === 2) {
+            // Pulsing laser diamond lock-box around X
+            const lr = xr + 3;
+            for (let q = 0; q <= lr; q++) {
+              const lc = (q & 1) ? pal.accent[2] : pal.wire[3];
+              putC(tx + q, xty - lr + q, lc); putC(tx - q, xty - lr + q, lc);
+              putC(tx + q, xty + lr - q, lc); putC(tx - q, xty + lr - q, lc);
+            }
+          }
+        }
+
+        // ---- 6. Live Compass Rose Needle ----
+        {
+          const [rx, ry] = rose, nr = Math.round(4.4 * s);
+          const nx = Math.cos(needleAng) * nr, ny = Math.sin(needleAng) * nr;
+          line(g, rx, ry, rx + nx, ry + ny, pal.red);
+          line(g, rx, ry, rx - nx * 0.85, ry - ny * 0.85, roseInk);
+          putC(rx, ry, pal.goldHi);
+        }
+
+        // ---- 7. Atmosphere / Weather Overlay (Standard) ----
+        if (!leg) {
+          if (atmoName === 'Trade Winds') {
+            for (let k = 0; k < gulls.length; k++) {
+              const gl = gulls[k];
+              const gx = ((gl.x + t * gl.sp) % (n - mrg * 2)) + mrg;
+              const gy = gl.y + Math.sin(t * 2 + gl.ph) * 2;
+              const fl = Math.sin(t * 5.5 + gl.ph) > 0 ? -1 : 0;
+              putC(gx, gy, pal.ink); putC(gx - 1, gy + fl, pal.ink); putC(gx + 1, gy + fl, pal.ink);
+            }
+          } else if (atmoName === 'Squall') {
+            // Slanted ink-blue rain streaks across upper-left or moving squall band
+            for (let k = 0; k < 20; k++) {
+              const rx = ((k * 13 + t * 14) % (n - mrg * 2)) + mrg;
+              const ry = ((k * 19 + t * 24) % (n - mrg * 2)) + mrg;
+              putC(rx, ry, pal.water); putC(rx - 1, ry + 1, pal.foam);
+            }
+          } else if (atmoName === 'Lantern Glow') {
+            // Warm stepped lantern glow centered near the treasure island + fireflies
+            for (let k = 0; k < 6; k++) {
+              const fx = half + Math.sin(t * 0.9 + k * 1.4) * n * 0.24;
+              const fy = half + Math.cos(t * 0.7 + k * 1.9) * n * 0.22;
+              if (Math.sin(t * 4 + k * 2) > 0) putC(fx, fy, pal.goldHi);
+            }
+          }
+
+          // ---- 7b. Standard Rare Find Overlays (Wax Seal / Pirate Parrot) ----
+          if (rf && rf.tier === 1) {
+            // Rare · Wax Seal: embossed crimson royal wax seal + fluttering silk ribbons in corner opposite compass rose
+            const sx = rose[0] > half ? Math.round(n * 0.17) : Math.round(n * 0.83);
+            const sy = rose[1] > half ? Math.round(n * 0.18) : Math.round(n * 0.82);
+            const sr = Math.max(4, Math.round(4.6 * s));
+            const waxDk = K.hx('#6e141c'), waxMd = K.hx('#b6202e'), waxHi = K.hx('#e84a4f');
+            const ribC = K.hx('#d89c32'), ribHi = K.hx('#fff0a8');
+            // Twin fluttering silk ribbons beneath seal
+            const sw1 = Math.round(Math.sin(t * 2.4) * 1.1), sw2 = Math.round(Math.cos(t * 2.1) * 1.1);
+            for (let q = 0; q < Math.round(5 * s); q++) {
+              putC(sx - 2 + ((q > 2) ? sw1 : 0), sy + sr + q, q & 1 ? ribC : waxDk);
+              putC(sx + 2 + ((q > 2) ? sw2 : 0), sy + sr + q, q & 1 ? ribC : waxDk);
+            }
+            // Scalloped wax body + raised embossed ring + gilded crown mark
+            for (let dy = -sr; dy <= sr; dy++) for (let dx = -sr; dx <= sr; dx++) {
+              const dist = Math.hypot(dx, dy);
+              const scallop = sr - 0.35 + Math.sin(Math.atan2(dy, dx) * 8) * 0.45;
+              if (dist <= scallop) {
+                let col = dist > scallop - 1.0 ? waxDk : (dx + dy < -1 ? waxHi : waxMd);
+                if (Math.abs(dist - (sr - 1.8)) < 0.65) col = ribC;
+                putC(sx + dx, sy + dy, col);
+              }
+            }
+            // Mini embossed gold crown center + animated specular glint
+            putC(sx - 1, sy, ribC); putC(sx, sy, ribHi); putC(sx + 1, sy, ribC);
+            putC(sx - 1, sy - 1, ribHi); putC(sx + 1, sy - 1, ribHi);
+            putC(sx, sy - 2, ribHi);
+            if (((t * 3.5) | 0) % 4 === 0) {
+              putC(sx - 2, sy - 2, ribHi);
+              putC(sx + 2, sy - 1, ribHi);
+            }
+          } else if (rf && rf.tier === 2) {
+            // Secret · Pirate Parrot: lively scarlet-and-gold macaw perched on chart corner!
+            const onLeft = rose[0] > half;
+            const px = Math.round(onLeft ? n * 0.15 : n * 0.85);
+            const py = Math.round(rose[1] > half ? n * 0.21 : n * 0.80);
+            const dir = onLeft ? 1 : -1;
+            const bob = ((t * 2.6) | 0) % 3 === 0 ? -1 : 0;
+            const blink = ((t * 1.4) % 4) > 3.65;
+            const red = K.hx('#d92c34'), redHi = K.hx('#ff685c'), gold = K.hx('#ffd24a');
+            const blue = K.hx('#2c78c8'), blueHi = K.hx('#68b8f2'), cream = K.hx('#fff4dc');
+            // Wooden perch bar
+            for (let dx = -4; dx <= 4; dx++) { putC(px + dx, py + 3, pal.ink); putC(px + dx, py + 2, pal.hull); }
+            // Long blue-and-gold tail feathers swaying gently below perch
+            const tw = Math.round(Math.sin(t * 2.8) * 1.0);
+            for (let q = 3; q <= 7; q++) {
+              putC(px - dir * 2 + (q > 5 ? tw : 0), py + q, q < 5 ? blue : blueHi);
+              putC(px - dir * 1 + (q > 5 ? tw : 0), py + q, q === 3 ? gold : blue);
+            }
+            // Scarlet torso + golden-blue wing
+            for (let dy = -2; dy <= 1; dy++) for (let dx = -2; dx <= 2; dx++) {
+              putC(px + dx * dir, py + dy + bob, dx < 0 ? (dy < 0 ? gold : blue) : (dy < 0 ? redHi : red));
+            }
+            // Head + white cheek patch + curved dark beak + animated blinking eye
+            for (let dy = -5; dy <= -3; dy++) for (let dx = -1; dx <= 2; dx++) {
+              putC(px + dx * dir, py + dy + bob, dy === -5 ? redHi : red);
+            }
+            putC(px + 1 * dir, py - 4 + bob, cream);
+            putC(px + 1 * dir, py - 4 + bob + (blink ? 1 : 0), blink ? cream : pal.ink);
+            // Curved pirate beak
+            putC(px + 3 * dir, py - 4 + bob, gold);
+            putC(px + 3 * dir, py - 3 + bob, pal.ink);
+            // Tiny golden squawk-glint notes when bobbing
+            if (bob < 0) {
+              putC(px + 5 * dir, py - 5, pal.goldHi);
+              putC(px + 6 * dir, py - 6, pal.gold);
+            }
+          }
+        }
+
+        // ---- 8. Interactive Effects (Bursts, Drag Trail & Spyglass Reticle) ----
+        for (let k = bursts.length - 1; k >= 0; k--) {
+          const b = bursts[k], age = t - b.t0;
+          if (age > 1.4) { bursts.splice(k, 1); continue; }
+          const r1 = 2 + age * 11 * s;
+          drawRing(b.x, b.y, r1, b.kind === 'splash' ? pal.foam : pal.goldHi);
+          if (b.kind === 'gold' && age < 0.9) {
+            for (let j = 0; j < 6; j++) {
+              const a = j * (TAU / 6) + age * 2;
+              putC(b.x + Math.cos(a) * r1 * 0.85, b.y + Math.sin(a) * r1 * 0.85, pal.redHi);
+            }
+          }
+        }
+        // Explorer drag trail
+        for (let k = dragTrail.length - 1; k >= 0; k--) {
+          const age = t - dragTrail[k][2];
+          if (age > 2.0) { dragTrail.splice(k, 1); continue; }
+          putC(dragTrail[k][0], dragTrail[k][1], age < 0.7 ? pal.goldHi : pal.gold);
+        }
+        // Brass spyglass / Holographic scanner / Laser target reticle while holding/dragging
+        if (dragging) {
+          const sr = Math.round(6 * s);
+          if (leg && (leg.id === 1 || leg.id === 2)) {
+            const retHi = leg.id === 1 ? pal.holo[4] : pal.wire[4];
+            const retMid = leg.id === 1 ? pal.accent[2] : pal.accent[2];
+            for (let yy = -sr; yy <= sr; yy++) for (let xx = -sr; xx <= sr; xx++) {
+              const dist = Math.hypot(xx, yy);
+              if (dist < sr - 0.8 && ((xx + yy) & 1) === 0) mixC(ptrX + xx, ptrY + yy, retHi, 0.16);
+              else if (Math.abs(dist - sr) < 0.75) putC(ptrX + xx, ptrY + yy, retHi);
+            }
+            // Precision glowing crosshairs
+            for (let q = 2; q <= sr + 3; q++) {
+              putC(ptrX - q, ptrY, retMid); putC(ptrX + q, ptrY, retMid);
+              putC(ptrX, ptrY - q, retMid); putC(ptrX, ptrY + q, retMid);
+            }
+            putC(ptrX, ptrY, pal.goldHi);
+          } else {
+            for (let yy = -sr; yy <= sr; yy++) for (let xx = -sr; xx <= sr; xx++) {
+              const dist = Math.hypot(xx, yy);
+              if (dist < sr - 0.8) mixC(ptrX + xx, ptrY + yy, pal.goldHi, 0.22);
+              else if (Math.abs(dist - sr) < 0.75) putC(ptrX + xx, ptrY + yy, pal.gold);
+              else if (Math.abs(dist - (sr + 1)) < 0.65) putC(ptrX + xx, ptrY + yy, pal.ink);
+            }
+            putC(ptrX - sr - 2, ptrY, pal.ink); putC(ptrX + sr + 2, ptrY, pal.ink);
+            putC(ptrX, ptrY - sr - 2, pal.ink); putC(ptrX, ptrY + sr + 2, pal.ink);
+          }
+        }
       };
     },
   });

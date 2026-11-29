@@ -182,7 +182,7 @@
   // against art/facts.js. The cloud build makes each group one file (data-g on its script tag); on the PC they're the
   // separate scripts, grouped by name. art/adopt.js (all at once) is for the engine, which runs every script; the page
   // leaves it out.
-  const D1 = /^p\d\d-[\w-]+$/;
+  const D1 = /^p\d{2,3}-[\w-]+$/;
   // (a drop whose catalogue art says split (Worlds, P8: 9.75 MB in all): a piece at a time. Its runtime's group is the
   //  drop's (dir: its pre and post scripts and runtime.js), each piece its own, <dir>-NNN, which needs the runtime's
   //  first; the importer wraps such a piece to find its runtime at window.PrintsRtReal. Every other drop as before)
@@ -191,7 +191,7 @@
   function groupOf(s) {
     const g = s.getAttribute('data-g'), src = s.getAttribute('src'), pc = !g && /art\/((?:pfp|drop)\d+)\/(\d{3})\.js/.exec(src);
     if (pc && splitOf(pc[1])) return pc[1] + '-' + pc[2];
-    const m = !g && (/art\/((?:pfp|drop)\d+)[-/]/.exec(src) || /art\/(p\d\d-[\w-]+)\.js/.exec(src));
+    const m = !g && (/art\/((?:pfp|drop)\d+)[-/]/.exec(src) || /art\/(p\d{2,3}-[\w-]+)\.js/.exec(src));
     return g || (m ? m[1] : 'lib');   // (art/lib.js and art/px.js)
   }
   const scripts = () => { const t = document.getElementById('art'); return t ? [...t.content.querySelectorAll('script')].filter(s => !/art\/adopt\.js/.test(s.getAttribute('src'))) : []; };

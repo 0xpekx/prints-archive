@@ -62,13 +62,13 @@ window.PrintsCatalogue = {
   {
    "id": 5,
    "num": "05",
-   "title": "Daily issue",
+   "title": "Daily Issue",
    "kind": "house",
    "isNew": false,
-   "mark": "Daily issue",
-   "noBonus": [
-    "Daily issue"
-   ]
+   "mark": "Daily Issue",
+   "ownTraits": true,
+   "ownProduct": true,
+   "traitSalt": "daily-issue"
   },
   {
    "id": 6,
@@ -6483,8 +6483,8 @@ window.PrintsCatalogue = {
   {
    "key": "h5-342",
    "name": "Sky Lanterns",
-   "fam": "Lamps",
-   "set": "Daily issue",
+   "fam": "Last Light",
+   "set": "Last Light",
    "brief": "Paper lanterns lift off a dark shore one after another and drift up into a banded night sky, swaying, shrinking with distance to single glowing cells, and doubled in the water below. Click to let one go.",
    "drop": 5,
    "supply": null,
@@ -6495,30 +6495,32 @@ window.PrintsCatalogue = {
      ""
     ]
    ],
-   "touch": 1
+   "touch": 1,
+   "lg": 400
   },
   {
    "key": "h5-339",
-   "name": "Sunflowers",
-   "fam": "Garden",
-   "set": "Daily issue",
+   "name": "Golden Heads",
+   "fam": "Backyard Callers",
+   "set": "Backyard Callers",
    "brief": "A row of sunflowers over one day, big heads of petals round a seed-spiral centre, broad leaves on tall stems, a field of smaller ones behind. The heads follow the sun across the sky, foreshortening as they turn. Move the pointer and you are the sun.",
    "drop": 5,
    "supply": null,
    "species": [
     [
      339,
-     "Sunflowers",
+     "Golden Heads",
      ""
     ]
    ],
-   "touch": 1
+   "touch": 1,
+   "lg": 400
   },
   {
    "key": "h5-312",
    "name": "Morning Coffee",
-   "fam": "Still Life",
-   "set": "Daily issue",
+   "fam": "High Street",
+   "set": "High Street",
    "brief": "A cup of coffee seen from the side or from above, drawn big in flat tones: mugs, tea cups, espresso cups and glasses of latte, patterned or plain, with spoon, sugar and a biscuit. Steam curls up in pixels, and a click stirs it.",
    "drop": 5,
    "supply": null,
@@ -6529,13 +6531,14 @@ window.PrintsCatalogue = {
      ""
     ]
    ],
-   "touch": 1
+   "touch": 1,
+   "lg": 400
   },
   {
    "key": "h5-355",
    "name": "Puzzle Cube",
-   "fam": "Toys",
-   "set": "Daily issue",
+   "fam": "Rainy Day",
+   "set": "Rainy Day",
    "brief": "A six-colour cube turns its layers, one quarter turn at a time, until it is thoroughly scrambled, then plays every move backwards until it is whole again, while it slowly revolves.",
    "drop": 5,
    "supply": null,
@@ -6546,13 +6549,14 @@ window.PrintsCatalogue = {
      ""
     ]
    ],
-   "touch": 1
+   "touch": 1,
+   "lg": 400
   },
   {
    "key": "h5-227",
    "name": "Suspension",
    "fam": "Architecture",
-   "set": "Daily issue",
+   "set": "Daily Issue",
    "brief": "A suspension bridge strung across a bay at dusk: the main cable sags between two towers, hangers drop to the deck, and the whole span shivers in the water beneath.",
    "drop": 5,
    "supply": null,
@@ -6562,13 +6566,14 @@ window.PrintsCatalogue = {
      "Suspension",
      ""
     ]
-   ]
+   ],
+   "retired": true
   },
   {
    "key": "h5-102",
    "name": "Fleet",
-   "fam": "Sprites",
-   "set": "Daily issue",
+   "fam": "Countdown",
+   "set": "Countdown",
    "brief": "Ships drawn by the dice: tapered hulls, swept wings, fins and canopies, each shaded from one palette and lit from above, crossing three depths of stars. A convoy, a patrol turning at the edges, or two squadrons trading fire.",
    "drop": 5,
    "supply": null,
@@ -6578,13 +6583,14 @@ window.PrintsCatalogue = {
      "Fleet",
      ""
     ]
-   ]
+   ],
+   "lg": 400
   },
   {
    "key": "h5-120",
    "name": "Aurora",
    "fam": "Terrain",
-   "set": "Daily issue",
+   "set": "Daily Issue",
    "brief": "Curtains of light over snowy peaks: each column of sky glows by a slowly folding noise, from the hem to a different crown, with the stars showing through and the curtains mirrored in a lake or falling on a frozen plain.",
    "drop": 5,
    "supply": null,
@@ -6594,13 +6600,14 @@ window.PrintsCatalogue = {
      "Aurora",
      ""
     ]
-   ]
+   ],
+   "retired": true
   },
   {
    "key": "h5-258",
    "name": "Tape Deck",
    "fam": "Instruments",
-   "set": "Daily issue",
+   "set": "Daily Issue",
    "brief": "A cassette seen through its window: the tape winds from one hub to the other, the reels changing size and speed as it goes, and auto-reverses at the end of the side.",
    "drop": 5,
    "supply": null,
@@ -6610,13 +6617,14 @@ window.PrintsCatalogue = {
      "Tape Deck",
      ""
     ]
-   ]
+   ],
+   "retired": true
   },
   {
    "key": "h5-302",
    "name": "Treasure Map",
-   "fam": "Cartography",
-   "set": "Daily issue",
+   "fam": "Voyages",
+   "set": "Voyages",
    "brief": "A treasure map in chunky pixels: one to three islands in flat sand and jungle with mountains, palms and a skull rock, inked coastlines and wave marks on a scorched parchment border, a compass rose and a sea serpent or a ship. A dotted red route walks from the boat to the X. Click the island to move the X.",
    "drop": 5,
    "supply": null,
@@ -6627,13 +6635,14 @@ window.PrintsCatalogue = {
      ""
     ]
    ],
-   "touch": 1
+   "touch": 1,
+   "lg": 400
   },
   {
    "key": "h5-145",
    "name": "Synthwave",
    "fam": "Raster",
-   "set": "Daily issue",
+   "set": "Daily Issue",
    "brief": "A striped sun setting behind wireframe mountains, and a glowing grid floor rushing toward you, every line of it laid down cell by cell.",
    "drop": 5,
    "supply": null,
@@ -6643,13 +6652,14 @@ window.PrintsCatalogue = {
      "Synthwave",
      ""
     ]
-   ]
+   ],
+   "retired": true
   },
   {
    "key": "h5-243",
    "name": "Prism",
    "fam": "Optics",
-   "set": "Daily issue",
+   "set": "Daily Issue",
    "brief": "A thin white beam enters a slowly turning glass prism and leaves it fanned out into a spectrum, the fan sweeping across the wall as the prism turns. Prism size, the wall, the number of bands and a second prism that folds the colours back to white change with every variation; move the pointer to aim the beam.",
    "drop": 5,
    "supply": null,
@@ -6660,13 +6670,14 @@ window.PrintsCatalogue = {
      ""
     ]
    ],
-   "touch": 1
+   "touch": 1,
+   "retired": true
   },
   {
    "key": "h5-169",
    "name": "Fireworks",
-   "fam": "Physics",
-   "set": "Daily issue",
+   "fam": "Party",
+   "set": "Party",
    "brief": "Rockets climb from behind the rooftops and burst into sparks that fall under gravity and drag: rings, peonies, willows and double shells, each a colour of its own.",
    "drop": 5,
    "supply": null,
@@ -6677,7 +6688,8 @@ window.PrintsCatalogue = {
      ""
     ]
    ],
-   "touch": 1
+   "touch": 1,
+   "lg": 400
   },
   {
    "key": "cs-702",
@@ -9464,6 +9476,3244 @@ window.PrintsCatalogue = {
    "traitsOff": [
     "Mirrored"
    ]
+  },
+  {
+   "key": "di-501",
+   "name": "Snow Dome",
+   "fam": "Shelf Treasures",
+   "set": "Shelf Treasures",
+   "brief": "A snow globe on a study table, frosty windowsill, bookshelf, brick mantel or attic beam: a cabin with chimney smoke, village, lighthouse, town square, turning windmill, snowman or chugging viaduct train under a glass dome on a turned plinth, wind-up music box, stepped pedestal or clawfoot stand. Tap to shake and burst snow; drag inside the glass to stir a swirling vortex. In homage to the Little Blizzard collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     501,
+     "Snow Dome",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-502",
+   "name": "Mirror Tube",
+   "fam": "Shelf Treasures",
+   "set": "Shelf Treasures",
+   "brief": "Looking down a kaleidoscope: beads, faceted gems, filigree rings or ribbon swirls tumble inside six-, eight-, ten-, twelve-fold or chiral pinwheel mirrors, framed in a brass barrel, octagonal box, open teleidoscope, tabletop stand or star bezel. Tap to tumble with a prism flash; drag to twist the mirrors and steer the glass.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     502,
+     "Mirror Tube",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-503",
+   "name": "Record Player",
+   "fam": "Shelf Treasures",
+   "set": "Shelf Treasures",
+   "brief": "A spinning turntable seen at a slant: mid-century Hi-Fi plinth, open portable suitcase player, club DJ deck with strobe tower, sleek minimalist slab or retro speaker console, playing 12\" LPs or 7\" singles on black, coloured, splatter, split or bullseye vinyl. Tap to lift/drop the needle or scratch-pop; drag across the disc to scratch or cue.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     503,
+     "Record Player",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-504",
+   "name": "Noodle Soup",
+   "fam": "Teahouse",
+   "set": "Teahouse",
+   "brief": "A steaming bowl of noodle soup seen from above in varied dining settings — classic counter, bento tray, square bowl, or gyoza set — with rich broths, signature toppings, and shifting lamp or midnight neon light. Tap to lift noodles right where you touch; drag to stir the broth.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     504,
+     "Noodle Soup",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-505",
+   "name": "Hot Air Balloons",
+   "fam": "Skyward",
+   "set": "Skyward",
+   "brief": "Hot air balloons in varied fleets (festivals, close-ups, convoys, solo drifts or a vintage dirigible) rise over river valleys, red-rock canyons, alpine peaks, sea cliffs or cloud seas at dawn, morning, golden hour, dusk or night glow. Tap to fire a burner burst; hold and drag to steer the wind thermal.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     505,
+     "Hot Air Balloons",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-506",
+   "name": "Rocket Launch",
+   "fam": "Skyward",
+   "set": "Skyward",
+   "brief": "Classic, heavy tri-booster, slender needle, retro-finned or twin-pod rockets launch from coastal pads, desert mesas, snowy tundra, mountain highlands or offshore barges across dusk, floodlit night, dawn, day or eclipse skies. Tap to launch or fire a boost; hold to rev on the pad or drag in flight to steer. In homage to the Liftoff collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     506,
+     "Rocket Launch",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-507",
+   "name": "Blossom Season",
+   "fam": "Skyward",
+   "set": "Skyward",
+   "brief": "Cherry trees in full or weeping blossom atop a hill, along a bridged canal, beside a garden path, in a stone courtyard or overhanging a moon pond, across morning, golden hour, misty dawn, evening or starlit night. Tap to shake loose a shower of petals or ripple water; drag to sweep a petal-swirling gust.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     507,
+     "Blossom Season",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-508",
+   "name": "Gutter Regatta",
+   "fam": "Outdoors",
+   "set": "Outdoors",
+   "brief": "Folded paper boats — classic sails, twin-sail schooners, steamers or flotillas — afloat in a rain puddle by a kerb, cobbles, park grass, winding stream or wooden boardwalk. Tap to drop another boat; drag to push a wake and herd them.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     508,
+     "Gutter Regatta",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-509",
+   "name": "Laundry Day",
+   "fam": "Outdoors",
+   "set": "Outdoors",
+   "brief": "A line of washing in the wind — sheets, shirts, dresses, towels, trousers, socks or bunting — pegged out in a garden, between balconies, above seaside dunes or on a hillside at noon, golden hour, morning mist or dusk. Drag to blow gusts; tap a garment to flick it.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     509,
+     "Laundry Day",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-510",
+   "name": "Beehive",
+   "fam": "Outdoors",
+   "set": "Outdoors",
+   "brief": "A beehive in a sunlit garden: stacked painted boxes, a coiled straw skep, an open honeycomb cutaway, or an orchard tree hollow, with lavender, poppies, daisies or sunflowers. Tap to bloom a flower and summon bees; drag to lead the swarm.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     510,
+     "Beehive",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-511",
+   "name": "Volcano",
+   "fam": "Small Hours",
+   "set": "Small Hours",
+   "brief": "An island volcano at night: tall fountains, a wide caldera lake, an ash plume with lightning, or a rare twin peak, framed by open sea, jungle palms, a coastal village, or basalt sea stacks. Tap to erupt or call lightning; hold and drag to bend the wind and embers. In homage to the Lava Lake collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     511,
+     "Volcano",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-512",
+   "name": "Night Tram",
+   "fam": "Small Hours",
+   "set": "Small Hours",
+   "brief": "A lit tram glides through a night city: classic single car, double set, tall double-decker, or open-air streetcar passing neon downtown shops, a moonlit canal, park trees, stone viaduct arches, or festive market garlands in rain, snow, fog, or amber dusk. Tap to ring or hail; drag to control speed.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     512,
+     "Night Tram",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-513",
+   "name": "Night Stall",
+   "fam": "Small Hours",
+   "set": "Small Hours",
+   "brief": "A glowing street food cart in a dark night alley: noodles, glowing charcoal skewers, stacked bamboo dumpling steamers, or a sizzling griddle under a striped awning or swaying noren curtains, with rain, snow, clear stars, or drifting autumn leaves and an occasional alley cat or parked bicycle. Tap to lift the lid or swing the lantern; drag to steer the breeze.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     513,
+     "Night Stall",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-514",
+   "name": "Pancake Stack",
+   "fam": "Kitchen",
+   "set": "Kitchen",
+   "brief": "A warm stack of pancakes across four breakfast settings (Morning Sun, Diner Booth, Porch Breeze, Midnight Snack) with berries, banana, honeycomb, whipped cream or matcha glaze, melting butter, glossy syrup drips and steam. Tap to drop a fresh butter pat and syrup splash; hold and drag to steer a live syrup stream across the stack.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     514,
+     "Pancake Stack",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-515",
+   "name": "Tea Kettle",
+   "fam": "Kitchen",
+   "set": "Kitchen",
+   "brief": "A kettle heating on the stove across four kitchen backdrops (Tiled Wall, Window Sill, Copper Rack, Wood Stove) with gas flames or glowing coils, rising steam that builds to a rattling whistle, and an oven mitt that lifts it off the heat. Tap to trigger a whistle burst or lift; hold and drag up to lift the kettle or sideways to dial the burner.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     515,
+     "Tea Kettle",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-516",
+   "name": "Bakery Window",
+   "fam": "Kitchen",
+   "set": "Kitchen",
+   "brief": "A cosy neighbourhood bakery window from the street across seasons (Winter, Rain, Spring, Autumn), times of day (Dawn, Evening, Golden Hour, Midnight) and storefronts (Classic Awning, Arched Timber, Artisan Brick), with loaves, cakes, croissants or a napping window cat. Tap to summon a fresh steaming tray; hold and drag to wipe condensation off the glass.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     516,
+     "Bakery Window",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-517",
+   "name": "Beach Huts",
+   "fam": "Seaside",
+   "set": "Seaside",
+   "brief": "A row of painted beach huts on the promenade, sand, or timber stilts, with bunting or twilight string-lights strung from roof to roof. Doors swing open to show deckchairs, kettles, and towels while waves roll in and gulls glide by. Tap huts, sky, or sea, or drag to whip a breeze.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     517,
+     "Beach Huts",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-518",
+   "name": "Sandcastle",
+   "fam": "Seaside",
+   "set": "Seaside",
+   "brief": "A sandcastle close up on the beach—bucket towers, drip spires, twin-tower fortress, or tiered citadel—with shells, starfish, or a scuttling beach crab beside the moat. The tide creeps in and wears the walls down before rebuilding. Tap sea for waves, tap castle to mend, or drag to sculpt.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     518,
+     "Sandcastle",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-519",
+   "name": "Harbour Boats",
+   "fam": "Seaside",
+   "set": "Seaside",
+   "brief": "Small trawlers, rigged sailboats, tugboats, or regatta-flagged craft bobbing at their moorings beside a stone quay, lighthouse, or timber boathouse, with cottages reflected in the ripples and gulls perching on masts. Tap boats, water, or sky, or drag a wake across the harbour.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     519,
+     "Harbour Boats",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-520",
+   "name": "Pumpkin Patch",
+   "fam": "Turn of the Year",
+   "set": "Turn of the Year",
+   "brief": "Pumpkins on the vine in a field at dusk, twilight, midnight, harvest moon or storm, arranged in a classic patch, heirloom row, stacked trio, harvest wagon or ghost patch. Carved jack-o-lanterns flicker in the breeze beside a scarecrow, fence, corn shocks, barn or oak, visited by fireflies, bats, an owl or a black cat. Tap a pumpkin to light or blow it out, tap the sky for a shooting star, or drag to swirl an autumn gust.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     520,
+     "Pumpkin Patch",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-521",
+   "name": "Autumn Leaves",
+   "fam": "Turn of the Year",
+   "set": "Turn of the Year",
+   "brief": "A maple, oak, birch, weeping willow or golden ginkgo in full autumn colour beside a park bench, winding path, stone bridge, Victorian lamp or picnic blanket, in golden hour, crisp morning, misty dawn, twilight or sunshower. Leaves spiral down and heap up while squirrels, songbirds, hedgehogs or a red fox visit. Tap to shake the tree or pop the pile; drag to sweep a swirling autumn vortex. In homage to the Leaf Heap collection from Drop 04.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     521,
+     "Autumn Leaves",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-522",
+   "name": "Snowman",
+   "fam": "Turn of the Year",
+   "set": "Turn of the Year",
+   "brief": "A snowman in a cottage garden, lamp-lit park, pine woods, frozen pond or fairy-lit village square, at dusk, starry night, snowy day, aurora or pink dawn, wearing a top hat, bobble hat, bucket, earmuffs, Santa cap or winter crown, with robins, cardinals, a snow pup, mini snowman or glowing hand-lantern. Tap him to throw a snowball or pop his hat, tap elsewhere to call a bird, or drag to swirl a blizzard. In homage to the Ice Bits collection from Drop 02.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     522,
+     "Snowman",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-523",
+   "name": "Penguins on Ice",
+   "fam": "Critter Call",
+   "set": "Critter Call",
+   "brief": "A lively penguin colony on drifting ice floes, rocky shores, twin floes, or sculpted glacier arches under midday sun, golden low sun, polar dawn, snowstorms or swaying aurora. Kings, gentoos, rockhoppers, chinstraps and emperors waddle, toboggan and dive, with rare sightings of fishing holes, orca fins or ice lanterns. Tap the sea to toss a fish, tap a penguin to launch a slide or dive, or hold and drag a fish lure or snow breeze.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     523,
+     "Penguins on Ice",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-524",
+   "name": "Moonlit Owl",
+   "fam": "Critter Call",
+   "set": "Critter Call",
+   "brief": "A nocturnal owl perched on an oak bough, pine branch, fence post, tree hollow or mossy stone arch beneath a silver, gold, amber, misty or aurora moon: barn, tawny, snowy, great horned or spectacled, occasionally joined by a tiny fluffy owlet. It swivels its head, blinks, ruffles and hoots cold breath puffs. Tap to hoot and launch a luna moth, or hold and drag a glowing lure for the owl to follow.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     524,
+     "Moonlit Owl",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-525",
+   "name": "Frog Pond",
+   "fam": "Critter Call",
+   "set": "Critter Call",
+   "brief": "Pond frogs lounging on lily pads, mossy logs, wet stepping stones, or beneath hanging willows across golden evenings, misty mornings, purple dusks, moonlit nights and sunshowers. They puff their throats, croak, and leap between pads while dragonflies, fireflies, tadpoles or koi drift by. Tap water to make ripples and jump frogs, tap near a frog to snap its tongue, or drag a glowing bug or pond wake. In homage to the Pond Pocket collection from Drop 02.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     525,
+     "Frog Pond",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-526",
+   "name": "Train Window",
+   "fam": "Journeys",
+   "set": "Journeys",
+   "brief": "Looking out of a train window, a cup trembling on the little table as posts, bushes, villages and far ridges glide past in parallax. Fields, coast, mountains, snow or red canyon; morning, dawn, golden hour, starry night or aurora; classic, timber sleeper, maroon, navy express or Pullman dining carriage; plus rare Starlight Express, Submarine Rail and Ion Slipstream editions. In homage to the Lower Berth collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     526,
+     "Train Window",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-527",
+   "name": "Paper Planes",
+   "fam": "Journeys",
+   "set": "Journeys",
+   "brief": "Folded paper planes glide, swoop and loop the loop across a sunny classroom, over attic rooftops, through a sunlit library or across an arched stone courtyard, leaving trails as they go. White, lined, coloured, newsprint or metallic foil paper; morning, golden hour, dusk or rainy light; plus rare Circuit Gliders, Damascus Darts and Eclipse Wings editions.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     527,
+     "Paper Planes",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-528",
+   "name": "Cable Car",
+   "fam": "Journeys",
+   "set": "Journeys",
+   "brief": "A cable car cabin glides up its cable over a valley town, high peaks above clouds, a blue glacier or a stone-bridge gorge, swinging over the pylon while another car descends behind. Spring, summer, autumn or winter; day, dawn, sunset or starry night with lit cabins; plus rare Cryo Lift, Aurora Ice and Cloud Kingdom editions.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     528,
+     "Cable Car",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-529",
+   "name": "Fish Bowl",
+   "fam": "Home Comforts",
+   "set": "Home Comforts",
+   "brief": "A goldfish bowl (round, drum, tall vase or stemmed pedestal) on a sill or shelf under morning, golden, rainy or lamp light, with waving kelp, a tiny castle, driftwood, treasure chest or floating lotus. Tap to feed or ripple the glass; hold and drag to guide the fish. Rare Legendary editions: Cosmic Orb, Vector Reef, Platinum Vault.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     529,
+     "Fish Bowl",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-530",
+   "name": "Cat Window",
+   "fam": "Home Comforts",
+   "set": "Home Comforts",
+   "brief": "A cat (or cat and kitten!) sits on the inside window sill watching snow dusk, rain, morning sun, starry night or sunset through transom, arched, mullioned or attic dormer windows. Tap the glass for a visitor, tap the cat to make it purr, or drag a laser dot it tracks. Rare Legendary editions: Neon Overlook, Starship Portal, Hexlight Arena.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     530,
+     "Cat Window",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-531",
+   "name": "Bath Bubbles",
+   "fam": "Home Comforts",
+   "set": "Home Comforts",
+   "brief": "A clawfoot, sunken tile, hammered copper or cedar ofuro bath heaped with breathing foam (snow white, lavender, rose petal or ocean fizz) and bobbing bath toys (rubber duck, crowned duck, toy boat, bath frog or mini sub). Tap bubbles to pop, tap the faucet for a splash, or drag to blow shimmering bubbles. Rare Legendary editions: Hot Spring Onsen, Cauldron Brew, Galaxy Soak.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     531,
+     "Bath Bubbles",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-532",
+   "name": "Moon Lander",
+   "fam": "Countdown",
+   "set": "Countdown",
+   "brief": "A four-legged foil lander descends onto cratered moon terrain beneath Earth or a ringed giant, blowing dust sideways as it settles. The hatch opens and a suited explorer hops out across the surface. Hold and drag to fire manual thrusters and steer the craft; tap the ground for beacons and hops, or tap the sky for meteors. In homage to the Far Rover collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     532,
+     "Moon Lander",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-533",
+   "name": "Observatory Dome",
+   "fam": "Last Light",
+   "set": "Last Light",
+   "brief": "An observatory dome perched on a hilltop under a starlit sky, with a warm lamp glowing in its doorway and a winding mountain path below. The dome rotates, slides open its shutter, and aims its telescope across the heavens. Hold and drag to steer the telescope and shine a guide beam; tap the sky for shooting stars and constellations.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     533,
+     "Observatory Dome",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-534",
+   "name": "Ice Cream Cones",
+   "fam": "Treats",
+   "set": "Treats",
+   "brief": "Chunky pixel ice cream cones piled with flavoured scoops and toppers across beach, boardwalk, park and parlour backdrops in shifting summer light, melting with juicy drips. Tap a cone to bounce it and scatter sprinkles, or hold and drag a warm sunbeam to melt scoops.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     534,
+     "Ice Cream Cones",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-535",
+   "name": "Popcorn",
+   "fam": "Treats",
+   "set": "Treats",
+   "brief": "A glowing glass popcorn machine with a tilting steel kettle, hinged lids, and tumbling puffs pouring into striped cups or carnival buckets across fairground, cinema, retro diner, and movie night backdrops. Tap anywhere to pop a burst or drag to steer the kettle and swirl puffs. In homage to the Kettle Pop collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     535,
+     "Popcorn",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-536",
+   "name": "Dumplings",
+   "fam": "Treats",
+   "set": "Treats",
+   "brief": "A woven bamboo steamer on a lit table across noodle bar, tea house, morning dim sum and lantern alley settings: the lid lifts in curling steam over plump dumplings with dipping sauce, chopsticks, and optional tea. Tap dumplings to jiggle them or hold and drag to slide the lid and swirl the steam. In homage to the Little Steamers collection from Drop 02.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     536,
+     "Dumplings",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-537",
+   "name": "Windmill",
+   "fam": "Country",
+   "set": "Country",
+   "brief": "An old windmill on a hill above the fields — brick, whitewashed, weatherboarded or stone — its four sails turning in the country wind across seasons and skies from noon to moonlit night and storm. Tap to burst a gust and scatter seeds; hold and drag to steer the wind and spin the sails. In homage to the Mill Mound collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     537,
+     "Windmill",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-538",
+   "name": "Crow Scarer",
+   "fam": "Country",
+   "set": "Country",
+   "brief": "A scarecrow in a straw hat and patched coat standing in wheat, corn, sunflowers or pumpkins under golden light, sunset, overcast drizzle or harvest moon. Crows — and sometimes a barn owl or field cat — keep him company. Tap to startle the crows and bounce his hat; hold and drag to sway him. In homage to the Scarecrow collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     538,
+     "Crow Scarer",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-539",
+   "name": "Duck Pond",
+   "fam": "Country",
+   "set": "Country",
+   "brief": "A village duck pond with a willow or blossom bough trailing its fronds, reeds in the near corner, and a wooden footbridge, stone arch, stepping stones or landing pier at the far bank. A mother duck or swan leads her ducklings in a loop while a drake tips up for bread. Tap to toss bread; hold and drag to ripple the pond.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     539,
+     "Duck Pond",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-540",
+   "name": "Rainbow Umbrellas",
+   "fam": "Out and About",
+   "set": "Out and About",
+   "brief": "A rainy square seen from straight above: bright umbrellas drifting over wet cobbles, a zebra crossing, a circular courtyard, a canal bridge or flagstones, with puddles, leaves, paper boats or ducklings. Tap umbrellas to twirl them, tap the ground for ripples, or drag to swirl the wind.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     540,
+     "Rainbow Umbrellas",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-541",
+   "name": "Sledge Run",
+   "fam": "Out and About",
+   "set": "Out and About",
+   "brief": "A snowy hill at the end of the day: children in bobble hats whizz down on wooden sledges, plastic runners, toboggans or snow tubes past a cottage, snowman, ski jump, pine lodge or windmill, and trudge back up. Tap to launch or boost a rider, or drag to sculpt a jump. In homage to the Sledging Hill collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     541,
+     "Sledge Run",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-542",
+   "name": "Ice Skating Pond",
+   "fam": "Out and About",
+   "set": "Out and About",
+   "brief": "A frozen pond on a winter evening: skaters in bobble hats glide in loops, figure-eights, pairs or hockey games beneath a lakeside hut, park gazebo, stone bridge, town square or crackling bonfire, mirrored in glossy ice. Tap skaters to twirl them, or drag on the ice to carve glowing tracks. In homage to the Open Rink collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     542,
+     "Ice Skating Pond",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-543",
+   "name": "Flower Stall",
+   "fam": "Market Day",
+   "set": "Market Day",
+   "brief": "A close-up street flower stall with buckets of tulips, sunflowers, roses and daisies under a striped awning, varying from sunlit mornings to lantern-lit night markets and garden carts. Tap blooms for a petal burst, tap the seller to wrap a bouquet, or hold and drag to steer the wind.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     543,
+     "Flower Stall",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-544",
+   "name": "Lemonade Stand",
+   "fam": "Market Day",
+   "set": "Market Day",
+   "brief": "A close-up summer lemonade stand with a glass pitcher of citrus slices and floating ice pouring into a cup, set against gardens, boardwalk beaches, town streets or twilight porches. Tap the jug to pour on demand, tap anywhere to beckon the visitor, or hold and drag to guide it.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     544,
+     "Lemonade Stand",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-545",
+   "name": "Food Truck",
+   "fam": "Market Day",
+   "set": "Market Day",
+   "brief": "A close-up street food truck with its side hatch propped open on a glowing kitchen, serving burgers, tacos, ramen, pancakes or pizza under sunset, rainy or starry skies. Tap the grill to toss food high, tap the lights to pulse them, or hold and drag to bend the steam.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     545,
+     "Food Truck",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-546",
+   "name": "Knitting",
+   "fam": "Handmade",
+   "set": "Handmade",
+   "brief": "A handmade scarf growing stitch by stitch on two needles across four cozy settings (wingback armchair, hearthside, window nook, or porch rocker), with varied knit patterns (stockinette, fair isle, cable, lace) and a curious companion batting the yarn ball. Tap to stitch or swat; hold and drag to dangle the yarn. Includes 3 transformative 1/400 Legendary editions.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     546,
+     "Knitting",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-547",
+   "name": "Sewing Machine",
+   "fam": "Handmade",
+   "set": "Handmade",
+   "brief": "A classic unbranded sewing machine in four workshops (window, tailor atelier, spool wall, or glass conservatory), feeding patterned cloth under a glowing bulb with bold stitches, spinning wheel, and scissors. Tap to switch stitch patterns or snip scraps; hold and drag to steer live seams. Includes 3 transformative 1/400 Legendary editions.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     547,
+     "Sewing Machine",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-548",
+   "name": "Pottery Wheel",
+   "fam": "Handmade",
+   "set": "Handmade",
+   "brief": "Clay spinning on a potter's wheel across four workshops (sunlit shelves, kiln room, garden doorway, or tea barn) as two wet hands centre, open, pull and shape a bowl, vase, jug, jar or bottle. Tap to kick and stamp decorative rings; hold and drag to sculpt the live silhouette. Includes 3 transformative 1/400 Legendary editions.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     548,
+     "Pottery Wheel",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-549",
+   "name": "Butterflies",
+   "fam": "Buttercup Patch",
+   "set": "Buttercup Patch",
+   "brief": "A summer garden bush close up — buddleia cones, lavender spikes, sunflowers or wild roses against a hedge, picket fence or stone wall — with butterflies basking and fluttering in noon sun, morning mist, golden hour, sunshowers or firefly twilight. Tap to burst pollen and startle them; hold and drag a sunbeam lure they gather around. In homage to the Wing Dome collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     549,
+     "Butterflies",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-550",
+   "name": "Snail Race",
+   "fam": "Buttercup Patch",
+   "set": "Buttercup Patch",
+   "brief": "Down at snail height on a wet garden path, terracotta saucer, mossy board, stepping stones or brick wall, two numbered garden snails creep toward a leaning chalk line and a strawberry, curly lettuce, peach or mushroom prize. Tap a snail to cheer it on; hold and drag ahead of it to dangle a lure. In homage to the Snail Ring collection from Drop 04.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     550,
+     "Snail Race",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-551",
+   "name": "Dandelion Clocks",
+   "fam": "Buttercup Patch",
+   "set": "Buttercup Patch",
+   "brief": "Dandelion clocks close up in a meadow, hillside ridge, garden fence or hilltop vista at golden hour, morning dew, crimson dusk, overcast mist or starlit night. Gusts lift parachute seeds away while heads go bald and fresh flowers rise. Tap to blow a cloud of seeds; hold and drag to paint swirling wind.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     551,
+     "Dandelion Clocks",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-552",
+   "name": "Night Bus",
+   "fam": "Late Night",
+   "set": "Late Night",
+   "brief": "A lit night coach — single-deck, double-deck, articulated, or tram — pulls into a late stop in rain, fog, snow, or starlight, with warm windows, sleepy passengers, and a waiting commuter, couple, dog walker, or stray cat. Tap to ring the bell, flash the horn, wave at riders, or splash puddles; hold and drag to sweep a torch beam and blow the rain. In homage to the Top Deck collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     552,
+     "Night Bus",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-553",
+   "name": "Laundromat at Night",
+   "fam": "Late Night",
+   "set": "Late Night",
+   "brief": "A glowing laundromat window on a dark street late at night: stacked or mega-drum machines tumbling colourful wash, a folding table or neon OPEN door, and a night-owl reading, dozing over coffee, chatting, or sharing the warmth with a curled cat. Tap machines to turbo-spin with suds; drag across the glass to wipe rain and trail bubbles. In homage to the Spin Cycle collection from Drop 04.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     553,
+     "Laundromat at Night",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-554",
+   "name": "Drive-in Screen",
+   "fam": "Late Night",
+   "set": "Late Night",
+   "brief": "A drive-in cinema under stars, meteors, or fireflies: near cars, convertibles, or pickup trucks facing a glowing outdoor screen playing Sunset, Balloon, Island, Space, or Western reels that cut in close, with flickering screen light along the roofs and a warm snack or popcorn hut. Tap the screen to cut reels, cars to flash headlights, or the sky for shooting stars; drag to sweep a projector beam. In homage to the Second Feature collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     554,
+     "Drive-in Screen",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-555",
+   "name": "Seagulls",
+   "fam": "Harbour Wall",
+   "set": "Harbour Wall",
+   "brief": "Herring gulls close up at the water’s edge, squabbling over a paper cone of chips, ice cream, or seaside tray—across sunlit promenades, timber jetties, stone seawalls, and breezy boardwalks. Tap anywhere to toss a chip for the flock; hold and drag to lure the gulls. In homage to the Gull Escort collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     555,
+     "Seagulls",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-556",
+   "name": "Ferry Crossing",
+   "fam": "Harbour Wall",
+   "set": "Harbour Wall",
+   "brief": "A car ferry, double-ender, paddle steamer, or island mail ship crossing the sound—wake arms fanning out behind while gulls, buoys, yachts, or leaping dolphins share the crossing against sliding villages, fjords, lighthouses, and suspension bridges. Tap to blast the horn or splash the water; hold and drag to aim a beam and rev the engines. In homage to the Gull Escort collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     556,
+     "Ferry Crossing",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-557",
+   "name": "Pier Fishing",
+   "fam": "Harbour Wall",
+   "set": "Harbour Wall",
+   "brief": "Someone on a stool at the end of a coastal pier—timber, lantern-lit, bait-hut, or granite jetty—rod out over the swell with a terrier, collie, pier cat, or waiting gull beside the bucket. Tap to cast and trigger an instant bite at that spot; hold and drag to jiggle the float and reel in.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     557,
+     "Pier Fishing",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-558",
+   "name": "Fireplace",
+   "fam": "Fireside",
+   "set": "Fireside",
+   "brief": "A brick, stone, painted, copper or cast-iron hearth at night with snow, rain, starlight, aurora or solstice garlands. A rocking chair with a throw rocks gently beside a curled dog, cat or fox, and stepped firelight breathes across the room. Tap to poke the fire, wake the pet or push the chair; hold and drag to fan the flames.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     558,
+     "Fireplace",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-559",
+   "name": "Bedside Radio",
+   "fam": "Fireside",
+   "set": "Fireside",
+   "brief": "A wooden or enamel valve radio on a bedside table late at night, its dial glowing while notes rise from the speaker and water shivers in the glass beside it. Tap to change station or switch the lamp; drag across the dial to tune manually.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     559,
+     "Bedside Radio",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-560",
+   "name": "Houseplants",
+   "fam": "Fireside",
+   "set": "Fireside",
+   "brief": "A sunlit, rainy or twilight windowsill crowded with potted houseplants—monstera, ribbed cactus, snake plant, blooming geraniums and trailing ivy—swaying in the breeze while a watering can visits to pour shimmering drops. Tap a pot to water and bloom it, or drag to steer the watering can. In homage to the Sill Folk collection from Drop 02.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     560,
+     "Houseplants",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-561",
+   "name": "Toaster",
+   "fam": "Cookout",
+   "set": "Cookout",
+   "brief": "A breakfast toaster on a lit kitchen counter with toast, bagels, or waffles popping from glowing slots, fresh butter or jam spreading on the plate, and changing morning, rainy, or midnight windows. Tap to pop or toast, or drag to heat and spread.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     561,
+     "Toaster",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-562",
+   "name": "Pizza Oven",
+   "fam": "Cookout",
+   "set": "Cookout",
+   "brief": "A domed wood-fired oven in a twilight, snowy, or rainy garden, its arched mouth glowing. Flames curl under the dome while a pizza slides in and out on a wooden peel; tap to toss a log or slide the peel, or drag to fan the flames.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     562,
+     "Pizza Oven",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-563",
+   "name": "Picnic",
+   "fam": "Cookout",
+   "set": "Cookout",
+   "brief": "A picnic blanket spread across a sunlit meadow, cherry grove, autumn park, lakeside, or lantern-lit twilight lawn, set with a wicker hamper, fresh feast, and cool drinks. Ants, butterflies, ladybugs, or a robin visit; tap to drop crumbs or drag to sweep the breeze.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     563,
+     "Picnic",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-564",
+   "name": "Rice Terraces",
+   "fam": "Picking Time",
+   "set": "Picking Time",
+   "brief": "Stepped hillside rice terraces mirroring morning, noon, golden, monsoon or moonlit skies. A straw-hatted farmer wades along the nearest step pushing seedlings into the mud while egrets, ducks, water buffalo or a stilt hut animate the upper pools. Tap to splash & plant, or drag a breeze across the water. In homage to the Paddy Steps collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     564,
+     "Rice Terraces",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-565",
+   "name": "Vineyard Harvest",
+   "fam": "Picking Time",
+   "set": "Picking Time",
+   "brief": "Rows of sunlit or twilight vines heavy with purple, green, ruby or frost grapes below a hillside farmhouse, windmill, bell tower or stone aqueduct. A picker snips bunches into a basket and tips them into the cart; tap bunches to pop loose berries or drag to sweep a harvest gust.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     565,
+     "Vineyard Harvest",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-566",
+   "name": "Apple Orchard",
+   "fam": "Picking Time",
+   "set": "Picking Time",
+   "brief": "A big apple tree in afternoon, morning, golden, autumn or blossom light, hung with red, golden, blush or green apples and a wooden ladder leaning in. A picker drops apples into the basket while a hedgehog, songbird, cider crate or split fence animates the orchard. Tap to shake branches or drag a breeze. In homage to the Windfalls collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     566,
+     "Apple Orchard",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-567",
+   "name": "Wind Chimes",
+   "fam": "Trinkets",
+   "set": "Trinkets",
+   "brief": "Wind chimes hanging from a porch beam, pagoda arch or driftwood bar against sunny, golden, misty, rainy or moonlit gardens. Tubes swing and ring with musical arcs and notes, while petals, fireflies or hummingbirds drift past. Tap to strike or send a gust; drag across to strum.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     567,
+     "Wind Chimes",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-568",
+   "name": "Pocket Watch",
+   "fam": "Trinkets",
+   "set": "Trinkets",
+   "brief": "A pocket watch lying on its chain under a warm desk lamp: open face, hunter lid, skeleton gearwork, moonphase or chronograph, on velvet, walnut, antique chart or a watchmaker mat. Tap to wind and spin time; hold and drag to scrub the hands and tilt the gleam. In homage to the Under the Loupe collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     568,
+     "Pocket Watch",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-569",
+   "name": "Bubble Wand",
+   "fam": "Trinkets",
+   "set": "Trinkets",
+   "brief": "A hand waving a round, star, heart, double-ring or giant-hoop bubble wand across flower gardens, picket fences, seaside piers, meadows or twilight rooftops. Iridescent soap bubbles swell, wobble and pop into droplets. Tap to pop or aim a fresh bubble; hold and drag to wave the wand and stream a ribbon of bubbles.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     569,
+     "Bubble Wand",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-570",
+   "name": "Toy Train",
+   "fam": "Playroom",
+   "set": "Playroom",
+   "brief": "A chunky toy steam train rolls round its oval track on the playroom floor, puffing cotton-wool smoke past a wooden station, toy trees and a picture-book tunnel, block bridge or circus tent. Standard prints vary the engine, layout, consist, light and make; rare editions turn the railway into a Starlight Express, a futuristic Starport Maglev or an electric Arc-Grid Runner. Tap to blow the whistle or drag to drive the throttle.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     570,
+     "Toy Train",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-571",
+   "name": "Dolls' House",
+   "fam": "Playroom",
+   "set": "Playroom",
+   "brief": "A wooden dolls' house with its front swung open on a quiet evening in the playroom, every little room lit by its own tiny lamp while peg dolls potter between floors and a house cat naps by the hearth. Standard prints vary the architecture, paint, time of day, wallpapers and cast; rare editions transform it into a Haunted Manor, a laser-wireframe Neon Gridhouse or a zero-G Orbital Penthouse. Tap a room to switch its lamp or drag to sweep a lantern beam.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     571,
+     "Dolls' House",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-572",
+   "name": "Rocking Horse",
+   "fam": "Playroom",
+   "set": "Playroom",
+   "brief": "A carved wooden rocking horse with a painted saddle and a swinging wool mane in a bright nursery. Standard prints vary the coat, build (bow rocker, swing stand, carousel pole or rare unicorn), saddle, nursery decor and light; rare editions reimagine it as a midnight Carousel Night steed, a molten Magma Ironhorse or a glowing Constellation star-chart horse. Tap to give it a push or drag left and right to rock it by hand.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     572,
+     "Rocking Horse",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-573",
+   "name": "Hedgehog",
+   "fam": "Backyard Callers",
+   "set": "Backyard Callers",
+   "brief": "A hedgehog trundling across a dusk garden lawn beneath a cottage window, garden lantern, fairy-lit archway, glowing greenhouse or mossy hollow log. It sniffs, munches, and rustles leaves—sometimes trailed by a tiny hoglet, fireflies, mushrooms or dewy rain. Tap the hedgehog to curl it up, tap the grass to toss a treat it runs to eat, or drag a warm torchlight across the garden.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     573,
+     "Hedgehog",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-574",
+   "name": "Squirrel",
+   "fam": "Backyard Callers",
+   "set": "Backyard Callers",
+   "brief": "A squirrel perched on an oak bough, garden fence, birch fork, mossy stone wall or tree hollow across autumn, golden dusk, spring blossom, winter frost or misty dawn. It nibbles a nut, scampers along, climbs down head-first to bury one in the ground and races back up. Tap anywhere to toss it a nut, tap the squirrel for a tail-flick chatter, or drag to rustle leaves.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     574,
+     "Squirrel",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-575",
+   "name": "Christmas Lights",
+   "fam": "Festive",
+   "set": "Festive",
+   "brief": "A winter holiday scene lit by strings of jewel-bright bulbs and a glowing gold star: a snowy town square, a canal footbridge with shimmering reflections, a cozy lantern-canopied alley or a festive market plaza, with walkers, carollers, a sleigh or a rare reindeer.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     575,
+     "Christmas Lights",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-576",
+   "name": "Gingerbread House",
+   "fam": "Festive",
+   "set": "Festive",
+   "brief": "A handcrafted gingerbread cottage, chalet, turret tower or twin-gable manor on a plate, lit from within by a flickering candle behind boiled-sweet windows. Delicate icing sugar drifts down, chimney steam curls up, and every print bakes its own build, roof, kitchen setting, sweets and plate charm.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     576,
+     "Gingerbread House",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-577",
+   "name": "Terrarium",
+   "fam": "Specimen Shelf",
+   "set": "Specimen Shelf",
+   "brief": "A miniature glass garden on a sunlit, rainy, moonlit, or lamp-lit sill: six distinct vessels, moss or desert flora, bonsai, orchids, mushrooms, and a living snail, ladybird, frog, or beetle inside. Mist gathers and beads run down the glass. Tap to spritz water droplets or wake the creature; drag to wipe the glass clear.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     577,
+     "Terrarium",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-578",
+   "name": "Satellite",
+   "fam": "Specimen Shelf",
+   "set": "Specimen Shelf",
+   "brief": "A miniature spacecraft—relay, space telescope, modular station, or deep probe—orbiting above night cities, a ringed gas giant, polar auroras, red dunes, or ocean cyclones. Tap anywhere to send a targeted ping; hold and drag to steer the tracking beam.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     578,
+     "Satellite",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-579",
+   "name": "Ant Farm",
+   "fam": "Specimen Shelf",
+   "set": "Specimen Shelf",
+   "brief": "A slim glass ant farm—wooden, terracotta, lab-ruled, or greenhouse-capped—filled with layered, desert, rainbow, volcanic, or translucent aqua gel. Ants dig tunnels to rooms with eggs and stores, and forage oak leaves, berries, blossoms, or sugar cubes. Tap to drop crumbs; drag through the sand to carve custom tunnels. In homage to the Formicary collection from Drop 01.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     579,
+     "Ant Farm",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-580",
+   "name": "Puddle Jumping",
+   "fam": "Rainy Day",
+   "set": "Rainy Day",
+   "brief": "A child in a raincoat and wellies leaping in a big puddle across country lanes, village cobbles, park paths, harbour piers and stone bridges, with a companion dog, ducklings, dry cat or frogs and floating puddle toys. Tap for a giant splash jump or ripple burst; hold and drag to steer them splashing across the water and tilt the rain.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     580,
+     "Puddle Jumping",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-581",
+   "name": "Cake Stand",
+   "fam": "Café",
+   "set": "Café",
+   "brief": "A patisserie cake stand under a glass bell dome on a café counter, with varied tiers, time-of-day light, counter companions and garnish. The dome lifts to serve a slice onto a plate with falling crumbs and a fork taking bites; tap to serve, bite or sprinkle sugar, hold and drag to steer the dome. In homage to the Cut Cake collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     581,
+     "Cake Stand",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-582",
+   "name": "Milkshake Bar",
+   "fam": "Café",
+   "set": "Café",
+   "brief": "A frosty milkshake on a diner counter with whipped cream, cherry and striped straw across classic counter, soda fountain, double-date and corner-booth scenes. The blender whirs, bubbles rise on every sip; tap to sip and fizz, hold and drag to steer the straw and stir.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     582,
+     "Milkshake Bar",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-583",
+   "name": "Waffle Iron",
+   "fam": "Café",
+   "set": "Café",
+   "brief": "A hinged waffle iron on a gas stove beside a plated waffle stack, with varied iron shapes, toppings, syrups and kitchen light. The lid swings open on a golden grid waffle in a puff of steam as berries drop and syrup fills the squares; tap to flip the lid or add toppings, hold and drag to drizzle syrup.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     583,
+     "Waffle Iron",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-584",
+   "name": "Meteor Shower",
+   "fam": "Under the Stars",
+   "set": "Under the Stars",
+   "brief": "Two friends lying on a blanket on a hilltop at night watching meteors streak across the sky above a distant valley, lighthouse cove, alpine ridge, or pine clearing. Tap the sky to launch a wish bolide or hold and drag to paint a stardust trail that the watcher tracks.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     584,
+     "Meteor Shower",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-585",
+   "name": "Stargazing Tent",
+   "fam": "Under the Stars",
+   "set": "Under the Stars",
+   "brief": "A glowing tent (ridge, dome, or bell) pitched in a night meadow, lakeside, desert mesa, or snowy ridge, with a silhouette moving inside and a tripod telescope sweeping the stars. Tap the sky to aim the scope, tap the tent to wake the camper, or drag to sweep the starlight beam.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     585,
+     "Stargazing Tent",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-586",
+   "name": "Campervan",
+   "fam": "Under the Stars",
+   "set": "Under the Stars",
+   "brief": "A cosy rounded campervan parked by a lake at dusk (with classic, pop-top, kayak, or cargo rack roof), its sliding door open on a warm lit room, fairy lights twinkling under a striped awning, and a kettle steaming on a camp stove. Tap the van for lights & headlights, tap the kettle for steam, or drag across the water for ripples.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     586,
+     "Campervan",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-587",
+   "name": "Lambs",
+   "fam": "April Showers",
+   "set": "April Showers",
+   "brief": "Spring lambs close up in a meadow below a stone wall, timber gate, hedgerow or shepherd hut: one nursing at its mother while the others graze and spring about on stiff legs. Tap to make them leap or shake blossoms; hold and drag to beckon the flock.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     587,
+     "Lambs",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-588",
+   "name": "Tulip Field",
+   "fam": "April Showers",
+   "set": "April Showers",
+   "brief": "A tulip field in spring, its beds in bold perspective bands running away to a farmhouse, spinning windmill, poplars or glasshouse under a big sky. Tap to send a gust and shower of petals; hold and drag to part the flowers.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     588,
+     "Tulip Field",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-589",
+   "name": "Bird's Nest",
+   "fam": "April Showers",
+   "set": "April Showers",
+   "brief": "A nest in a blossoming branch fork, cherry arch, mossy oak or pine cradle: eggs wobble, crack and hatch into fluffy chicks with gaping beaks while a parent bird brings worms. Tap eggs to hatch early or summon the parent; hold and drag a berry to steer the chicks.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     589,
+     "Bird's Nest",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-590",
+   "name": "Hammock",
+   "fam": "Summer Days",
+   "set": "Summer Days",
+   "brief": "A woven hammock slung between trees across a garden, palm beach, pine camp or orchard, rocking gently through afternoon, morning, golden hour, dusk or moonlit fireflies, with a reader, straw-hat napper, cat, dog or twin kittens asleep inside. Tap to push and scatter petals; drag to rock.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     590,
+     "Hammock",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-591",
+   "name": "Ice Lolly",
+   "fam": "Summer Days",
+   "set": "Summer Days",
+   "brief": "A big ice lolly held up against a summer sky — classic bar, rocket pop, twin stick, twist or watermelon wedge — melting fast as drips splash onto the pavement below and bites reveal the wooden stick. Midday, golden hour, cloudburst, dusk or heatwave over street, seafront, park or poolside. Tap to bite; drag to tilt.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     591,
+     "Ice Lolly",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-592",
+   "name": "Garden Sprinkler",
+   "fam": "Summer Days",
+   "set": "Summer Days",
+   "brief": "A garden sprinkler on a striped summer lawn — whirly arms, oscillating fan, daisy crown or frog fountain — throwing arcing jets of water with a shimmering rainbow as a kid, dog, ducklings or lawn flamingo splash in the mist. High noon, golden evening, morning dew or summer shower. Tap to surge; drag to aim the jet.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     592,
+     "Garden Sprinkler",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-593",
+   "name": "Chestnut Roaster",
+   "fam": "Autumn Days",
+   "set": "Autumn Days",
+   "brief": "A street vendor's chestnut roaster on a chilly evening: a drum, cart, tripod brazier, or miniature locomotive of glowing coals under a pan of chestnuts that hop and split open, with a mittened scoop filling pointed paper cones along varied autumn streets. Tap coals to stoke sparks, tap pan to pop chestnuts, or drag to fan the flames. In homage to the Chestnut Corner collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     593,
+     "Chestnut Roaster",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-594",
+   "name": "Rowing Boat",
+   "fam": "Autumn Days",
+   "set": "Autumn Days",
+   "brief": "A wooden rowing boat on a still autumn lake across dawn, sunrise, dusk, or moonrise: varied shorelines with pines, birches, a boathouse, mountain cove, or weeping willows; solo rower, couple, fisher, or bow dog pulling rhythmic oar strokes whose rings drift astern. Tap water to leap a fish, tap the boat for a stroke, or drag to trail ripples. In homage to the Glass Lake collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     594,
+     "Rowing Boat",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-595",
+   "name": "Hayride",
+   "fam": "Autumn Days",
+   "set": "Autumn Days",
+   "brief": "A hay wagon trundling down an autumn country lane at golden hour, sunset, crisp noon, or harvest moon: pulled by a horse, twin ponies, or chunky vintage tractor; carrying hay, pumpkins, apple crates, or a glowing lantern rig past rolling hills, a red barn, orchard, or windmill. Tap to cheer or trot, drag to steer speed and leaves.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     595,
+     "Hayride",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-596",
+   "name": "Igloo",
+   "fam": "Far North",
+   "set": "Far North",
+   "brief": "A snow-block igloo close up on a cold evening, from solo domes to twin-dome camps, glowing ice lanterns, campfires, and arctic visitors under blue-hour, aurora, twilight, or blizzard skies. Tap the sky for shooting stars, stoke the glowing doorway, wave to the figure, or drag to swirl drifting snow.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     596,
+     "Igloo",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-597",
+   "name": "Husky Sled",
+   "fam": "Festive",
+   "set": "Festive",
+   "brief": "A husky team pulling a sled across a snowy plain, alpine peaks, frozen river, or ridge trail under low winter sun, alpenglow, northern lights, or squall skies. Tap to call the team into a bounding sprint with snow spray and barks, or drag to steer across the snow. In homage to the Checkpoint collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     597,
+     "Husky Sled",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-598",
+   "name": "Street Musician",
+   "fam": "On the Pavement",
+   "set": "On the Pavement",
+   "brief": "A busker on a street corner, subway arch, or canal bridge playing guitar, accordion, banjo, saxophone, or cello by warm lamplight while a passer-by strolls past to tip and notes float into the night. Tap to toss coins; hold and drag to conduct the melody.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     598,
+     "Street Musician",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-599",
+   "name": "Newsstand",
+   "fam": "On the Pavement",
+   "set": "On the Pavement",
+   "brief": "A corner newsstand with varied tin, striped-awning, cupola-dome, or glowing-gable roofs, rows of magazines, comics, postcards, or art prints clipped on wires, a vendor handing over papers beside steaming coffee, street extras, and pigeons on the pavement. Tap for a gust; hold and drag to steer the wind.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     599,
+     "Newsstand",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-600",
+   "name": "Street Artist",
+   "fam": "On the Pavement",
+   "set": "On the Pavement",
+   "brief": "A pavement artist kneeling beside a big chalk mural — a seaside cat, a lighthouse cove, a koi pond, a balloon meadow, or a cosmic whale — filling it in stroke by stroke while a watcher stops by, until rain washes the colours down the flagstones and a new picture begins. Tap to stamp chalk stars or summon rain; hold and drag to draw on the pavement yourself.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     600,
+     "Street Artist",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-601",
+   "name": "Barber Shop",
+   "fam": "Shop Bells",
+   "set": "Shop Bells",
+   "brief": "Looking into a neighbourhood barber shop across changing skies, weather, and architectural layouts: warm globe lamps over the leather chair, snipping scissors, spinning striped pole, and waiting guests. Tap to spin the chair and cycle haircuts; drag to sweep a warm hairdryer breeze.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     601,
+     "Barber Shop",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-602",
+   "name": "Corner Shop",
+   "fam": "Shop Bells",
+   "set": "Shop Bells",
+   "brief": "The neighbourhood corner shop glowing on the street across changing weather, times of day, and storefronts: crisp sweet jars, a pyramid of oranges and fresh produce under a striped awning, the shopkeeper restacking, and a companion watching from the step. Tap to send fruit bouncing down the street; drag a warm lure for the companion to chase.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     602,
+     "Corner Shop",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-603",
+   "name": "Gondolier",
+   "fam": "Voyages",
+   "set": "Voyages",
+   "brief": "A gondola glides along canals, grand stone arches, garden walls, or open lagoon quays from sunlit day to golden hour, twilight, moonlight, and misty dawn. Passengers, musicians, velvet canopies, and boat dogs ride beneath petals, rain, fireflies, or carnival bunting. Tap to serenade and ripple the canal, or hold and drag to steer the oar.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     603,
+     "Gondolier",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-604",
+   "name": "Paddle Steamer",
+   "fam": "Voyages",
+   "set": "Voyages",
+   "brief": "Classic lake steamers, twin-stack excursion boats, sternwheelers, gilded showboats, and mail packets cross sunlit hills, alpine peaks, red bluffs, and harbour piers from day to twilight and storm. Tap to blow the steam whistle and splash the wake, or hold and drag to throttle full ahead or reverse.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     604,
+     "Paddle Steamer",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-605",
+   "name": "Tractor",
+   "fam": "Open Road",
+   "set": "Open Road",
+   "brief": "A chunky old tractor close up, working the land in golden hour, misty dawn, clear morning, rain shower, or twilight with headlamp lit. Standard editions vary across open plough, glass cab, front hay loader, and vintage steam stack over stubble, meadow, lavender, or pumpkin rows. Tap to rev and scatter clods; drag to boost and guide the gulls. In homage to the Furrow Ride collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     605,
+     "Tractor",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-606",
+   "name": "Bicycle Ride",
+   "fam": "Open Road",
+   "set": "Open Road",
+   "brief": "A step-through bicycle with a wicker basket of flowers, bread, apples, books, or a curious kitten, ridden along a country lane, canal towpath, cherry blossom avenue, coastal boardwalk, or lantern-lit street from morning to starry dusk. Tap to ring the bell with musical notes; drag to sprint and trail drifting petals.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     606,
+     "Bicycle Ride",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-607",
+   "name": "Coast Road",
+   "fam": "Open Road",
+   "set": "Open Road",
+   "brief": "A rounded open-top car cruising a cliff-top road past a lighthouse headland, sea stacks, a harbour village, a palm cove, or stormy cliffs from morning to moonlit night. Sometimes a dog, co-pilot, or retro surfboard rides along. Tap to toot the horn or splash the sea; drag for overdrive.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     607,
+     "Coast Road",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-608",
+   "name": "Sea Otters",
+   "fam": "Sea Floor",
+   "set": "Sea Floor",
+   "brief": "Sea otters floating on their backs in a calm cove, holding paws or cradling a pup in bull kelp while one knocks a shell on a stone and another washes its face. Raft layout, coat, light, shoreline and rare Legendaries transform each print.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     608,
+     "Sea Otters",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-609",
+   "name": "Sea Turtle",
+   "fam": "Sea Floor",
+   "set": "Sea Floor",
+   "brief": "A sea turtle gliding through sunlit ocean currents with stroking paddle flippers and companion reef life. Habitat, shell palette, escort cast, swimming pitch and 3 transformative Legendaries make every print distinct.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     609,
+     "Sea Turtle",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-610",
+   "name": "Submarine Window",
+   "fam": "Sea Floor",
+   "set": "Sea Floor",
+   "brief": "The porthole of a deep-sea submarine looking into the abyss. The headlight sweeps across drifting marine snow, curious sea creatures and seabed habitats while cabin dials, lamps and a depth readout glow inside. Built for ultra-fast phone rendering. In homage to the Deep Station collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     610,
+     "Submarine Window",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-611",
+   "name": "Puppy Basket",
+   "fam": "Pets",
+   "set": "Pets",
+   "brief": "A basket or wooden crate full of puppies across sunlit rooms, fireside hearths, garden porches, and rainy nooks: chewing slippers, bones, or rope knots, yawning asleep, or bouncing with wagging tails. Tap to toss a biscuit treat or pop a pup up; hold and drag to dangle a squeaky toy or pet them.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     611,
+     "Puppy Basket",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-612",
+   "name": "Hamster Wheel",
+   "fam": "Pets",
+   "set": "Pets",
+   "brief": "A hamster habitat close up — wire cage, naturalistic glass tank, habitrail tube castle, or timber attic hutch — with a round hamster sprinting in its wheel, stuffing its cheeks with seeds, and burrowing in the bedding. Tap to drop seeds or turbo-spin the wheel; hold and drag to lure it along the bedding.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     612,
+     "Hamster Wheel",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-613",
+   "name": "Budgie Cage",
+   "fam": "Pets",
+   "set": "Pets",
+   "brief": "Two budgies in a brass dome, pagoda, wrought arch, or hanging cage beside a window overlooking gardens, rainy roofs, cherry blossoms, or starry dusk. One rides the swing while the other hops to peck its mirror, millet, or bell. Tap to ring and launch musical notes; hold and drag to swing the perch.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     613,
+     "Budgie Cage",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-614",
+   "name": "Tortoise",
+   "fam": "Hutch and Hay",
+   "set": "Hutch and Hay",
+   "brief": "A tortoise out on a garden lawn, plodding toward strawberries, lettuce, peaches or dandelions while its patterned shell catches the light. Seeds shift the time of day, weather, garden backdrop, shell pattern and garden visitors—even a tiny hatchling. Tap to startle it or toss a berry, or drag to dangle a treat.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     614,
+     "Tortoise",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-615",
+   "name": "Rabbit Hutch",
+   "fam": "Hutch and Hay",
+   "set": "Hutch and Hay",
+   "brief": "A wooden hutch and run in the garden with rabbits out on the grass: one nibbling a carrot and washing its face, the other hopping and flopping in the sun. Seeds shift the coats, hutch style, season, garden backdrop and rare baby kits. Tap for a joyful binky or toss a carrot, or drag to beckon them.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     615,
+     "Rabbit Hutch",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-616",
+   "name": "Guinea Pigs",
+   "fam": "Hutch and Hay",
+   "set": "Hutch and Hay",
+   "brief": "Guinea pigs in a cosy pen with a hideout and bowl of crisp veggies. One pops out of the hideout door, one nibbles strands of hay, and another popcorns with joy. Seeds shift the coats, count, hideout style, bedding and light. Tap for a chorus of wheeks and popcorn hops, or drag to wave fresh greens.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     616,
+     "Guinea Pigs",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-617",
+   "name": "Hen Coop",
+   "fam": "Farmyard",
+   "set": "Farmyard",
+   "brief": "A chunky wooden hen house (Gable, Barn, A-Frame, or Cottage) across four seasons with busy hens, a strutting cockerel, nest-box eggs, and yard props. Tap the yard to scatter grain, tap the coop to pop a fresh egg and wake the cockerel, or drag to lay a feed trail. 1/400 Legendary editions transform the scene into Quantum Hatchery, Moonlit Lantern, or Vector Roost. In homage to the Henhouse collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     617,
+     "Hen Coop",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-618",
+   "name": "Muddy Pigs",
+   "fam": "Farmyard",
+   "set": "Farmyard",
+   "brief": "Chunky close-up pigs in a glossy mud wallow across varied farm settings and weather: one snuffling by the fence, one blissfully wallowing, one rolling legs-up, and bouncy piglets splashing. Tap anywhere for a mud splash and flop, or drag to stir wet ripples. 1/400 Legendary editions transform the sty into Hot Spring, Cloud Wallow, or Crucible Wallow.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     618,
+     "Muddy Pigs",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-619",
+   "name": "Sheepdog",
+   "fam": "Farmyard",
+   "set": "Farmyard",
+   "brief": "A working sheepdog creeping low across varied hillside pastures (Stone Wall, Highland, Meadow, Misty Moor) to flank three lively sheep. Tap to whistle the dog to dash over, or drag to steer the dog and herd the flock live. 1/400 Legendary editions transform the trial into Starlight Flock, Ember Hound, or Maglev Flock.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     619,
+     "Sheepdog",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-620",
+   "name": "Bird Feeder",
+   "fam": "Birds",
+   "set": "Birds",
+   "brief": "A hanging garden feeder suspended from a branch across frosty winter, snowstorms, dusk, spring blossoms, autumn leaves or moonlit nights. Small garden birds drop in, peck, squabble and spill seed below; tap to scatter seed or rock the feeder, hold and drag to swing it and lure a brave bird to hover.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     620,
+     "Bird Feeder",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-621",
+   "name": "Flamingos",
+   "fam": "Birds",
+   "set": "Birds",
+   "brief": "A flock of pink flamingos wading in a lagoon across sunset, golden afternoon, turquoise tropics, dawn mist or moonrise. One stands on one leg, one feeds upside down, one spreads its crimson wings, each over its own shimmering reflection. Tap to ripple and trigger a cascading wing display; drag to stir wakes and lead their dance.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     621,
+     "Flamingos",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-622",
+   "name": "Swans",
+   "fam": "Birds",
+   "set": "Birds",
+   "brief": "Swans gliding down a quiet river under a weeping willow, framed by a stone arch, wooden footbridge, boathouse or open reeds across morning mist, golden dusk, spring bloom, autumn gold or moonlight. Tap to toss breadcrumbs and watch the swans paddle over and raise their wings; hold and drag to guide them through shimmering wakes.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     622,
+     "Swans",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-623",
+   "name": "Sloth",
+   "fam": "Tropical",
+   "set": "Tropical",
+   "brief": "A chunky rainforest sloth hanging upside down from a mossy canopy bough, sagging liana, or forked branch by a misty waterfall, sometimes cradling a tiny baby or sharing the limb with a heliconia, orchid, blue morpho, or toucan chick. Tap to toss a hibiscus treat it reaches for and nibbles; drag to sway the branch and guide its sleepy eyes.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     623,
+     "Sloth",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-624",
+   "name": "Tree Frog",
+   "fam": "Tropical",
+   "set": "Tropical",
+   "brief": "A bright little tree frog on a glossy wet rainforest leaf, lily pad pond, bromeliad cup, or mossy twig at night, with huge wide eyes and pulsing vocal sac while rain rolls down the leaves and moths or dragonflies visit. Tap the air to zap bugs with its tongue, tap another leaf to leap, or drag a firefly lure.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     624,
+     "Tree Frog",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-625",
+   "name": "Parrots",
+   "fam": "Tropical",
+   "set": "Tropical",
+   "brief": "Bright macaws, cockatoos, and hyacinth parrots on a canopy bough, V-branch, liana loop, or cliff overlook — preening, cracking jungle fruit, and swinging upside down. Tap to toss treats and burst colourful feathers and squawk notes; hold and drag to swing a lure the whole flock follows and dances to. In homage to the Page Parrots collection from Drop 02.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     625,
+     "Parrots",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-626",
+   "name": "Ladybird",
+   "fam": "Tiny Things",
+   "set": "Tiny Things",
+   "brief": "Right down among the meadow, a spotted ladybird climbs a grass blade, broad leaf, dandelion clock or mossy twig, spreads its painted shell and takes wing. Varied skies, sunshowers and fireflies shift the mood, with three rare Legendary worlds: Hardlight Wing, Platinum Carapace and Bioluminescent. Tap to flick or pop wings; drag to shine a guiding sunbeam.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     626,
+     "Ladybird",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-627",
+   "name": "Spider Web",
+   "fam": "Tiny Things",
+   "set": "Tiny Things",
+   "brief": "Close in on a spider web strung between stems, reeds or a weathered fence corner against dawn, golden, moonlit or stormbreak skies. Dewdrops twinkle as the breeze rocks the silk, and the spider darts out to wrap caught flies or cut loose drifting leaves — plus three rare Legendary worlds: Exo-Dome Grid, Constellation and Frost Lace. Tap to pluck; drag to stretch the web.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     627,
+     "Spider Web",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-628",
+   "name": "Caterpillar",
+   "fam": "Tiny Things",
+   "set": "Tiny Things",
+   "brief": "Along the edge of a garden, oak, maple or variegated leaf, a plump segmented caterpillar munches scallops as it inches forward, curls into a chrysalis and emerges as a matching butterfly. Five species, varied skies and three rare Legendary worlds: Circuit Crawler, Voltaic Copper and Quasar Halo. Tap to crunch or startle; drag to dangle a berry lure.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     628,
+     "Caterpillar",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-629",
+   "name": "Drum Kit",
+   "fam": "Music",
+   "set": "Music",
+   "brief": "A drum kit close up under a live spotlight in a garage, club stage, brick cellar, rooftop skyline or studio booth, with twin kicks, cowbells, gongs or stage sparks on rare prints. Tap any drum or cymbal to strike it directly, or hold and drag to launch a drumroll and steer the spotlight. Rare Legendary editions transform the stage into a storm-forged Thundercloud, a futuristic Gantry Rig mecha hangar, or a Neon Arcade holo-kit.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     629,
+     "Drum Kit",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-630",
+   "name": "Accordion",
+   "fam": "Music",
+   "set": "Music",
+   "brief": "An accordion player close up from the waist up, in a café corner, on a sunny square with bunting, beside a lantern-lit canal bridge, at a train platform, in an autumn park or down a brick lane. Drag horizontally to pull or squeeze the bellows and vertically to walk the keys; tap for a burst of musical notes. Rare Legendary editions transform the scene into a Tron-lit Vector Bellows horizon, an iridescent Bismuth Chord crystal alloy, or a cosmic Supernova Waltz filament cloud.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     630,
+     "Accordion",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-631",
+   "name": "Violin Practice",
+   "fam": "Music",
+   "set": "Music",
+   "brief": "A child practising the violin by a sunlit or moonlit window, with sheet music on a stand and a cat, sleepy dog, songbird or mug-holding parent listening. Drag to pull the bow across the strings yourself, tap the violin for a wobbly squeak that makes everyone wince, tap the stand to flip pages for a golden flourish, or tap the listener to make them react. Rare Legendary editions transform the room into a futuristic Nano Sonata hex-lattice chamber, a Tron-lit Pulse Cadenza shockwave arena, or a heavy gunmetal Tungsten Aria armored bay.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     631,
+     "Violin Practice",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-632",
+   "name": "Ping Pong",
+   "fam": "Rally and Roll",
+   "set": "Rally and Roll",
+   "brief": "Two players rally across a ping pong table in a garage, sunlit park, wood-paneled rec room, dusk rooftop, or gym hall, with varied tables, rallies, and details like a ball-tracking cat or flip scoreboard. Tap for an instant power smash; hold and drag to curve the ball with spin.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     632,
+     "Ping Pong",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-633",
+   "name": "Bowling",
+   "fam": "Rally and Roll",
+   "set": "Rally and Roll",
+   "brief": "Behind the bowler at the foul line looking down a polished lane—from classic maple and cosmic neon to vintage lodge, coastal pier, or royal parquet. Tap for an instant power throw or mid-lane turbo boost; hold and drag to steer the ball into the pocket.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     633,
+     "Bowling",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-634",
+   "name": "Mini Golf",
+   "fam": "Rally and Roll",
+   "set": "Rally and Roll",
+   "brief": "One hole of crazy golf seen up close: a golfer putts through a turning windmill, ski ramp, loop-the-loop, mini castle, or beacon lighthouse across garden, coastal, boardwalk, or desert courses. Tap for an instant putt or kinetic boost; hold and drag to charge power and stir the breeze.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     634,
+     "Mini Golf",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-635",
+   "name": "Carousel",
+   "fam": "Fun of the Fair",
+   "set": "Fun of the Fair",
+   "brief": "A fairground merry-go-round turning under warm chasing bulbs, with painted horses, unicorns, or carved swans bobbing on brass poles and a waving rider. Tap a mount or canopy to leap and shower sparks, or drag horizontally to spin the carousel by hand. Rare 1/400 Legendary editions transform it into Photon Steeds, Moonlit Ghost, or Quicksilver Mirage. In homage to the Roundabout collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     635,
+     "Carousel",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-636",
+   "name": "Candy Floss",
+   "fam": "Fun of the Fair",
+   "set": "Fun of the Fair",
+   "brief": "A fairground candy floss stall or wheeled push-cart under warm evening bulbs: the stallholder twirls a wand inside the steel drum to spin pink, blue, swirl, or rainbow floss for waiting kids, siblings, or an eager puppy. Drag around the bowl to puff up a jumbo cloud, or tap for sugar sparkles and handover. Rare 1/400 Legendaries become Cosmic Nebula, Zero-G Spinner, or Sakura Lantern.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     636,
+     "Candy Floss",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-637",
+   "name": "Hook-a-Duck",
+   "fam": "Fun of the Fair",
+   "set": "Fun of the Fair",
+   "brief": "A fairground hook-a-duck stall: yellow, pastel, crowned, or sailor ducks bob round a shimmering channel of water under warm bulbs while plush bears, bunnies, stars, or goldfish bowls wait on the prize shelves. Drag to steer the hook directly over any duck to snag it, or tap to hook fast and splash ripples. Rare 1/400 Legendaries become Koi Pond, Mercury Basin, or Arcade Neon. In homage to the Lucky Pond collection from Drop 04.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     637,
+     "Hook-a-Duck",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-638",
+   "name": "Spiral Slide",
+   "fam": "Funfair",
+   "set": "Funfair",
+   "brief": "A striped helter skelter at a seaside fair, the flag snapping on top and gulls going over. Riders climb up inside past glowing windows, sit on a mat at the top, spiral down the chute and shoot onto the sand. Tap to launch a rider with confetti; drag to steer the wind and turbo-boost the ride. In homage to the Helter Skelter collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     638,
+     "Spiral Slide",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-639",
+   "name": "Bumper Cars",
+   "fam": "Funfair",
+   "set": "Funfair",
+   "brief": "Bumper cars on a gleaming fairground floor under a grid of chasing bulbs: round cars with riders at the wheel whizz, bump, spin off and laugh as poles spark overhead. Tap to trigger a shockwave collision; hold and drag to drive the nearest car. In homage to the Dodgems collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     639,
+     "Bumper Cars",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-640",
+   "name": "Coconut Shy",
+   "fam": "Funfair",
+   "set": "Funfair",
+   "brief": "A coconut shy at the fair, close up across the counter: hairy coconuts in cups on tall posts against a draped curtain under a bulb-lit striped canopy. A hand pitches wooden balls—misses, wobbles, and topples onto the sacking. Tap to pitch instantly; hold and drag to aim and charge a power throw.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     640,
+     "Coconut Shy",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-641",
+   "name": "Chemistry Set",
+   "fam": "Study",
+   "set": "Study",
+   "brief": "A close-up laboratory chemistry set: bright liquids in a wooden tube rack and a bubbling flask over a flickering burner, with shelves, periodic charts, tiles or sunlit windows behind. A hand lifts a tube to pour and react colours in a puff of smoke. Tap the flask to fizz it over, tap a tube to react it, or drag to stoke the flame and swirl the vapours. In homage to the Alembic collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     641,
+     "Chemistry Set",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-642",
+   "name": "Chalkboard",
+   "fam": "Study",
+   "set": "Study",
+   "brief": "A classroom chalkboard close up, with sunlight or an overhead lamp lying across it. A hand draws lessons—shapes, geometry, astronomy, music or botany—stroke by stroke while chalk dust trickles to the ledge, then wipes it clean with the rubber and starts anew. Drag to draw in chalk, tap to stamp stars, or tap the ledge to puff dust.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     642,
+     "Chalkboard",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-643",
+   "name": "Letter Writing",
+   "fam": "Study",
+   "set": "Study",
+   "brief": "A cozy desk by a window with a candle, steaming tea and a fountain pen. A hand writes a letter line by line, folds it into an envelope, seals it with wax and turns it to show the stamp—under dusk, starry night, falling rain, snow, dawn or day. Tap tea, candle or window, or drag to sweep a breeze across the flame and steam. In homage to the Enclosed collection from Drop 04.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     643,
+     "Letter Writing",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-644",
+   "name": "Night Light",
+   "fam": "Bedtime",
+   "set": "Bedtime",
+   "brief": "A glowing bedtime night light throwing turning stars, moons, and dream shapes across the ceiling while a child sleeps beside their plush friend or cat under a breathing quilt. Rooms vary from drawn curtains and starry or rainy windows to bookshelves and attic skylights. Tap to stamp dreams or cycle the stencil; hold and drag to steer the projector glow.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     644,
+     "Night Light",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-645",
+   "name": "Bunk Beds",
+   "fam": "Bedtime",
+   "set": "Bedtime",
+   "brief": "Bunk beds long after lights out: a glowing blanket tent up top or a secret lower fort below, shadow puppets on the wall, midnight snack pulleys, and either a hall door ajar, a moonlit window, string lights, or a curious cat at the door. Tap to switch the torch off fast before anyone hears, or hold and drag to steer the glowing torchlight.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     645,
+     "Bunk Beds",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-646",
+   "name": "Cot Mobile",
+   "fam": "Bedtime",
+   "set": "Bedtime",
+   "brief": "A cosy lamp-lit nursery cot with a turning mobile of felt moons, birds, origami boats, or ringed planets drifting above a reaching baby. Nurseries vary from warm bunting and storybook cloud murals to moonlit windows and draped canopies. Tap any charm to chime and bounce it, or hold and drag to spin the mobile yourself.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     646,
+     "Cot Mobile",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-647",
+   "name": "Jam Making",
+   "fam": "Pantry",
+   "set": "Pantry",
+   "brief": "A wide copper preserving pan bubbles on the stove across cottage tile, timber shelf, stone hearth, or greenhouse kitchens. A wooden spoon stirs glossy fruit swirls while a ladle fills jars with gingham or wax seals. Tap the pan to toss berries in, tap jars to ladle, or drag to stir the spoon yourself.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     647,
+     "Jam Making",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-648",
+   "name": "Soup Pot",
+   "fam": "Pantry",
+   "set": "Pantry",
+   "brief": "A simmering pot of soup on the hob across rainy, snowy, stormy, or golden-dawn windows. Enamel, terracotta, cast-iron, or copper vessels bubble with hearty veggies or ramen fixings. Tap to toss garnishes in, tap the window, or drag to stir with the ladle.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     648,
+     "Soup Pot",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-649",
+   "name": "Fried Eggs",
+   "fam": "Pantry",
+   "set": "Pantry",
+   "brief": "A frying pan close up from above — cast iron, square griddle, copper skillet, enamel Dutch oven, or camp iron. Eggs crack in, set glossy white from the edges, crisp golden and lacy, with optional double yolks, sizzling bacon, or herbs. Tap to crack or poke yolks; drag the spatula to sizzle butter.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     649,
+     "Fried Eggs",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-650",
+   "name": "Bread Rising",
+   "fam": "Bakehouse",
+   "set": "Bakehouse",
+   "brief": "Home dough rising on a kitchen sill across cottage, hearth, pantry and bay-window kitchens: the dough swells and lifts the towel, turns out onto the board, shapes and bakes into a steaming boule, batard, brioche or braid. Tap to poke and puff flour; hold and drag to dust flour and warm the loaf.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     650,
+     "Bread Rising",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-651",
+   "name": "Cookie Jar",
+   "fam": "Bakehouse",
+   "set": "Bakehouse",
+   "brief": "A close-up cookie jar on the kitchen counter — glass apothecary, painted crock, vintage biscuit tin or cat jar — beside steaming treats. A small hand sneaks down to tip the lid and steal a cookie. Tap to pop the lid and toss cookies; hold and drag to tilt the lid and rattle the jar.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     651,
+     "Cookie Jar",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-652",
+   "name": "Pie Cooling",
+   "fam": "Bakehouse",
+   "set": "Bakehouse",
+   "brief": "A warm fruit or meringue pie cooling on an open cottage window sill — casement, arched, shuttered or gable eave — steam curling in the breeze, curtains billowing, and a cat, robin or squirrel sneaking up to sniff. Tap for a gust and to lure the visitor; hold and drag to steer the breeze.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     652,
+     "Pie Cooling",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-653",
+   "name": "Sushi Train",
+   "fam": "Takeaway Tour",
+   "set": "Takeaway Tour",
+   "brief": "Up close at a conveyor-belt sushi counter: colourful plates of nigiri, rolls and ikura glide past under noren curtains, shoji screens or glowing lanterns while green tea steams on the counter. Tap any plate to snatch a piece and dip it in soy, tap the tea for a steam puff, or drag left and right to drive the conveyor belt yourself.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     653,
+     "Sushi Train",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-654",
+   "name": "Tacos",
+   "fam": "Takeaway Tour",
+   "set": "Takeaway Tour",
+   "brief": "Close up at a warm evening taqueria counter: crisp golden corn tacos overflowing with seared fillings, fresh cilantro, pico and crema lean on a dark platter while tortillas puff on the iron griddle behind. Tap a taco to squeeze fresh lime, tap the salsa to splash sauce, tap the griddle to flip a tortilla, or drag across the tacos to drizzle.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     654,
+     "Tacos",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-655",
+   "name": "Bubble Tea",
+   "fam": "Takeaway Tour",
+   "set": "Takeaway Tour",
+   "brief": "A tall clear cup of bubble tea close up on a counter: brown sugar milk, taro, matcha, mango, strawberry or Thai tea with bobbing ice cubes, tapioca pearls heaped and swirling, cold condensation drops and a fat straw. Tap to slurp pearls up the straw, or hold and drag to stir a swirling vortex.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     655,
+     "Bubble Tea",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-656",
+   "name": "Waterfall",
+   "fam": "Fountains and Falls",
+   "set": "Fountains and Falls",
+   "brief": "A forest waterfall tumbling over mossy boulders into a deep pool: wide curtains, two-step ledges, twin crag falls, or canyon chutes under summer sun, golden hour, misty highlands, or firefly dusk. Tap to toss a leaf over the lip or skip a pebble across the pool; drag to part the falling water.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     656,
+     "Waterfall",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-657",
+   "name": "Water Wheel",
+   "fam": "Fountains and Falls",
+   "set": "Fountains and Falls",
+   "brief": "A waterside mill turning its big wheel beside the millstream: stone cottages, timber barns, red-brick mills, or turret mills fed by overshot flumes, sluice chutes, or rushing weirs. Tap the wheel to surge the water, tap the stream to feed ducks or swans, or drag directly to spin the wheel. In homage to the Mill Race collection from Drop 04.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     657,
+     "Water Wheel",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-658",
+   "name": "Fountain Square",
+   "fam": "Fountains and Falls",
+   "set": "Fountains and Falls",
+   "brief": "A stone fountain in a lively town square: tiered bowls, tall plumes, lion pedestals, or dancing triple jets under sunlit ochre cafés, pastel piazzas, market bunting, or glowing lantern nights. Tap to toss a coin into the basin or flutter the pigeons; drag to sculpt the falling spray.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     658,
+     "Fountain Square",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-659",
+   "name": "Mountain Hut",
+   "fam": "Mountains",
+   "set": "Mountains",
+   "brief": "A cosy alpine refuge on a high slope beneath glowing peaks, smoke curling from its chimney and warm lamplight spilling from the window while hikers climb the path. Varying twilight, seasons, hut styles (stone, timber, A-frame, watchtower), and trail visitors. Tap to open the door, stoke sparks, or launch shooting stars; drag to sweep a lantern and wind.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     659,
+     "Mountain Hut",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-660",
+   "name": "Mountain Goats",
+   "fam": "Mountains",
+   "set": "Mountains",
+   "brief": "Mountain goats with curved horns leaping across dramatic crags high above a rolling sea of cloud. Varies terrain layouts (three ledges, twin spires, alpine ridge, natural arch), coats, rock types, skies, and herd size, with pre-baked sprites for silky performance. Tap for instant leaps and pebbles; drag to lift the cloud sea in an updraft.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     660,
+     "Mountain Goats",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-661",
+   "name": "Alpine Lake",
+   "fam": "Mountains",
+   "set": "Mountains",
+   "brief": "A crystal-clear alpine lake beneath snowy peaks, reflecting the range until ripples break the mirror. Varies time of day (morning, alpenglow, golden autumn, starry night), water hues, layout views (side jetty, center pier, cove cabin, island tarn), and vessels. Tap for skipping ripples and leaping trout; drag to sweep live wakes.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     661,
+     "Alpine Lake",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-662",
+   "name": "Camel Caravan",
+   "fam": "Dune Trail",
+   "set": "Dune Trail",
+   "brief": "Laden camels walking single file along a sweeping dune ridge, swaying with their pacing gait as long shadows stretch down the sand and wind lifts glowing wisps off the crest. Variations shift sky, formation, camel coats, pennants, lanterns and flocks. Tap a camel or drag to whip wind across the crest. In homage to the Market Arrival collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     662,
+     "Camel Caravan",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-663",
+   "name": "Palm Pool",
+   "fam": "Dune Trail",
+   "set": "Dune Trail",
+   "brief": "A desert hollow holding a clear spring pool with leaning date palms reflected in the water, a camel visiting the bank, and darting birds. Variations span Noon, Golden, Morning and Moonlit skies, twin pools, shade canopies, wading flamingos and varied groves. Tap water or palms, or drag to stir ripples. In homage to the Oasis collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     663,
+     "Palm Pool",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-664",
+   "name": "Desert Camp",
+   "fam": "Dune Trail",
+   "set": "Dune Trail",
+   "brief": "Striped cloth tents and pavilions pitched in the night dunes under stars, Milky Way, comets or floating sky lanterns, with glowing doorways, sitters by a campfire and a resting camel. Tap the sky for meteors, tap the fire to stoke sparks, or drag across the sky to trace stardust.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     664,
+     "Desert Camp",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-665",
+   "name": "Polar Bear",
+   "fam": "Far North",
+   "set": "Far North",
+   "brief": "A mother polar bear and her cub crossing the arctic sea ice under shifting polar light — from rose-gold midnight sun to rippling aurora nights, past icebergs, glacier walls, or open water leads. The mother plods steadily while the cub sniffs, tumbles, gallops, and slides. Tap for an instant belly-slide and snowburst; hold and drag to whip up a gust and steer the cub.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     665,
+     "Polar Bear",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-666",
+   "name": "Ice Fishing",
+   "fam": "Far North",
+   "set": "Far North",
+   "brief": "Someone ice fishing on a frozen northern lake across different shelters and hours — a painted shanty, glowing canvas tent, tip-up sled camp, or pine cove under gold sun, rose dusk, or aurora nights. Tap to hook a live flapping fish in a burst of icy water droplets; hold and drag to jig the rod, sway the line, and steer the breeze. In homage to the Through the Ice collection from Drop 03.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     666,
+     "Ice Fishing",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-667",
+   "name": "Fishmonger",
+   "fam": "High Street",
+   "set": "High Street",
+   "brief": "Close up over a fishmonger's counter on crushed ice: bold coastal fish and shellfish (lobster, king crab, oysters or octopus) with lemon halves and parsley, while the fishmonger wraps a parcel in paper. Different stalls open onto harbour doors, wide quay windows, striped market awnings or tiled alcoves in bright sun, sunset, squall, fog or night catch. Rare legendary editions transform the shop into a bioluminescent deep-sea trench, a rain-slicked cyber-metropolis skydeck, or an obsidian optic-fiber wharf.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     667,
+     "Fishmonger",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-668",
+   "name": "Sweet Shop",
+   "fam": "High Street",
+   "set": "High Street",
+   "brief": "Over an old sweet shop counter: tall jars and apothecary globes line the shelves, each filled with its own bright sweets, while the shopkeeper scoops from an open jar into brass scales and tips them into a striped paper bag. Victorian shelves, apothecary arches, striped parlours and bay windows pair with lollipop crocks, gumball globes or a curious shop cat. Rare legendary editions transform the shop into a Sugar Crystal geode, a solid 24k gold Bullion Mint vault, or an Earthrise Sweets lunar crater outpost.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     668,
+     "Sweet Shop",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-669",
+   "name": "Bicycle Repair",
+   "fam": "Shop Bells",
+   "set": "Shop Bells",
+   "brief": "A bicycle tuned in a working shop — upside down in a timber shed, brick alley or garden veranda, or clamped upright in a garage repair stand. Road, Cruiser, BMX and High-Wheeler frames spin while a punctured tube bubbles in an enamel basin alongside a radio, floor pump, shop cat or robin. Tap or drag wheels, bowl, and props. Rare 1/400 Legendaries: Solspire Velodrome, Damascus Torque, Midnight Neon.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     669,
+     "Bicycle Repair",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-670",
+   "name": "Birthday Cake",
+   "fam": "Party",
+   "set": "Party",
+   "brief": "A birthday cake close up on a party table in its own lit room or dusk garden: flickering candles or sparklers on piped icing, party-hatted guests leaning in, then a big breath, curling smoke and confetti. Tap individual candles to snuff or relight them, or drag across the flames to blow a gust of breath.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     670,
+     "Birthday Cake",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-671",
+   "name": "Helium Bunch",
+   "fam": "Party",
+   "set": "Party",
+   "brief": "A bunch of glossy balloons tied to a garden chair, gate, mailbox, picnic basket or bicycle, bobbing on their ribbons under bunting across shifting skies. Tap a balloon to pop it in a burst of confetti, tap the tie to set one free, or drag across the sky to blow a playful gust of wind.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     671,
+     "Helium Bunch",
+     ""
+    ]
+   ],
+   "touch": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-l2-020",
+   "name": "Weightless",
+   "fam": "Countdown",
+   "set": "Countdown",
+   "brief": "An astronaut's kit pouch unzipped inside a small capsule with no gravity: a few things to all eight drift out and keep drifting, out of about fifty kinds, each drawn in the colour it comes in: freeze-dried ice cream, a tortilla, a space pen, a spoon, a stray sock, a photo from home, a mouth organ, toothpaste, a wristwatch, a wobbling bubble of water, a coffee pouch, a screwdriver, a notebook, a mission patch, food tubes, drink pouches, an apple or orange, a banana, a cloud of chocolate beans, biscuits, a chocolate bar, a sauce bottle, a torch, scissors, a roll of tape, a spanner, a clipboard, a pencil, a camera, headphones, glasses, a comb, a loose bolt, a cassette, a teddy bear, a child's drawing, a letter, a paperback, a chess piece, a playing card, a yo-yo, a juggling ball, a toothbrush, a sleep mask, a slipper, a bandage, a seed packet, a test tube; rarer a rubber duck, a seedling in a bag or a spacesuit glove, rarer still a moon rock, a gold record or Fair Weight's brass balance, which won't settle up here. Some things show their make (vacuum-packed in a clear bag, a velcro patch, a spare tag, a test sticker, signed, lucky), a few have flown before, and once in a long while one has a name. We are inside the module: its walls run past the edges of the picture, a handrail and a loose strap close by, the window the key light (a shaft of sun or earthlight falls across the cabin), the corners dark. The capsule, where you look, the view and the cabin light vary, and very rarely someone on a tether drifts past the window.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     20,
+     "Weightless",
+     ""
+    ]
+   ],
+   "rt": "drop05",
+   "touch": 1,
+   "music": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-l2-159",
+   "name": "Swapsies",
+   "fam": "Desk Drawer",
+   "set": "Desk Drawer",
+   "brief": "An invented sticker album lying open on a table under a hanging lamp, seen from the chair or from above, every sticker, word and prop drawn as pixel art at one size: one of twelve (Thunder Lizard Gulch, Wonders of the Air, Moon Colony, The Flower Show, Safari Plains, Dogs in the Park, Under the Sea, Kite Day, Fireworks Night, Cup Final, Spooky Hollow or Pirate Cove), each in one of two prints, with one panorama printed pale across both pages and eight to twelve numbered spaces, each a piece of the picture (a smoking mountain, a grand airship, a rocket on the pad, a prize sunflower, a hippo wallowing, the bandstand, the blue whale, the dragon kite, the great starburst, the golden cup, the haunted house, the jolly roger and the rest). The album is a hardback with a ribbon, a ring binder, a scrapbook of sugar paper tied with cord (its stickers in photo corners), a stapled annual or a spiral-bound book. Usually a third to two thirds are stuck in, a complete page rarely, each listed by its number and name; a packet of five has just been torn open (some new, some doubles), the five lying beside it, with a rubber-banded wad of swaps nearby and, about half the time, a small critter by the packet (a guinea pig, puppy, fox cub, raccoon, hedgehog, ladybird, kitten, koala or hamster) napping, nibbling or watching. A shiny sticker is rarer, a gold one rarer still, and very rarely the set's big sticker is alive; the tag names what you point at in its tier colour. Now and then a swap from somewhere else lies on the table: the astronaut from Weightless, drifting on a scrap of starry sky. The album, its print, which stickers you have, the packet, the swaps, the album’s wear and format, the table and the wall vary; rarely a friend next door sends swaps by paper plane. In homage to the Booster collection from Drop 04.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     159,
+     "Swapsies",
+     ""
+    ]
+   ],
+   "rt": "drop05",
+   "touch": 1,
+   "music": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-l2-276",
+   "name": "Rubber Stamps",
+   "fam": "Desk Drawer",
+   "set": "Desk Drawer",
+   "brief": "A set of chubby rubber stamps on a desk after hours (turned knobs, tall office pegs, mushroom caps, bar grips or plain blocks), in a wooden box, a painted tin, a toy printing set or office bakelite, the best of them pressed big on its test sheet, seen from above with the wall behind: two to eight stamps, never two alike, out of forty-four pictures (an anchor, a sun, an oak leaf, a mackerel, a cottage, a teacup, a bee, a snail, a star, a moon, a heart, a sitting cat, an owl, a rabbit, a sparrow, a butterfly, a toadstool, a daisy, an oak and a fir tree, a key, a crown, a sailing ship, a bicycle, an umbrella, an apple, a pear, an acorn, a cloud, a feather, a scallop shell, a whale, a mouse, a kettle, a bell, a horseshoe, a clover, a lighthouse, a windmill, an envelope, a carrot, a rocket, a balloon, a hedgehog), each cut plain, in a circle, in a square or as an outline, and some bought somewhere (the craft fair, the corner post office, a Christmas cracker). They sit in a deep box, a tall box, a stepped rack or a box with its index lid open, with an ink pad in its tin and the test sheet, tried out with each stamp. Rarer stamps are hand-carved (they print in two inks) or have a name of their own, rarer still signed by their carver or with prints that come alive, and very rarely one has a mind of its own and stamps by itself when you leave it; the foot of the sheet names the stamp you hold in its tier colour. Now and then one stamp is cut with the floatplane from Bush Mail. Now and then a small night critter (a frog, a tortoise, a gecko, a spider, a caterpillar, a bat, a moth or a firefly) is about the desk, napping, sitting or circling the lamp. The ink, the paper, the wood, the wall and the light (a desk lamp, the window at first light, a late table lamp) vary.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     276,
+     "Rubber Stamps",
+     ""
+    ]
+   ],
+   "rt": "drop05",
+   "touch": 1,
+   "music": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-l2-305",
+   "name": "Lap Prizes",
+   "fam": "Rainy Day",
+   "set": "Rainy Day",
+   "brief": "A slot-car set laid out at home and the cars that came in its box. The track is the hero, built from real pieces and different on every token: a banked oval, a figure of eight over a bridge, a grand-prix circuit of hairpins, chicanes and sweepers, an over-and-under, rarely a loop-the-loop; in one of eighteen track kits (grey, black, orange or blue plastic, wooden track, gravel rally, neon night, snow, tinplate and more); laid on a living-room rug, a dining table, playroom mats or a loft board in a room of its own (wallpapers, boards, parquet, lino or carpet), in morning sun, a rainy afternoon, winter noon or lamplight. The rarest car in the box stands big in the near corner on a display stand lettered with the name of the set and its Grade. Two to six cars (six is rare) out of eighteen bodies, each its own 3D model: saloons, stock coupés, minis, pickups, vans, bubble coupés, formula cars, GTs, rally cars with their lamps, hot rods and dragsters; now and then an endurance prototype or a six-wheeler, rarely a streamliner, and very rarely a chrome or gold jet car that is far faster than the rest. A car's tag is written in its tier's colour (white, blue, gold or pink) and the rare ones glint. Two race; the rest wait in the pit bays. Rarely a bandsman from Tin Regiment stands at the line with the chequered flag, waving it at every lap.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     305,
+     "Lap Prizes",
+     ""
+    ]
+   ],
+   "rt": "drop05",
+   "touch": 1,
+   "music": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-l2-367",
+   "name": "Pearl Tea",
+   "fam": "Teahouse",
+   "set": "Teahouse",
+   "brief": "One tall cup of tea per token: its tea (milk tea, taro, jasmine green, Thai tea, matcha, oolong, honeydew, rose milk, brown sugar with its stripes, butterfly pea and more, rarely a gold oolong) and one to six toppings out of nearly fifty kinds, each its own shape that sinks, floats or settles by its weight: tapioca, brown sugar and mini pearls, popping pearls in a dozen flavours, coconut, grass, coffee and lychee jelly, egg pudding, red beans, taro balls, sago, basil seeds, mango chunks, a slice of lemon or lime, kiwi, lychees, grapes, peach slices, osmanthus, mint, purple rice, almond tofu, sesame rice balls; some Fresh-Made, Homemade, Honey-Soaked or Frozen. Rarer cups hold crystal pearls, heart jellies, mochi, gummy bears or sakura jelly, then golden pearls or star jellies, and once in a long while gold-leaf pearls, pearls as big as marbles or snow rabbit jellies; the best one is named on the card in its tier colour. Now and then a sea pearl from Lungful lies in its open oyster at the bottom. The cup is chubby and squat, some with a printed band under the rim. A big round light stands behind it: a moon or a paper lantern over a night market, a round window in a corner shop, the sun over a park kiosk, a street lamp through a rainy window, or a lit doorway. On about half the prints a critter keeps it company, now and then two (a cat, a panda, a shiba, a red panda, a penguin, a frog, a capybara or a hamster): sitting and watching, napping, riding the lid, peeking from behind the cup, or sipping its own tiny tea, which it sips along with you while you drink. The sweetness, the ice, the cup and how close we are vary. Sometimes a sparrow comes for the spills; very rarely the cup is bottomless.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     367,
+     "Pearl Tea",
+     ""
+    ]
+   ],
+   "rt": "drop05",
+   "touch": 1,
+   "music": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-l2-400",
+   "name": "Swing",
+   "fam": "Last Light",
+   "set": "Last Light",
+   "brief": "One empty swing per token, drawn big where it hangs in one strong light: what it is (a plank swing, a chair swing, a porch bench or a log seat in oak, pine, ash, elm or weathered grey; a painted board, a painted horse or a painted rocket in one of seven paints; a tyre swing or a flat tyre on three ropes; a disc seat, a rope ladder or a trapeze bar; a knotted climbing rope or a bosun’s chair; an old iron seat or a tractor seat; a rubber strap seat or a saucer seat; a baby seat or a bucket seat) and what it hangs from (hemp, nylon in blue, green or yellow, old grey, white cotton or red climbing rope, orange baler twine, or a rusty, galvanised, black or green coated chain), where (under an old limb, in an apple orchard, from a barn’s beam, over a cliff edge, from a willow over the pond, a back garden frame, a playground frame, low in the long grass, or a driftwood frame on the beach), the light and the season, what is carved or painted on the seat, and what is stuck up in the tree or on the shed roof: a ball, a frisbee, a paper plane, a shuttlecock, a tennis ball, a football, a cricket ball, a kite, a bobble hat, one trainer, a teddy, a mitten, a sock, a work glove, a carrier bag, a toy plane, a long scarf, a balloon on its string, a sun hat, a cap, a flip-flop, a wellington boot, a hula hoop, a skipping rope, a rag doll, a toy parachute man, a beach ball, a pinwheel, a yo-yo, a woolly jumper, a badminton racquet, a school tie or a bird’s nest, each in the colours it comes in; now and then a red squirrel lives up there, rarely a handful of Wind Booth’s banknotes are caught in the leaves, and very rarely fireflies come out at dusk. Leave it still and a small bird comes to ride the seat. A tag names the swing and anything rare in its rarity colour.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     400,
+     "Swing",
+     ""
+    ]
+   ],
+   "rt": "drop05",
+   "touch": 1,
+   "music": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-l2-432",
+   "name": "Lazy Susan",
+   "fam": "Teahouse",
+   "set": "Teahouse",
+   "brief": "The turning centre of a round banquet table, seen from straight above or low from your seat: five to seven glazed plates on a turntable of glass, lacquered wood or marble round a centrepiece, and on most of them one of forty-seven dishes, each drawn: a whole steamed fish, roast duck, har gow in a bamboo steamer, siu mai, egg tarts, mapo tofu, salt and pepper squid, tea eggs, mooncakes, lychees, pork belly, sticky rice in a lotus leaf and the rest. Most come several ways and the way shows: chilli flakes, slivers of ginger, rings of spring onion, a shine of glaze, the filling of a bun. Each full plate is ringed in its dish's tier colour (white, blue, gold or pink) and the grade is written in the colour of the best. Rarely there are golden coin pastries, peach buns or bird's nest soup, very rarely a dragon-scale fish or a roast suckling pig, and now and then the turntable is the painted wheel from Lucky Spin. The cloth, the room, the plates' glaze and the other places at the table vary.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     432,
+     "Lazy Susan",
+     ""
+    ]
+   ],
+   "rt": "drop05",
+   "touch": 1,
+   "music": 1,
+   "lg": 400
+  },
+  {
+   "key": "di-l2-492",
+   "name": "Pencil Stub",
+   "fam": "Desk Drawer",
+   "set": "Desk Drawer",
+   "brief": "One pencil per token, worn down and lying on the sheet it was last used on, seen down the desk at a slant under a jointed desk lamp (or by a window in the day, or late at night with only the lamp): its maker and the name stamped in gold or silver foil on its side, its paint (yellow, green, red, black, striped, sky blue or bare cedar), its shape (hexagonal, round, rarely a carpenter’s flat pencil or a gilt one), its grade (4H to 6B), how much is left, its point and its end, the shavings, the paper (now and then a BLU3PRINTS drafting sheet) and what it was last used for (rarely a fat Filaments strand, or a doodled snail that has come alive). Round the sheet lie two to five of the desk's odds and ends out of over forty kinds, each drawn: erasers, sharpeners, rulers, paper clips, drawing pins, a bulldog clip, bottles of ink, fountain and dip pens, compasses, a protractor, a set square, crayons, chalk, an ink pad, stamps, envelopes, string, elastic bands, sealing wax, a magnifying glass, a tape measure, coppers, a key, tins, a paste pot, scissors, an apple core, a cup of tea gone cold, a biscuit, reading glasses, a wristwatch, a candle stub, a conker, a paper dart, sweet wrappers, a quill, tickets, matches, buttons, marbles. Rarer desks have a silver propelling pencil, a pocket watch or a brass inkwell, then a tin of twenty-four colours or a silver paperknife, and once in a long while Grandfather's mahogany pencil box or a gold propelling pencil; the name of what you point at shows in its tier colour. Now and then the sheet is a page out of Ledger Page, ruled in columns, totted up in green and red. Very rarely a mouse lives behind the pencil pot.",
+   "drop": 5,
+   "supply": null,
+   "species": [
+    [
+     492,
+     "Pencil Stub",
+     ""
+    ]
+   ],
+   "rt": "drop05",
+   "touch": 1,
+   "music": 1,
+   "lg": 400
   }
  ],
  "runtimes": {
@@ -9471,7 +12721,8 @@ window.PrintsCatalogue = {
   "drop04": "ProtoD04",
   "drop70": "ProtoMaq",
   "drop06": "ProtoD06",
-  "drop07": "ProtoHum"
+  "drop07": "ProtoHum",
+  "drop05": "ProtoD05"
  },
  "grids": {
   "pfp1": {

@@ -57,5 +57,6 @@
     const moment = pick([['None', 930], ['Photobomb', 55], ['Everyone waving', 30], ['Thumb', 18], ['Double exposure', 14], ['Starfall', outdoor && dark ? 16 : 0], ['Back to normal', 3]]);
     return [['Place', plate[0]], ['Moment', moment]];
   };
-  root.PrintsOwnRolls = Object.freeze({ drop07: Object.freeze({ 1: humwhere }) });
+  // (with what art/own-rolls-d5.js registered before it: the Daily issue's)
+  root.PrintsOwnRolls = Object.freeze(Object.assign({}, root.PrintsOwnRolls, { drop07: Object.freeze({ 1: humwhere }) }));
 })(typeof window !== 'undefined' ? window : globalThis);

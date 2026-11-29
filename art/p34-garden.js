@@ -498,45 +498,1614 @@
     },
   });
 
+  // the lab's helpers for Sunflowers (import-daily-issue.mjs)
+  function legOf(g, tag, names) {
+    if (g.home) return null;
+    const h = String(g.hash || '0x0').replace(/^0x/, '').padEnd(64, '0');
+    let s = 0x6c656731;
+    for (let i = 0; i < tag.length; i++) s = Math.imul(s ^ tag.charCodeAt(i), 0x9e3779b1) >>> 0;
+    for (let i = 0; i < 64; i += 8) s = Math.imul(s ^ parseInt(h.slice(i, i + 8), 16), 0x85ebca6b) >>> 0;
+    s ^= s >>> 16; s = Math.imul(s, 0x85ebca6b) >>> 0; s ^= s >>> 13; s = Math.imul(s, 0xc2b2ae35) >>> 0;
+    const u = ((s ^ (s >>> 16)) >>> 0) / 4294967296;
+    if (u >= 1 / 400) return null;
+    const id = Math.min(2, Math.floor(u * 1200));
+    let out = '0x';
+    for (let j = 0; j < 8; j++) {
+      s = (s + 0x9e3779b9) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      out += ((t ^ (t >>> 14)) >>> 0).toString(16).padStart(8, '0');
+    }
+    return { id, name: names[id], R: P.rngFromHash(out) };
+  }
+  const wpick = (R, opts) => { let s = 0; for (const o of opts) s += o[1]; let r = R() * s; for (const o of opts) { r -= o[1]; if (r < 0) return o[0]; } return opts[0][0]; };
+
+  // Fairy Ring: the original, exactly, with input hooks that never draw from R
+  // the lab's helpers for Sunflowers (import-daily-issue.mjs)
+  function rareOf(g, tag, rareName, secretName) {
+    if (g.home) return { tier: 0, label: 'None', R: null };
+    const h = String(g.hash || '0x0').replace(/^0x/, '').padEnd(64, '0');
+    let s = 0x72617231;
+    for (let i = 0; i < tag.length; i++) s = Math.imul(s ^ tag.charCodeAt(i), 0x9e3779b1) >>> 0;
+    for (let i = 0; i < 64; i += 8) s = Math.imul(s ^ parseInt(h.slice(i, i + 8), 16), 0x85ebca6b) >>> 0;
+    s ^= s >>> 16; s = Math.imul(s, 0x85ebca6b) >>> 0; s ^= s >>> 13; s = Math.imul(s, 0xc2b2ae35) >>> 0;
+    const u = ((s ^ (s >>> 16)) >>> 0) / 4294967296;
+    const tier = u < 1 / 120 ? 2 : u < 5 / 120 ? 1 : 0;
+    let out = '0x';
+    for (let j = 0; j < 8; j++) {
+      s = (s + 0x9e3779b9) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      out += ((t ^ (t >>> 14)) >>> 0).toString(16).padStart(8, '0');
+    }
+    return { tier, label: tier === 2 ? 'Secret · ' + secretName : tier === 1 ? 'Rare · ' + rareName : 'None', R: P.rngFromHash(out) };
+  }
   add({
-    name: 'Sunflowers', seed: 2, sizes: [40, 50], fps: 12,
-    interactive: 'Move the pointer: it is the sun, and every head turns to follow it.',
-    recipe: 'A row of sunflowers over one day, big heads of petals round a seed-spiral centre, broad leaves on tall stems, a field of smaller ones behind. The heads follow the sun across the sky, foreshortening as they turn. Move the pointer and you are the sun.',
+    name: 'Sunflowers', countTraits: ["Layout","Backdrop","Rare Find"], seed: 2, sizes: [40, 50], fps: 12,
+    interactive: 'Drag to steer the sunbeam—every sunflower turns to follow; tap a head to shake petals & lure bees.',
+    recipe: 'Heliotropic sunflowers turning across a changing day—from summer noon and golden hour to storm breaks and harvest moons—above rolling fields, barns, windmills and stone walls. Drag to steer the sunbeam; tap any bloom to shake loose petals, seeds and lure visitors.',
     make(R, U, g) {
-      const { n, d } = g, s = n / 40, Lr = K.layer(n), ink = hx('#1a120a'), seed = R.int(1, 99);
-      const SK = R.pick([['#4a98e0', '#7ab8ec', '#b8dcf8'], ['#ff8a5a', '#ffb07a', '#ffe0a8'], ['#5a6ad8', '#9a8ae0', '#f0b0c8']]).map(hx);
-      const PET = R.pick([['#f2c230', '#e8962a'], ['#f2c230', '#e8962a'], ['#e8622a', '#a8321a'], ['#fff07a', '#e0c040']]).map(hx), core = [hx('#5a3418'), hx('#3a2010'), hx('#8a5a28')];
-      const horizon = Math.round(n * 0.62), m = R.int(2, 4);
-      const flowers = Array.from({ length: m }, (_, k) => ({ x: n * (k + 0.5) / m + R.range(-2, 2) * s, h: R.range(0.42, 0.72) * n, r: R.range(4, 6.5) * s, ph: R.range(0, 1) }));
-      let sx = n / 2, sy = n * 0.2;
-      T(g, 'Sky', ['Blue', 'Sunset', 'Lilac'][['#4a98e0', '#ff8a5a', '#5a6ad8'].map(hx).indexOf(SK[0])]); T(g, 'Petals', ['Gold', 'Gold', 'Red', 'Lemon'][PET[0] === hx('#e8622a') ? 2 : PET[0] === hx('#fff07a') ? 3 : 0]); T(g, 'Heads', m);
-      // new traits: what stands behind the row, and who visits the heads
-      const back = T(g, 'Behind', alt(g, 'Field', [['Field', 3], ['Barn', 1], ['Fence', 1], ['Hills', 1]])), vis = T(g, 'Visitors', alt(g, 'None', [['None', 3], ['Bees', 1], ['Finches', 1]]));
-      const dayOff = { Morning: 0, Noon: 0.4, Evening: 0.75 }[T(g, 'Sun', alt(g, 'Morning', [['Morning', 2], ['Noon', 1], ['Evening', 1]]))];
-      return (t) => {
-        const day = (t * 0.03 + dayOff) % 1;
-        const tx = g.input.inside ? g.input.x * n : day * n, ty = g.input.inside ? g.input.y * n : horizon * (0.85 - Math.sin(day * Math.PI) * 0.7);
-        sx += (tx - sx) * 0.1; sy += (ty - sy) * 0.1;
-        K.bands(g, 0, horizon, SK);
-        K.ell(g, sx, sy, 3 * s, 3 * s, hx('#fff2a8')); K.glow(g, sx, sy, 7 * s, hx('#fff2a8'), 2, 0.35);
-        // the field of small flowers behind
-        if (back === 'Hills') for (let x = 0; x < n; x++) { const h = Math.round((3 + 3 * Math.sin(x * 0.09 + 1) + 2 * Math.sin(x * 0.23)) * s + 2 * s); for (let y = horizon - h; y < horizon; y++) d[y * n + x] = mix(SK[1], hx('#3a6a24'), 0.5); }
-        for (let y = horizon; y < n; y++) for (let x = 0; x < n; x++) d[y * n + x] = (y - horizon) < 3 * s ? ((x + (y & 1)) % 3 === 0 ? PET[0] : hx('#3a6a24')) : ((x + y) % 5 === 0 ? hx('#2a5a1a') : hx('#3a7a2a'));
-        if (back === 'Barn') { const bx0 = Math.round(seed & 1 ? n * 0.7 : n * 0.12), bw = Math.round(9 * s), bh = Math.round(6 * s); rect(g, bx0, horizon - bh, bw, bh, hx('#a8321e')); for (let k = 0; k < bw / 2 + 1; k++) rect(g, bx0 + k - 1, horizon - bh - Math.round(k * 0.6) - 1, bw - 2 * k + 2, 1, hx('#5a2a1a')); rect(g, bx0 + bw / 2 - s, horizon - 3 * s, 2 * s, 3 * s, hx('#f2ece0')); }
-        if (back === 'Fence') for (let x = 0; x < n; x++) { put(g, x, horizon + 2 * s, hx('#8a6a4a')); put(g, x, horizon + 4 * s, hx('#8a6a4a')); if (x % Math.round(5 * s) === 0) rect(g, x, horizon + s, Math.max(1, s), 4 * s, hx('#a88a62')); }
-        for (const f of flowers) {
-          const base = n, top = n - f.h, turn = Math.max(-1, Math.min(1, (sx - f.x) / (n * 0.4))), face = Math.cos(turn * 1.1);
-          K.thick(Lr, f.x, base, f.x + turn * 2 * s, top, Math.max(1, Math.round(1.2 * s)), hx('#3a7a2a'));
-          for (const side of [-1, 1]) { const ly = top + f.h * (side < 0 ? 0.45 : 0.62); K.ell(Lr, f.x + side * 3 * s, ly, 3 * s, 1.5 * s, (x, y, nx, ny) => ny < 0 ? hx('#5aa03a') : hx('#3a7a2a')); }
-          K.commit(g, Lr, ink);
-          const hx2 = f.x + turn * 2.5 * s, hy = top, rx = f.r * Math.max(0.35, face), ry = f.r;
-          // petals: a ring of points round the head, then the seed head with its spiral
-          for (let k = 0; k < 14; k++) { const a = k / 14 * TAU + t * 0.02; K.ell(Lr, hx2 + Math.cos(a) * rx * 1.25, hy + Math.sin(a) * ry * 1.25, 1.3 * s, 1.3 * s, k & 1 ? PET[0] : PET[1]); }
-          K.ell(Lr, hx2, hy, rx * 0.95, ry * 0.95, (x, y, nx, ny) => { const r = Math.hypot(nx, ny), a = Math.atan2(ny, nx); return Math.sin(a * 5 + r * 12) > 0.3 ? core[0] : r > 0.8 ? core[1] : core[2]; });
-          K.commit(g, Lr, ink);
+      const { n, d } = g, s = n / 40, Lr = K.layer(n), seed = R.int(1, 999);
+      const leg = legOf(g, 'Sunflowers', ['Hardlight Bloom', 'Titanium Corona', 'Nebula Solstice']);
+      T(g, 'Edition', leg ? 'Legendary · ' + leg.name : 'Standard');
+
+      // Local fast pixel & light helpers (private to Sunflowers)
+      const lbuf = Lr.d;
+      const pset = (buf, x, y, c) => { const ix = x | 0, iy = y | 0; if (ix >= 0 && iy >= 0 && ix < n && iy < n) buf[iy * n + ix] = c; };
+      const addGlow = (pk, tr, tg, tb, a) => {
+        let r = (pk & 255) + tr * a; if (r > 255) r = 255;
+        let g0 = ((pk >> 8) & 255) + tg * a; if (g0 > 255) g0 = 255;
+        let b = ((pk >> 16) & 255) + tb * a; if (b > 255) b = 255;
+        return (0xff000000 | ((b | 0) << 16) | ((g0 | 0) << 8) | (r | 0)) >>> 0;
+      };
+      // Fast solid disc/ellipse directly on Lr.d (zero callback overhead)
+      const ellL = (cx, cy, rx, ry, col) => {
+        const x0 = Math.max(0, Math.floor(cx - rx)), x1 = Math.min(n - 1, Math.ceil(cx + rx));
+        const y0 = Math.max(0, Math.floor(cy - ry)), y1 = Math.min(n - 1, Math.ceil(cy + ry));
+        const irx = 1 / Math.max(0.5, rx), iry = 1 / Math.max(0.5, ry);
+        for (let y = y0; y <= y1; y++) {
+          const ny = (y + 0.5 - cy) * iry, ny2 = ny * ny;
+          if (ny2 > 1) continue;
+          const row = y * n;
+          for (let x = x0; x <= x1; x++) {
+            const nx = (x + 0.5 - cx) * irx;
+            if (nx * nx + ny2 <= 1) lbuf[row + x] = col;
+          }
         }
-        if (vis === 'Bees') for (let k = 0; k < 6; k++) { const f = flowers[k % m], a = t * 2.4 + k * 1.7, x = f.x + Math.cos(a) * f.r * 1.6, y = n - f.h + Math.sin(a * 1.3) * f.r * 1.2; put(g, x, y, hx('#f2c230')); put(g, x + 1, y, hx('#1a120a')); if ((t * 16 + k | 0) & 1) put(g, x, y - 1, WHITE); }
-        if (vis === 'Finches') for (let k = 0; k < Math.min(3, m); k++) { const f = flowers[k], x = Math.round(f.x + (k % 2 ? 1 : -1) * f.r * 0.6), y = Math.round(n - f.h - f.r - s), hop = Math.sin(t * 2 + k * 3) > 0.85 ? 1 : 0; rect(g, x - s, y - s - hop, 2 * s, 1.5 * s, hx('#f2d23a')); put(g, x - s, y - 1.5 * s - hop, hx('#1a1a1a')); put(g, x + s, y - s - hop, hx('#e88a2a')); put(g, x - 1.5 * s, y - hop, hx('#3a3a2a')); }
+      };
+      // Fast 1-cell outline commit from Lr.d into d, clearing Lr.d
+      const commitLr = (ink) => {
+        for (let y = 0; y < n; y++) {
+          const row = y * n;
+          for (let x = 0; x < n; x++) {
+            const i = row + x, v = lbuf[i];
+            if (v) { d[i] = v; continue; }
+            if ((x > 0 && lbuf[i - 1]) || (x < n - 1 && lbuf[i + 1]) || (y > 0 && lbuf[i - n]) || (y < n - 1 && lbuf[i + n])) {
+              d[i] = ink;
+            }
+          }
+        }
+        lbuf.fill(0);
+      };
+      // Fast leaf onto Lr.d (3-tone lit heart-oval)
+      const drawLeaf = (cx, cy, rx, ry, cHi, cMid, cLo) => {
+        const x0 = Math.max(0, Math.floor(cx - rx)), x1 = Math.min(n - 1, Math.ceil(cx + rx));
+        const y0 = Math.max(0, Math.floor(cy - ry)), y1 = Math.min(n - 1, Math.ceil(cy + ry));
+        const irx = 1 / Math.max(0.5, rx), iry = 1 / Math.max(0.5, ry);
+        for (let y = y0; y <= y1; y++) {
+          const ny = (y + 0.5 - cy) * iry, ny2 = ny * ny;
+          if (ny2 > 1) continue;
+          const col = ny < -0.2 ? cHi : (ny > 0.35 ? cLo : cMid), row = y * n;
+          for (let x = x0; x <= x1; x++) {
+            const nx = (x + 0.5 - cx) * irx;
+            if (nx * nx + ny2 <= 1) lbuf[row + x] = col;
+          }
+        }
+      };
+      // Precomputed radial tables for 10, 12 and 14 petals
+      const mkTrig = m => [Float32Array.from({ length: m }, (_, k) => Math.cos(k / m * TAU)), Float32Array.from({ length: m }, (_, k) => Math.sin(k / m * TAU))];
+      const [C10, S10] = mkTrig(10), [C12, S12] = mkTrig(12), [C14, S14] = mkTrig(14);
+      const fillSkyDither = (buf, y0, y1, ramp) => {
+        const span = Math.max(1, y1 - y0), steps = ramp.length - 1;
+        for (let y = y0; y < y1; y++) {
+          const u = ((y - y0) / span) * steps;
+          const idx = Math.min(steps - 1, u | 0), frac = u - idx;
+          const c0 = ramp[idx], c1 = ramp[idx + 1];
+          for (let x = 0; x < n; x++) buf[y * n + x] = dth(x, y) < frac ? c1 : c0;
+        }
+      };
+      // Build flower arrangements given an RNG and layout name (with breathing room for sky & landmarks)
+      const buildLayout = (rng, lay) => {
+        const list = [];
+        if (lay === 'Hero Giant') {
+          const side = rng.bool(0.5) ? 1 : -1;
+          const hx0 = n * (0.5 + side * rng.range(0.04, 0.10));
+          list.push({ x: n * (0.5 - side * 0.34), h: rng.range(0.32, 0.40) * n, r: rng.range(3.3, 4.0) * s, ph: rng.range(0, TAU), depth: 0, shake: 0, spin: 0 });
+          list.push({ x: n * (0.5 + side * 0.37), h: rng.range(0.28, 0.36) * n, r: rng.range(3.0, 3.6) * s, ph: rng.range(0, TAU), depth: 0, shake: 0, spin: 0 });
+          list.push({ x: hx0, h: rng.range(0.48, 0.56) * n, r: rng.range(7.2, 8.2) * s, ph: rng.range(0, TAU), depth: 1, shake: 0, spin: 0 });
+        } else if (lay === 'Dense Row') {
+          for (let k = 0; k < 5; k++) {
+            const backRow = k === 1 || k === 3;
+            list.push({
+              x: n * (0.11 + 0.78 * (k / 4)) + rng.range(-1.5, 1.5) * s,
+              h: (backRow ? rng.range(0.46, 0.56) : rng.range(0.32, 0.42)) * n,
+              r: (backRow ? rng.range(3.7, 4.4) : rng.range(4.1, 4.8)) * s,
+              ph: rng.range(0, TAU), depth: backRow ? 0 : 1, shake: 0, spin: 0,
+            });
+          }
+        } else if (lay === 'Twin Arch') {
+          list.push({ x: n * rng.range(0.20, 0.25), h: rng.range(0.48, 0.58) * n, r: rng.range(5.4, 6.2) * s, ph: rng.range(0, TAU), depth: 1, arch: 1, shake: 0, spin: 0 });
+          list.push({ x: n * rng.range(0.75, 0.80), h: rng.range(0.44, 0.54) * n, r: rng.range(5.1, 5.9) * s, ph: rng.range(0, TAU), depth: 1, arch: -1, shake: 0, spin: 0 });
+          if (rng.bool(0.45)) list.push({ x: n * rng.range(0.46, 0.54), h: rng.range(0.24, 0.30) * n, r: rng.range(2.9, 3.4) * s, ph: rng.range(0, TAU), depth: 0, arch: 0, shake: 0, spin: 0 });
+        } else {
+          // Tall Trio (signature home composition)
+          const xs = [0.21, 0.51, 0.80], hs = [0.42, 0.57, 0.38], rs = [4.5, 5.8, 4.3];
+          for (let k = 0; k < 3; k++) {
+            list.push({
+              x: n * (xs[k] + (g.home ? 0 : rng.range(-0.04, 0.04))),
+              h: n * (hs[k] + (g.home ? 0 : rng.range(-0.05, 0.05))),
+              r: (rs[k] + (g.home ? 0 : rng.range(-0.35, 0.45))) * s,
+              ph: rng.range(0, TAU), depth: k === 1 ? 1 : 0, shake: 0, spin: 0,
+            });
+          }
+        }
+        list.sort((a, b) => a.depth - b.depth || a.r - b.r);
+        return list;
+      };
+      // Plump pointed radial petal onto Lr.d (clean teardrop, no spiky needle pixel)
+      const drawPetal = (cx, cy, ax, ay, len, wid, col) => {
+        ellL(cx + ax * len * 0.45, cy + ay * len * 0.45, wid, wid, col);
+        ellL(cx + ax * len * 0.82, cy + ay * len * 0.82, Math.max(0.65, wid * 0.64), Math.max(0.65, wid * 0.64), col);
+      };
+      // Warm dithered sunbeam cone from (sx, sy) toward flowers
+      const drawBeam = (sx, sy, targetY, rgbAdd, strength) => {
+        const yMin = Math.max(0, Math.floor(sy));
+        const yMax = Math.min(n - 1, Math.ceil(targetY));
+        for (let y = yMin; y <= yMax; y++) {
+          const v = (y - sy) / Math.max(1, targetY - sy);
+          const hw = (2.5 + v * 12) * s;
+          const bx = sx + (n * 0.5 - sx) * v * 0.35;
+          const x0 = Math.max(0, Math.floor(bx - hw)), x1 = Math.min(n - 1, Math.ceil(bx + hw));
+          const row = y * n;
+          for (let x = x0; x <= x1; x++) {
+            const dx = (x - bx) / hw;
+            const st = (1 - dx * dx) * (1 - v * 0.42) * strength;
+            if (st > 0.08 && dth(x, y) < st) d[row + x] = addGlow(d[row + x], rgbAdd[0], rgbAdd[1], rgbAdd[2], 0.5);
+          }
+        }
+      };
+
+      // =========================================================================
+      // LEGENDARY 1: HARDLIGHT BLOOM (Tron-like Hard-Light Energy Construct)
+      // =========================================================================
+      if (leg && leg.id === 0) {
+        const LR = leg.R;
+        const spectrum = T(g, 'Spectrum', wpick(LR, [['Cyan & Magenta', 34], ['Amber & Cyan', 33], ['Ultraviolet & Ice', 33]]));
+        const gridStyle = T(g, 'Grid', wpick(LR, [['Laser Horizon', 34], ['Circuit Bus', 33], ['Data Monoliths', 33]]));
+        const coreStyle = T(g, 'Core', wpick(LR, [['Prism Matrix', 34], ['Pulse Ring', 33], ['Laser Lattice', 33]]));
+        const lay = T(g, 'Layout', wpick(LR, [['Tall Trio', 32], ['Hero Giant', 30], ['Twin Arch', 22], ['Dense Row', 16]]));
+
+        const PAL = {
+          'Cyan & Magenta': {
+            sky: ['#040614', '#070b22', '#0d1438', '#172054'].map(hx),
+            floor: ['#040614', '#090e28'].map(hx),
+            grid: ['#124070', '#24d8f8', '#ff3eb8'].map(hx),
+            pet: ['#e4ffff', '#44f0ff', '#1696d4', '#0d3e72'].map(hx),
+            edge: hx('#ff44c4'), edgeHot: hx('#ffc8f4'), voidInk: hx('#040614'),
+            stem: ['#0c2c52', '#20a8e0', '#c8ffff'].map(hx),
+            core: ['#06091e', '#ff38b8', '#ff9ee8', '#f0ffff'].map(hx),
+            sun: ['#ffffff', '#72f6ff', '#ff44c4'].map(hx),
+            beam: [42, 132, 160],
+          },
+          'Amber & Cyan': {
+            sky: ['#060714', '#0b0e24', '#15193c', '#242352'].map(hx),
+            floor: ['#050614', '#0e1026'].map(hx),
+            grid: ['#144e6e', '#2ee0ff', '#ffa224'].map(hx),
+            pet: ['#fff8cc', '#ffb632', '#d46418', '#5e280e'].map(hx),
+            edge: hx('#34f0ff'), edgeHot: hx('#d8ffff'), voidInk: hx('#060714'),
+            stem: ['#10324e', '#26a8dc', '#c8fbff'].map(hx),
+            core: ['#090b1e', '#2ee8ff', '#b2fcff', '#fff8d4'].map(hx),
+            sun: ['#ffffff', '#ffd45a', '#34f0ff'].map(hx),
+            beam: [148, 96, 28],
+          },
+          'Ultraviolet & Ice': {
+            sky: ['#060516', '#0d0928', '#1a1144', '#2c1a64'].map(hx),
+            floor: ['#050414', '#100a2a'].map(hx),
+            grid: ['#3d207e', '#b452ff', '#48f2ff'].map(hx),
+            pet: ['#f6dcff', '#c260ff', '#7428d4', '#30146c'].map(hx),
+            edge: hx('#4cf4ff'), edgeHot: hx('#e0ffff'), voidInk: hx('#060516'),
+            stem: ['#1e104c', '#823ce0', '#4cf4ff'].map(hx),
+            core: ['#09061e', '#48f0ff', '#c8fcff', '#ff94f6'].map(hx),
+            sun: ['#ffffff', '#dc9eff', '#4cf4ff'].map(hx),
+            beam: [108, 62, 168],
+          },
+        }[spectrum];
+
+        const horizon = Math.round(n * 0.68);
+        const flowers = buildLayout(LR, lay, horizon);
+        for (const f of flowers) f.h *= 0.92;
+        const bg = new Uint32Array(n * n);
+        const sunRight = LR.bool(0.5);
+        const sunHomeX = n * (sunRight ? 0.80 : 0.20), sunHomeY = n * 0.14;
+
+        // Precompute deep obsidian sky, cyber skyline, and 3D perspective laser grid
+        fillSkyDither(bg, 0, horizon, PAL.sky);
+        for (let k = 0; k < 14; k++) {
+          const sx0 = K.hash(k, 3, seed) * n, sy0 = K.hash(k, 4, seed) * horizon * 0.62;
+          pset(bg, sx0, sy0, mix(PAL.sky[3], PAL.grid[1], 0.4));
+        }
+        if (gridStyle === 'Laser Horizon') {
+          const cx0 = n * 0.5, cy0 = horizon;
+          for (const rad of [9 * s, 15 * s, 21 * s]) {
+            for (let a = Math.PI; a <= TAU; a += 0.04) {
+              const x = Math.round(cx0 + Math.cos(a) * rad), y = Math.round(cy0 + Math.sin(a) * rad * 0.82);
+              if (y >= 1 && y < horizon && x >= 0 && x < n) {
+                bg[y * n + x] = mix(bg[y * n + x], rad > 16 * s ? PAL.grid[2] : PAL.grid[1], 0.52);
+              }
+            }
+          }
+        } else if (gridStyle === 'Circuit Bus') {
+          const trC = mix(PAL.sky[3], PAL.grid[1], 0.45), trC2 = mix(PAL.sky[3], PAL.grid[2], 0.42);
+          for (let k = 0; k < 7; k++) {
+            const bx = Math.round(n * (0.08 + k * 0.14 + (K.hash(k, 7, seed) - 0.5) * 0.04));
+            const topY = Math.round(horizon * (0.14 + K.hash(k, 8, seed) * 0.42));
+            const jogY = Math.round(topY + (horizon - topY) * 0.48);
+            const jogDx = (k & 1 ? 1 : -1) * Math.round(2.5 * s);
+            const col = k % 3 === 0 ? trC2 : trC;
+            for (let y = horizon - 1; y >= jogY; y--) pset(bg, bx, y, col);
+            const xA = Math.min(bx, bx + jogDx), xB = Math.max(bx, bx + jogDx);
+            for (let x = xA; x <= xB; x++) pset(bg, x, jogY, col);
+            for (let y = jogY; y >= topY; y--) pset(bg, bx + jogDx, y, col);
+            pset(bg, bx + jogDx, topY, k % 3 === 0 ? PAL.grid[2] : PAL.grid[1]);
+          }
+        } else {
+          // Data Monoliths: sleek obsidian cyber spires with luminous wireframe trim
+          const towers = [
+            [0.04, 0.15, 0.30], [0.19, 0.28, 0.21], [0.71, 0.80, 0.23], [0.85, 0.96, 0.34],
+          ];
+          for (let ti = 0; ti < towers.length; ti++) {
+            const [u0, u1, hu] = towers[ti];
+            const x0 = Math.round(u0 * n), x1 = Math.round(u1 * n), topY = Math.round(horizon - hu * horizon);
+            const rail = ti % 2 === 0 ? PAL.grid[1] : PAL.grid[2];
+            for (let y = topY; y < horizon; y++) {
+              for (let x = x0; x <= x1; x++) {
+                const isEdge = x === x0 || x === x1 || y === topY;
+                bg[y * n + x] = isEdge ? mix(PAL.sky[1], rail, 0.68) : PAL.floor[0];
+              }
+              if ((y - topY) % Math.max(2, Math.round(3 * s)) === 1 && y > topY + 1) {
+                for (let x = x0 + 2; x <= x1 - 2; x += 2) pset(bg, x, y, mix(PAL.sky[2], rail, 0.38));
+              }
+            }
+          }
+        }
+
+        // Floor obsidian fill + glowing perspective Tron laser grid
+        for (let y = horizon; y < n; y++) {
+          const row = y * n, c = (y - horizon) < 2 * s ? PAL.floor[1] : PAL.floor[0];
+          for (let x = 0; x < n; x++) bg[row + x] = c;
+        }
+        const hLines = [];
+        for (let k = 0; k <= 5; k++) {
+          const gy = horizon + Math.round(Math.pow(k / 5, 1.75) * (n - 1 - horizon));
+          hLines.push(gy);
+          const col = k === 0 ? PAL.grid[2] : (k === 1 ? mix(PAL.grid[0], PAL.grid[1], 0.45) : PAL.grid[0]);
+          for (let x = 0; x < n; x++) pset(bg, x, gy, col);
+        }
+        const vpX = n * 0.5, vpY = horizon - 4 * s;
+        const rayCount = 9;
+        const rayEnds = [];
+        for (let k = 0; k < rayCount; k++) {
+          const bx = -n * 0.35 + (k / (rayCount - 1)) * n * 1.7;
+          rayEnds.push(bx);
+          const steps = Math.max(16, Math.round(n * 0.8));
+          for (let q = 0; q <= steps; q++) {
+            const u = q / steps;
+            const py = horizon + u * (n - 1 - horizon);
+            const px = vpX + (bx - vpX) * ((py - vpY) / (n - 1 - vpY));
+            if (px >= 0 && px < n) {
+              const ix = px | 0, iy = py | 0;
+              const isHoriz = hLines.includes(iy);
+              bg[iy * n + ix] = isHoriz ? PAL.grid[1] : mix(PAL.floor[0], PAL.grid[0], 0.58 + u * 0.25);
+            }
+          }
+        }
+        for (let x = 0; x < n; x++) {
+          if (horizon - 1 >= 0) bg[(horizon - 1) * n + x] = addGlow(bg[(horizon - 1) * n + x], 48, 82, 118, 0.52);
+          if (horizon + 1 < n) bg[(horizon + 1) * n + x] = addGlow(bg[(horizon + 1) * n + x], 38, 66, 104, 0.42);
+        }
+
+        // Crisp geometric diamond hard-light leaf
+        const drawGeoLeaf = (cx, cy, rx, ry, colHi, colMid, colLo) => {
+          const x0 = Math.max(0, Math.floor(cx - rx)), x1 = Math.min(n - 1, Math.ceil(cx + rx));
+          const y0 = Math.max(0, Math.floor(cy - ry)), y1 = Math.min(n - 1, Math.ceil(cy + ry));
+          const irx = 1 / Math.max(0.5, rx), iry = 1 / Math.max(0.5, ry);
+          for (let y = y0; y <= y1; y++) {
+            const ny = (y + 0.5 - cy) * iry, any = Math.abs(ny), row = y * n;
+            for (let x = x0; x <= x1; x++) {
+              const nx = (x + 0.5 - cx) * irx, md = Math.abs(nx) + any;
+              if (md <= 1) lbuf[row + x] = md > 0.72 ? colHi : (ny < 0 ? colMid : colLo);
+            }
+          }
+        };
+
+        let sx = sunHomeX, sy = sunHomeY, tapSeq = 0;
+        const shards = [], shocks = [];
+        return (t) => {
+          const arc = (t * 0.026 + (sunRight ? 0.78 : 0.14)) % 1;
+          const tx = g.input.inside ? g.input.x * n : n * (0.14 + 0.72 * (0.5 - 0.5 * Math.cos(arc * TAU)));
+          const ty = g.input.inside ? g.input.y * n : n * (0.12 + 0.06 * Math.sin(arc * TAU));
+          const track = g.input.down ? 0.36 : 0.15;
+          sx += (tx - sx) * track; sy += (ty - sy) * track;
+
+          for (const tp of g.input.taps()) {
+            tapSeq++;
+            const px = tp.x * n, py = tp.y * n;
+            shocks.push({ x: px, y: py, r: 1.5 * s, life: 1 });
+            let best = flowers[0], bd = 1e9;
+            for (const f of flowers) {
+              const dd = Math.hypot(px - f.x, py - (n - f.h));
+              if (dd < bd) { bd = dd; best = f; }
+              if (dd < 15 * s) { f.shake = 1; f.spin = 1; }
+            }
+            if (best) { best.shake = 1; best.spin = 1; }
+            for (let k = 0; k < 14; k++) {
+              const a = K.hash(tapSeq, k * 3, seed) * TAU, sp = (0.5 + K.hash(tapSeq, k * 3 + 1, seed) * 1.25) * s;
+              shards.push({ x: px, y: py, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.25 * s, life: 1, c: k % 2 ? PAL.pet[0] : PAL.edge });
+            }
+            if (shards.length > 48) shards.splice(0, shards.length - 48);
+          }
+
+          d.set(bg);
+
+          // Animated energy pulse packets racing forward along perspective grid rays
+          for (let k = 1; k < rayCount - 1; k += 2) {
+            const u = (t * 0.55 + k * 0.23) % 1;
+            const py = horizon + u * u * (n - 1 - horizon);
+            const px = vpX + (rayEnds[k] - vpX) * ((py - vpY) / (n - 1 - vpY));
+            if (px >= 1 && px < n - 1) {
+              put(g, px, py, PAL.pet[0]);
+              put(g, px, py - 1, PAL.grid[1]);
+            }
+          }
+
+          // Additive hard-light aura around octahedral sun node + laser beam when holding
+          const auraR = (g.input.down ? 14 : 9) * s;
+          const ax0 = Math.max(0, Math.floor(sx - auraR)), ax1 = Math.min(n - 1, Math.ceil(sx + auraR));
+          const ay0 = Math.max(0, Math.floor(sy - auraR)), ay1 = Math.min(horizon - 1, Math.ceil(sy + auraR));
+          const invA = 1 / auraR;
+          for (let y = ay0; y <= ay1; y++) {
+            const dy = (y - sy) * invA, row = y * n;
+            for (let x = ax0; x <= ax1; x++) {
+              const dx = (x - sx) * invA, d2 = dx * dx + dy * dy;
+              if (d2 < 1 && dth(x, y) < (1 - d2) * (g.input.down ? 0.9 : 0.55)) {
+                d[row + x] = addGlow(d[row + x], PAL.beam[0], PAL.beam[1], PAL.beam[2], 0.55);
+              }
+            }
+          }
+          if (g.input.down) drawBeam(sx, sy, n * 0.92, PAL.beam, 0.72);
+
+          // Octahedral Hard-Light Sun Node + rotating laser wireframe ring
+          const rRing = 4.6 * s * (g.input.down ? 1.15 : 1);
+          for (let k = 0; k < 12; k++) {
+            const a = t * 1.1 + (k / 12) * TAU;
+            put(g, sx + Math.cos(a) * rRing, sy + Math.sin(a) * rRing * 0.52, k % 3 === 0 ? PAL.sun[0] : PAL.sun[2]);
+          }
+          const sunR = 2.9 * s;
+          for (let y = Math.max(0, Math.floor(sy - sunR)); y <= Math.min(n - 1, Math.ceil(sy + sunR)); y++) {
+            const ny = Math.abs((y + 0.5 - sy) / sunR);
+            for (let x = Math.max(0, Math.floor(sx - sunR)); x <= Math.min(n - 1, Math.ceil(sx + sunR)); x++) {
+              const md = Math.abs((x + 0.5 - sx) / sunR) + ny;
+              if (md <= 1) d[y * n + x] = md < 0.45 ? PAL.sun[0] : (md < 0.78 ? PAL.sun[1] : PAL.sun[2]);
+            }
+          }
+
+          // Hard-light conduit stems & geometric chevron leaves (crisp dark void outline so they pop off grid)
+          const fMeta = flowers.map(f => {
+            f.shake = Math.max(0, f.shake - 0.08);
+            f.spin = Math.max(0, f.spin - 0.03);
+            const vib = f.shake > 0 ? Math.sin(t * 38 + f.ph) * f.shake * 1.3 * s : 0;
+            const turn = Math.max(-1, Math.min(1, (sx - f.x) / (n * 0.42)));
+            const face = Math.cos(turn * 0.92);
+            const hy = n - f.h, hx2 = f.x + turn * 2.2 * s + vib;
+            K.thick(Lr, f.x, n, hx2, hy + f.r * 0.5, Math.max(1, Math.round(1.1 * s)), PAL.stem[1]);
+            for (const side of [-1, 1]) {
+              const ly = hy + f.h * (side < 0 ? 0.44 : 0.64);
+              drawGeoLeaf(f.x + side * 3.1 * s + turn * 0.5 * s, ly, 3.3 * s, 1.55 * s, PAL.edge, PAL.stem[1], PAL.stem[0]);
+            }
+            return { f, hx2, hy, turn, face };
+          });
+          commitLr(PAL.voidInk);
+          // Animated glowing energy pulses climbing up each conduit stem
+          for (const m of fMeta) {
+            const pU = (t * 0.9 + m.f.ph) % 1;
+            const px = m.f.x + (m.hx2 - m.f.x) * pU;
+            const py = n - pU * (m.f.h - m.f.r * 0.5);
+            put(g, px, py, PAL.stem[2]);
+            if (g.input.down) line(g, sx, sy, m.hx2, m.hy, (x, y, j) => { if ((j & 3) === 0) put(g, x, y, PAL.edgeHot); });
+          }
+
+          // Translucent hard-light geometric sunflower heads: razor-sharp dark outline, glowing petals, neon circuit ring & obsidian core
+          for (let dep = 0; dep <= 1; dep++) {
+            let drew = false;
+            for (const m of fMeta) {
+              if (m.f.depth !== dep) continue;
+              drew = true;
+              const { f, hx2, hy, turn, face } = m;
+              const boost = 1 + f.shake * 0.1 + (g.input.down ? 0.06 : 0);
+              const rx = f.r * Math.max(0.44, face) * boost, ry = f.r * boost;
+              const big = f.r > 6 * s, CS = big ? C14 : C12, SN = big ? S14 : S12;
+              const sunDirX = sx >= hx2 ? 1 : -1, sunDirY = (sy - hy) / n;
+
+              // Back row: luminous secondary neon circuit edge petals (gives crisp cyan+magenta hard-light duality)
+              for (let k = 0; k < CS.length; k++) {
+                const k2 = (k + 1) % CS.length;
+                const bca = (CS[k] + CS[k2]) * 0.52, bsa = (SN[k] + SN[k2]) * 0.52;
+                const litB = bca * sunDirX * 0.6 + bsa * sunDirY > 0.15;
+                drawPetal(hx2 + bca * rx * 0.54, hy + bsa * ry * 0.54, bca, bsa, f.r * 0.78 * boost, 0.95 * s, litB ? PAL.edgeHot : PAL.edge);
+              }
+              // Front row: translucent glowing hard-light primary blades
+              for (let k = 0; k < CS.length; k++) {
+                const ca = CS[k], sa = SN[k];
+                const lit = ca * sunDirX * 0.65 + sa * sunDirY;
+                const c = lit > 0.28 ? PAL.pet[0] : (lit > -0.15 ? PAL.pet[1] : PAL.pet[2]);
+                drawPetal(hx2 + ca * rx * 0.50, hy + sa * ry * 0.50, ca, sa, f.r * 0.72 * boost, 1.15 * s, c);
+              }
+
+              // Dark obsidian-glass core disc framed by a blazing neon circuit ring
+              const drx = rx * 0.76, dry = ry * 0.76, irx = 1 / Math.max(0.5, drx), iry = 1 / Math.max(0.5, dry);
+              const x0 = Math.max(0, Math.floor(hx2 - drx)), x1 = Math.min(n - 1, Math.ceil(hx2 + drx));
+              const y0 = Math.max(0, Math.floor(hy - dry)), y1 = Math.min(n - 1, Math.ceil(hy + dry));
+              const pulse = 0.5 + 0.5 * Math.sin(t * 4.5 + f.ph + f.spin * 6);
+              for (let y = y0; y <= y1; y++) {
+                const ny = (y + 0.5 - hy) * iry, ny2 = ny * ny;
+                if (ny2 > 1) continue;
+                const row = y * n;
+                for (let x = x0; x <= x1; x++) {
+                  const nx = (x + 0.5 - hx2) * irx, r2 = nx * nx + ny2;
+                  if (r2 > 1) continue;
+                  if (r2 > 0.72) { lbuf[row + x] = (nx * sunDirX > 0.15 && ny < 0.25) ? PAL.edgeHot : PAL.edge; continue; }
+                  if (r2 < 0.12) { lbuf[row + x] = PAL.core[3]; continue; }
+                  if (coreStyle === 'Prism Matrix') {
+                    const md = Math.abs(nx) + Math.abs(ny);
+                    lbuf[row + x] = (md > 0.50 && md < 0.72) ? PAL.pet[1] : ((((x + y) & 1) === 0 && r2 < 0.42) ? PAL.core[2] : PAL.core[0]);
+                  } else if (coreStyle === 'Pulse Ring') {
+                    const ringR = 0.36 + pulse * 0.18;
+                    lbuf[row + x] = (r2 > ringR - 0.12 && r2 < ringR + 0.12) ? PAL.pet[1] : PAL.core[0];
+                  } else {
+                    const ax = Math.abs(nx) < 0.16 || Math.abs(ny) < 0.16;
+                    lbuf[row + x] = ax ? PAL.pet[1] : PAL.core[0];
+                  }
+                }
+              }
+            }
+            if (drew) commitLr(PAL.voidInk);
+          }
+
+          // Diamond hard-light shockwaves & pixel data shards on tap
+          for (let k = shocks.length - 1; k >= 0; k--) {
+            const sh = shocks[k]; sh.r += 1.5 * s; sh.life -= 0.11;
+            if (sh.life <= 0) { shocks.splice(k, 1); continue; }
+            const rr = Math.round(sh.r);
+            const c = sh.life > 0.5 ? PAL.edgeHot : PAL.pet[1];
+            for (let q = -rr; q <= rr; q += Math.max(1, Math.round(s))) {
+              const dy = rr - Math.abs(q);
+              put(g, sh.x + q, sh.y + dy, c);
+              put(g, sh.x + q, sh.y - dy, c);
+            }
+          }
+          for (let k = shards.length - 1; k >= 0; k--) {
+            const sh = shards[k]; sh.x += sh.vx; sh.y += sh.vy; sh.vy += 0.03 * s; sh.life -= 0.04;
+            if (sh.life <= 0 || sh.y >= n) { shards.splice(k, 1); continue; }
+            put(g, sh.x, sh.y, sh.c);
+          }
+        };
+      }
+
+      // =========================================================================
+      // LEGENDARY 2: TITANIUM CORONA (Anodized Oil-Slick Machined Titanium)
+      // =========================================================================
+      if (leg && leg.id === 1) {
+        const LR = leg.R;
+        const thinFilmPhase = LR.range(0, 1);
+        const anodize = T(g, 'Anodize', wpick(LR, [['Oil-Slick Cobalt', 36], ['Bismuth Gold', 34], ['Plasma Chrome', 30]]));
+        const machining = T(g, 'Machining', wpick(LR, [['Brushed Studio', 34], ['Hex Armor', 34], ['Machined Flutes', 32]]));
+        const finish = T(g, 'Finish', wpick(LR, [['Mirror Specular', 34], ['Heat-Blued', 34], ['Damascus Ripple', 32]]));
+        const lay = T(g, 'Layout', wpick(LR, [['Tall Trio', 32], ['Hero Giant', 30], ['Twin Arch', 22], ['Dense Row', 16]]));
+
+        const SPEC_DEF = {
+          'Oil-Slick Cobalt': {
+            stops: ['#0c1020', '#1a2c62', '#2666d8', '#7840ec', '#dc3ea8', '#f59834', '#ffea7c', '#f6fcff'],
+            wall: ['#080b16', '#10162a', '#1a2442', '#28365e'].map(hx),
+            deck: ['#0d1222', '#19223c', '#2e4068'].map(hx),
+            stem: ['#141c34', '#3c60a4', '#a4dcff', '#f6fcff'].map(hx),
+            hub: ['#0d1226', '#1e3068', '#5634a4'].map(hx),
+            ink: hx('#070912'), spec: hx('#f8fcff'), accent: hx('#4ce0ff'), beam: [88, 114, 160],
+          },
+          'Bismuth Gold': {
+            stops: ['#100d1e', '#1c4462', '#1ca09c', '#eba424', '#ffde5a', '#e84c9c', '#8c4cf0', '#fffaf0'],
+            wall: ['#0e0b18', '#18132a', '#241d3e', '#362c58'].map(hx),
+            deck: ['#120e20', '#201a36', '#38305c'].map(hx),
+            stem: ['#1a2238', '#348290', '#f6c858', '#fff8e2'].map(hx),
+            hub: ['#120e22', '#20425a', '#824c24'].map(hx),
+            ink: hx('#0a0712'), spec: hx('#fffcf0'), accent: hx('#ffde5a'), beam: [152, 120, 52],
+          },
+          'Plasma Chrome': {
+            stops: ['#0c1220', '#1e3264', '#3468d4', '#8648e8', '#3cd8ff', '#f2b844', '#e8f4ff', '#ffffff'],
+            wall: ['#090e1a', '#121b30', '#1e2c48', '#304266'].map(hx),
+            deck: ['#0d1424', '#1a2842', '#324870'].map(hx),
+            stem: ['#182238', '#4e6ea0', '#bce0ff', '#ffffff'].map(hx),
+            hub: ['#0d1426', '#243860', '#544c98'].map(hx),
+            ink: hx('#070a14'), spec: hx('#ffffff'), accent: hx('#78ecff'), beam: [112, 132, 165],
+          },
+        }[anodize];
+
+        // Build 32-entry iridescent thin-film anodized titanium LUT
+        const stopsPk = SPEC_DEF.stops.map(hx);
+        const LUT = new Uint32Array(32);
+        for (let i = 0; i < 32; i++) {
+          const u = (i / 31) * (stopsPk.length - 1);
+          const idx = Math.min(stopsPk.length - 2, u | 0);
+          LUT[i] = mix(stopsPk[idx], stopsPk[idx + 1], u - idx);
+        }
+
+        const horizon = Math.round(n * 0.70);
+        const flowers = buildLayout(LR, lay, horizon);
+        const bg = new Uint32Array(n * n);
+        const sunSide = LR.bool(0.5) ? 0.22 : 0.78;
+
+        // Precompute dark machined titanium studio backdrop & reflective plinth
+        fillSkyDither(bg, 0, horizon, SPEC_DEF.wall);
+        if (machining === 'Brushed Studio') {
+          for (let y = 0; y < horizon; y++) {
+            const br = K.hash(y, 13, seed);
+            const row = y * n;
+            for (let x = 0; x < n; x++) {
+              const band = Math.abs((x * 0.8 + y * 1.1) - n * 0.78) / (n * 0.24);
+              if (band < 1) {
+                const li = Math.min(28, Math.max(6, Math.floor((1 - band) * 22)));
+                if (dth(x, y) < (1 - band) * 0.48) bg[row + x] = mix(bg[row + x], LUT[li], 0.48);
+              }
+              if (br < 0.28 && ((x + y * 2) % 3 === 0)) bg[row + x] = mix(bg[row + x], SPEC_DEF.wall[3], 0.35);
+            }
+          }
+        } else if (machining === 'Hex Armor') {
+          const hw = Math.max(4, Math.round(6 * s)), hh = Math.max(3, Math.round(4.5 * s));
+          for (let y = 0; y < horizon; y++) {
+            const row = y * n;
+            const rIdx = (y / hh) | 0, ly = (y % hh) / hh;
+            const xOff = (rIdx & 1) * (hw >> 1);
+            for (let x = 0; x < n; x++) {
+              const cx = (x + xOff) % hw, cIdx = ((x + xOff) / hw) | 0;
+              const edgeTop = y % hh === 0 || (cx === 0 && ly < 0.65);
+              const edgeBot = (y % hh === hh - 1) || (cx === hw - 1);
+              if (edgeTop) bg[row + x] = mix(SPEC_DEF.wall[3], LUT[8 + ((cIdx * 5 + rIdx * 3) % 18)], 0.52);
+              else if (edgeBot) bg[row + x] = SPEC_DEF.ink;
+              else if (K.hash(cIdx, rIdx, seed) > 0.66 && dth(x, y) < 0.36) bg[row + x] = mix(bg[row + x], LUT[10 + ((cIdx + rIdx) % 14)], 0.3);
+            }
+          }
+        } else {
+          // Machined Flutes: vertical CNC-milled metallic grooves with iridescent ridge sheen
+          const step = Math.max(3, Math.round(4 * s));
+          for (let y = 0; y < horizon; y++) {
+            const row = y * n;
+            for (let x = 0; x < n; x++) {
+              const f = x % step;
+              if (f === 0) bg[row + x] = SPEC_DEF.ink;
+              else if (f === 1) {
+                const li = Math.min(27, Math.max(6, Math.floor((x / n) * 20 + (y / horizon) * 6)));
+                bg[row + x] = mix(SPEC_DEF.wall[2], LUT[li], 0.45);
+              }
+            }
+          }
+        }
+        // Reflective brushed titanium plinth deck below horizon
+        for (let y = horizon; y < n; y++) {
+          const row = y * n;
+          for (let x = 0; x < n; x++) {
+            if (y === horizon) bg[row + x] = LUT[26];
+            else if (y === horizon + 1) bg[row + x] = SPEC_DEF.ink;
+            else {
+              const grain = ((x + (y & 1) * 3) % 7 === 0);
+              bg[row + x] = grain ? SPEC_DEF.deck[2] : ((y - horizon) % 3 === 0 ? SPEC_DEF.deck[0] : SPEC_DEF.deck[1]);
+            }
+          }
+        }
+
+        // Faceted machined alloy petal (2-facet beveled metallic blade)
+        const drawMetalPetal = (cx, cy, ax, ay, len, wid, cMain, cBevel) => {
+          const px = -ay * wid * 0.34, py = ax * wid * 0.34;
+          ellL(cx + ax * len * 0.44 - px, cy + ay * len * 0.44 - py, wid * 0.88, wid * 0.88, cMain);
+          ellL(cx + ax * len * 0.46 + px, cy + ay * len * 0.46 + py, wid * 0.74, wid * 0.74, cBevel);
+          ellL(cx + ax * len * 0.82, cy + ay * len * 0.82, Math.max(0.65, wid * 0.60), Math.max(0.65, wid * 0.60), cBevel);
+        };
+
+        let sx = n * sunSide, sy = n * 0.13, tapSeq = 0;
+        const sparks = [], glints = [];
+        return (t) => {
+          const arc = (t * 0.026 + (sunSide < 0.5 ? 0.14 : 0.76)) % 1;
+          const tx = g.input.inside ? g.input.x * n : n * (0.14 + 0.72 * (0.5 - 0.5 * Math.cos(arc * TAU)));
+          const ty = g.input.inside ? g.input.y * n : n * (0.11 + 0.07 * Math.sin(arc * TAU));
+          const track = g.input.down ? 0.36 : 0.14;
+          sx += (tx - sx) * track; sy += (ty - sy) * track;
+
+          for (const tp of g.input.taps()) {
+            tapSeq++;
+            const px = tp.x * n, py = tp.y * n;
+            glints.push({ x: px, y: py, r: 1.2 * s, life: 1 });
+            let best = flowers[0], bd = 1e9;
+            for (const f of flowers) {
+              const dd = Math.hypot(px - f.x, py - (n - f.h));
+              if (dd < bd) { bd = dd; best = f; }
+              if (dd < 15 * s) { f.shake = 1; f.spin = 1; }
+            }
+            if (best) { best.shake = 1; best.spin = 1; }
+            for (let k = 0; k < 14; k++) {
+              const a = K.hash(tapSeq, k * 4, seed) * TAU, sp = (0.5 + K.hash(tapSeq, k * 4 + 1, seed) * 1.25) * s;
+              sparks.push({ x: px, y: py, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.35 * s, life: 1, c: k % 3 === 0 ? SPEC_DEF.spec : LUT[16 + (k * 3) % 15] });
+            }
+            if (sparks.length > 48) sparks.splice(0, sparks.length - 48);
+          }
+
+          d.set(bg);
+
+          // Live iridescent specular pool across the brushed titanium floor deck
+          const reflW = (g.input.down ? 16 : 11) * s;
+          for (let y = horizon + 2; y < n; y++) {
+            const row = y * n, v = (y - horizon) / Math.max(1, n - horizon);
+            const hw = reflW * (0.7 + v * 0.7);
+            const x0 = Math.max(0, Math.floor(sx - hw)), x1 = Math.min(n - 1, Math.ceil(sx + hw));
+            for (let x = x0; x <= x1; x++) {
+              const u = Math.abs(x - sx) / hw;
+              if (u < 1 && dth(x, y) < (1 - u) * (g.input.down ? 0.78 : 0.45)) {
+                const li = Math.min(31, Math.max(8, Math.floor((1 - u) * 24 + v * 6)));
+                d[row + x] = mix(d[row + x], LUT[li], 0.55);
+              }
+            }
+          }
+
+          // Blazing studio arc-light orb + horizontal anamorphic chrome lens flare
+          if (g.input.down) drawBeam(sx, sy, n * 0.92, SPEC_DEF.beam, 0.7);
+          const flareW = (g.input.down ? 11 : 7.5) * s;
+          for (let dx = -Math.round(flareW); dx <= Math.round(flareW); dx++) {
+            const u = 1 - Math.abs(dx) / flareW;
+            if (u > 0.08) put(g, sx + dx, sy, u > 0.65 ? SPEC_DEF.spec : LUT[Math.min(31, 14 + ((u * 16) | 0))]);
+          }
+          K.ell(g, sx, sy, 2.7 * s, 2.7 * s, (x, y, nx, ny) => {
+            const r2 = nx * nx + ny * ny;
+            return r2 < 0.45 ? SPEC_DEF.spec : LUT[26];
+          });
+
+          // Machined cylindrical titanium stems & CNC-beveled fin leaves
+          const fMeta = flowers.map(f => {
+            f.shake = Math.max(0, f.shake - 0.08);
+            f.spin = Math.max(0, f.spin - 0.03);
+            const vib = f.shake > 0 ? Math.sin(t * 36 + f.ph) * f.shake * 1.2 * s : 0;
+            const turn = Math.max(-1, Math.min(1, (sx - f.x) / (n * 0.44)));
+            const face = Math.cos(turn * 0.95);
+            const hy = n - f.h, hx2 = f.x + turn * 2.2 * s + vib;
+            const sw = Math.max(1, Math.round(1.15 * s));
+            K.thick(Lr, f.x, n, hx2, hy + f.r * 0.5, sw, SPEC_DEF.stem[1]);
+            for (const side of [-1, 1]) {
+              const ly = hy + f.h * (side < 0 ? 0.44 : 0.64);
+              const lcx = f.x + side * 3.1 * s + turn * 0.5 * s;
+              const lLut = side * (sx - f.x) > 0 ? LUT[25] : LUT[14];
+              drawLeaf(lcx, ly, 3.2 * s, 1.45 * s, lLut, SPEC_DEF.stem[1], SPEC_DEF.stem[0]);
+            }
+            return { f, hx2, hy, turn, face };
+          });
+          commitLr(SPEC_DEF.ink);
+          for (const m of fMeta) {
+            const sideOff = sx >= m.f.x ? 0.55 * s : -0.55 * s;
+            const steps = Math.max(6, Math.round(m.f.h * 0.6));
+            for (let q = 0; q <= steps; q++) {
+              const u = q / steps;
+              const px = m.f.x + (m.hx2 - m.f.x) * u + sideOff;
+              const py = n - u * (m.f.h - m.f.r * 0.5);
+              if (q % 2 === 0) put(g, px, py, u > 0.55 ? SPEC_DEF.stem[3] : SPEC_DEF.stem[2]);
+            }
+          }
+
+          // Iridescent Anodized Titanium Sunflowers: full 360° vivid sculpted metal crown + dark machined turbine hub
+          for (let dep = 0; dep <= 1; dep++) {
+            let drew = false;
+            for (const m of fMeta) {
+              if (m.f.depth !== dep) continue;
+              drew = true;
+              const { f, hx2, hy, turn, face } = m;
+              const boost = 1 + f.shake * 0.08 + (g.input.down ? 0.05 : 0);
+              const rx = f.r * Math.max(0.42, face) * boost, ry = f.r * boost;
+              const big = f.r > 6 * s, CS = big ? C14 : C12, SN = big ? S14 : S12;
+              const ldx = sx - hx2, ldy = sy - hy, lLen = Math.max(1, Math.hypot(ldx, ldy));
+              const lx = ldx / lLen, ly = ldy / lLen;
+              const shimmer = Math.sin(t * 1.4 + f.ph + thinFilmPhase * TAU) * 0.12 + f.spin * 0.35;
+
+              // Back row: rich electric cobalt/violet anodized blades (stays vivid all around)
+              for (let k = 0; k < CS.length; k++) {
+                const k2 = (k + 1) % CS.length;
+                const bca = (CS[k] + CS[k2]) * 0.52, bsa = (SN[k] + SN[k2]) * 0.52;
+                const dot = bca * lx + bsa * ly;
+                const bi = Math.max(9, Math.min(22, Math.floor((dot * 0.5 + 0.5) * 13 + 9)));
+                drawMetalPetal(hx2 + bca * rx * 0.54, hy + bsa * ry * 0.54, bca, bsa, f.r * 0.77 * boost, 0.98 * s, LUT[bi - 3], LUT[bi]);
+              }
+              // Front row: blazing iridescent oil-slick titanium blades (LUT 11..31 so 360° silhouette pops!)
+              for (let k = 0; k < CS.length; k++) {
+                const ca = CS[k], sa = SN[k];
+                const dot = ca * lx + sa * ly;
+                let u = 0.34 + (dot * 0.5 + 0.5) * 0.62 + shimmer;
+                if (finish === 'Heat-Blued') u = 0.32 + ((k / CS.length + dot * 0.32 + t * 0.05) % 0.64);
+                else if (finish === 'Damascus Ripple') u = 0.42 + 0.44 * Math.sin(k * 1.7 + dot * 3.0 + t * 0.9);
+                u = Math.max(0.32, Math.min(0.99, u));
+                const i1 = Math.max(10, Math.min(27, Math.floor(u * 28)));
+                const i2 = (finish === 'Mirror Specular' && dot > 0.48) ? 31 : Math.min(31, i1 + 4);
+                drawMetalPetal(hx2 + ca * rx * 0.50, hy + sa * ry * 0.50, ca, sa, f.r * 0.73 * boost, 1.15 * s, LUT[i1], LUT[i2]);
+              }
+
+              // Precision dark-gunmetal CNC turbine hub with anodized sheen & blazing chrome center rivet
+              const drx = rx * 0.74, dry = ry * 0.74, irx = 1 / Math.max(0.5, drx), iry = 1 / Math.max(0.5, dry);
+              const x0 = Math.max(0, Math.floor(hx2 - drx)), x1 = Math.min(n - 1, Math.ceil(hx2 + drx));
+              const y0 = Math.max(0, Math.floor(hy - dry)), y1 = Math.min(n - 1, Math.ceil(hy + dry));
+              for (let y = y0; y <= y1; y++) {
+                const ny = (y + 0.5 - hy) * iry, ny2 = ny * ny;
+                if (ny2 > 1) continue;
+                const row = y * n;
+                for (let x = x0; x <= x1; x++) {
+                  const nx = (x + 0.5 - hx2) * irx, r2 = nx * nx + ny2;
+                  if (r2 > 1) continue;
+                  const nd = nx * lx + ny * ly;
+                  // Outer machined dark bezel groove with sharp chrome chamfer tick on lit side
+                  if (r2 > 0.74) { lbuf[row + x] = nd > 0.48 ? LUT[29] : SPEC_DEF.ink; continue; }
+                  // Blazing chrome center rivet
+                  if (r2 < 0.11) { lbuf[row + x] = SPEC_DEF.spec; continue; }
+                  if (r2 < 0.22) { lbuf[row + x] = SPEC_DEF.hub[0]; continue; }
+                  // Deep anodized machined turbine face (distinct value step darker than petals!)
+                  if (finish === 'Heat-Blued') {
+                    const hi = Math.floor((r2 * 16 + nd * 5 + 5) % 18) + 4;
+                    lbuf[row + x] = LUT[Math.min(24, hi)];
+                  } else if (finish === 'Damascus Ripple') {
+                    const rip = Math.sin((nx * 5.2 + ny * 3.6 + r2 * 4.5) + t * 0.7);
+                    lbuf[row + x] = rip > 0.28 ? LUT[16 + ((nd * 5) | 0)] : SPEC_DEF.hub[1];
+                  } else {
+                    const fac = (((x >> 1) ^ (y >> 1)) & 1);
+                    lbuf[row + x] = fac ? (nd > 0.25 ? LUT[18] : SPEC_DEF.hub[2]) : SPEC_DEF.hub[1];
+                  }
+                }
+              }
+            }
+            if (drew) commitLr(SPEC_DEF.ink);
+          }
+
+          // Metallic specular glint waves & molten sparks on tap
+          for (let k = glints.length - 1; k >= 0; k--) {
+            const gl = glints[k]; gl.r += 1.4 * s; gl.life -= 0.12;
+            if (gl.life <= 0) { glints.splice(k, 1); continue; }
+            const c = gl.life > 0.55 ? SPEC_DEF.spec : SPEC_DEF.accent;
+            for (let a = 0; a < TAU; a += 0.42) put(g, gl.x + Math.cos(a) * gl.r, gl.y + Math.sin(a) * gl.r, c);
+          }
+          for (let k = sparks.length - 1; k >= 0; k--) {
+            const sp = sparks[k]; sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.06 * s; sp.life -= 0.04;
+            if (sp.life <= 0 || sp.y >= n) { sparks.splice(k, 1); continue; }
+            put(g, sp.x, sp.y, sp.c);
+          }
+        };
+      }
+
+      // =========================================================================
+      // LEGENDARY 3: NEBULA SOLSTICE (Deep Nebula, Ringed Exoplanet & Starlight)
+      // =========================================================================
+      if (leg && leg.id === 2) {
+        const LR = leg.R;
+        const nebPhase = LR.range(0, TAU);
+        const nebTheme = T(g, 'Nebula', wpick(LR, [['Carina Gold & Violet', 34], ['Orion Cyan & Rose', 33], ['Eclipse Crimson & Indigo', 33]]));
+        const planetKind = T(g, 'Planet', wpick(LR, [['Ringed Giant', 34], ['Binary Moons', 33], ['Eclipse Corona', 33]]));
+        const phenom = T(g, 'Phenomenon', wpick(LR, [['Comet Rain', 34], ['Stardust Drift', 33], ['Aurora Veil', 33]]));
+        const lay = T(g, 'Layout', wpick(LR, [['Tall Trio', 32], ['Hero Giant', 30], ['Twin Arch', 22], ['Dense Row', 16]]));
+
+        const PAL = {
+          'Carina Gold & Violet': {
+            neb: ['#050616', '#150d34', '#3c1860', '#8a2e86', '#de7838', '#ffe288'].map(hx),
+            planet: ['#120a24', '#402266', '#84469c', '#dc9664', '#fff0b8'].map(hx),
+            ring: ['#3c2458', '#8ce8ff', '#fff8d8'].map(hx),
+            pet: ['#fffbe0', '#ffda62', '#e86898', '#481c74'].map(hx),
+            core: ['#060414', '#9e34ac', '#ffaa48', '#fffce0'].map(hx),
+            stem: ['#120c2c', '#341e64', '#a858c0', '#ffecae'].map(hx),
+            ridge: ['#09071c', '#1a123a', '#4a2c70', '#ffc46c'].map(hx),
+            star: ['#ffffff', '#ffea9e', '#ccaaff'].map(hx),
+            aurora: [120, 68, 155], beam: [138, 96, 48],
+          },
+          'Orion Cyan & Rose': {
+            neb: ['#040916', '#0c2042', '#184e7c', '#369cc0', '#cc4a96', '#ffa8dc'].map(hx),
+            planet: ['#0a1630', '#1c4276', '#428ec4', '#98e2f8', '#f0fcff'].map(hx),
+            ring: ['#224878', '#ffd878', '#f8fcff'].map(hx),
+            pet: ['#f0ffff', '#64f0ff', '#e458b0', '#26185a'].map(hx),
+            core: ['#050818', '#2282c8', '#ff78ce', '#f4ffff'].map(hx),
+            stem: ['#0c1836', '#1e4a78', '#52cce8', '#ecffff'].map(hx),
+            ridge: ['#070e22', '#122648', '#2c608e', '#7cf2ff'].map(hx),
+            star: ['#ffffff', '#94f6ff', '#ffa6de'].map(hx),
+            aurora: [42, 138, 165], beam: [52, 126, 158],
+          },
+          'Eclipse Crimson & Indigo': {
+            neb: ['#070414', '#220c2e', '#58163c', '#b62a4a', '#ee7c44', '#ffe094'].map(hx),
+            planet: ['#120820', '#34164c', '#742c78', '#d46674', '#ffe29c'].map(hx),
+            ring: ['#361c54', '#7ce8ff', '#fff4c8'].map(hx),
+            pet: ['#fff8d4', '#ffa444', '#e03668', '#2c124c'].map(hx),
+            core: ['#070412', '#c8285c', '#ff9e3c', '#fffad4'].map(hx),
+            stem: ['#140a28', '#341c5a', '#944286', '#ffc67c'].map(hx),
+            ridge: ['#0b071c', '#1e1238', '#4a225e', '#ff9a5a'].map(hx),
+            star: ['#ffffff', '#ffd888', '#b0a6ff'].map(hx),
+            aurora: [152, 54, 92], beam: [152, 74, 48],
+          },
+        }[nebTheme];
+
+        const horizon = Math.round(n * 0.75);
+        const flowers = buildLayout(LR, lay, horizon);
+        // Slightly lower blooms so the ringed exoplanet & swirling nebula frame them dramatically
+        for (const f of flowers) f.h *= 0.86;
+        const bg = new Uint32Array(n * n);
+        const planetRight = LR.bool(0.5);
+        const plX = Math.round(n * (lay === 'Twin Arch' ? 0.50 : (planetRight ? 0.74 : 0.26)));
+        const plY = Math.round(n * 0.235);
+        const plR = (planetKind === 'Ringed Giant' ? 5.5 : 4.8) * s;
+        const tilt = planetRight ? -0.34 : 0.34, cT = Math.cos(tilt), sT = Math.sin(tilt);
+
+        // 1. Precompute swirling cosmic nebula with a deep-space contrast pocket around the ringed planet
+        for (let y = 0; y < horizon; y++) {
+          const v = y / horizon, row = y * n;
+          for (let x = 0; x < n; x++) {
+            const u = x / n;
+            const wx = u * 4.4 + Math.sin(v * 5.2 + nebPhase) * 0.75;
+            const wy = v * 3.8 + Math.cos(u * 4.8 - nebPhase * 0.7) * 0.75;
+            let val = 0.5 + 0.34 * Math.sin(wx * 1.4 + wy * 1.2) + 0.22 * Math.cos(wx * 2.5 - wy * 1.9 + nebPhase);
+            // Sweeping luminous galactic nebula band passing diagonally across lower-mid sky
+            const rib = Math.exp(-Math.pow((v - (0.58 - 0.24 * Math.sin(u * 3.0 + nebPhase))) * 3.1, 2));
+            val = U.clamp(val * 0.44 + rib * 0.64 - 0.16, 0, 0.999);
+            // Carve a deep cosmic space pocket around the ringed planet so its rings pop with razor contrast!
+            const pd = Math.hypot(x - plX, (y - plY) * 1.35) / (plR * 2.75);
+            if (pd < 1) val *= 0.18 + 0.82 * pd * pd;
+            const scaled = val * (PAL.neb.length - 1);
+            const idx = Math.min(PAL.neb.length - 2, scaled | 0);
+            bg[row + x] = dth(x, y) < (scaled - idx) ? PAL.neb[idx + 1] : PAL.neb[idx];
+          }
+        }
+
+        // 2. Deep starfield + 4-point cross-sparkle hero stars
+        for (let k = 0; k < 36; k++) {
+          const stx = K.hash(k, 1, seed) * n, sty = K.hash(k, 2, seed) * horizon * 0.94;
+          const sc = PAL.star[k % 3];
+          pset(bg, stx, sty, sc);
+          if (k < 4) {
+            const dim = mix(sc, PAL.neb[1], 0.52);
+            pset(bg, stx - 1, sty, dim); pset(bg, stx + 1, sty, dim);
+            pset(bg, stx, sty - 1, dim); pset(bg, stx, sty + 1, dim);
+          }
+        }
+
+        // 3. Helper to stamp tilted planetary double rings with crisp Cassini division gap
+        const stampRings = (frontHalf) => {
+          const rxMax = plR * 2.45;
+          const x0 = Math.max(0, Math.floor(plX - rxMax)), x1 = Math.min(n - 1, Math.ceil(plX + rxMax));
+          const y0 = Math.max(0, Math.floor(plY - rxMax * 0.8)), y1 = Math.min(horizon - 1, Math.ceil(plY + rxMax * 0.8));
+          for (let y = y0; y <= y1; y++) {
+            const dy = y + 0.5 - plY, row = y * n;
+            for (let x = x0; x <= x1; x++) {
+              const dx = x + 0.5 - plX;
+              const rx = dx * cT + dy * sT;
+              const ry = (-dx * sT + dy * cT) * 3.0;
+              if (frontHalf ? (ry < 0) : (ry >= 0)) continue;
+              const rr = Math.hypot(rx, ry) / plR;
+              if (rr < 1.24 || rr > 2.28) continue;
+              if (rr > 1.70 && rr < 1.86) continue; // Crisp dark Cassini gap
+              const inShadow = !frontHalf && (rx * (planetRight ? 1 : -1) > plR * 0.72);
+              bg[row + x] = inShadow ? PAL.ring[0] : (rr > 1.86 ? PAL.ring[2] : PAL.ring[1]);
+            }
+          }
+        };
+
+        // 3a. Back half of planetary rings
+        stampRings(false);
+        // 3b. Blazing Eclipse Corona halo behind planet if Planet === 'Eclipse Corona'
+        if (planetKind === 'Eclipse Corona') {
+          const ecR = plR * 1.95;
+          for (let y = Math.max(0, Math.floor(plY - ecR)); y <= Math.min(horizon - 1, Math.ceil(plY + ecR)); y++) {
+            const row = y * n;
+            for (let x = Math.max(0, Math.floor(plX - ecR)); x <= Math.min(n - 1, Math.ceil(plX + ecR)); x++) {
+              const r = Math.hypot(x + 0.5 - plX, y + 0.5 - plY) / plR;
+              if (r >= 0.94 && r < 1.95) {
+                const st = (1.95 - r) / 1.01;
+                if (dth(x, y) < st * 0.88) bg[row + x] = addGlow(bg[row + x], PAL.beam[0], PAL.beam[1], PAL.beam[2], 0.9);
+              }
+            }
+          }
+        }
+        // 3c. Banded gas giant sphere with bright starlight crescent limb & deep shadow terminator
+        const litSign = planetRight ? -1 : 1;
+        for (let y = Math.max(0, Math.floor(plY - plR)); y <= Math.min(horizon - 1, Math.ceil(plY + plR)); y++) {
+          const dy = y + 0.5 - plY, row = y * n;
+          for (let x = Math.max(0, Math.floor(plX - plR)); x <= Math.min(n - 1, Math.ceil(plX + plR)); x++) {
+            const dx = x + 0.5 - plX;
+            const r2 = (dx * dx + dy * dy) / (plR * plR);
+            if (r2 > 1) continue;
+            const nx = dx / plR, ny = dy / plR;
+            const lat = (-nx * sT + ny * cT);
+            const band = Math.sin(lat * 9.5 + 0.6) * 0.35 + Math.cos(lat * 4.2) * 0.25;
+            if (planetKind === 'Eclipse Corona') {
+              bg[row + x] = r2 > 0.72 ? PAL.star[0] : (r2 > 0.56 ? PAL.planet[4] : PAL.planet[0]);
+            } else {
+              const lit = nx * litSign * 0.82 - ny * 0.42 + band * 0.32;
+              const ci = lit > 0.54 ? 4 : (lit > 0.18 ? 3 : (lit > -0.14 ? 2 : (lit > -0.45 ? 1 : 0)));
+              bg[row + x] = PAL.planet[ci];
+            }
+          }
+        }
+        // 3d. Front half of planetary rings sweeping cleanly across the front of the gas giant
+        stampRings(true);
+        // 3e. Binary Moons companion crescent exoplanet
+        if (planetKind === 'Binary Moons') {
+          const mx = plX + (planetRight ? -12.0 : 12.0) * s, my = plY + 4.0 * s, mr = 2.7 * s;
+          for (let y = Math.max(0, Math.floor(my - mr)); y <= Math.min(horizon - 1, Math.ceil(my + mr)); y++) {
+            const ny = (y + 0.5 - my) / mr, row = y * n;
+            for (let x = Math.max(0, Math.floor(mx - mr)); x <= Math.min(n - 1, Math.ceil(mx + mr)); x++) {
+              const nx = (x + 0.5 - mx) / mr;
+              if (nx * nx + ny * ny <= 1) {
+                bg[row + x] = (nx * litSign - ny * 0.4) > 0.08 ? PAL.planet[4] : PAL.planet[0];
+              }
+            }
+          }
+        }
+
+        // 4. Cosmic asteroid/obsidian horizon ridge with luminous starlight rim-glow
+        for (let x = 0; x < n; x++) {
+          const ridgeH = Math.round((2.2 + 1.7 * Math.sin(x * 0.14 + nebPhase) + 1.0 * Math.cos(x * 0.31)) * s);
+          const topY = horizon - ridgeH;
+          for (let y = topY; y < n; y++) {
+            if (y === topY) bg[y * n + x] = PAL.ridge[3];
+            else if (y === topY + 1) bg[y * n + x] = PAL.ridge[2];
+            else bg[y * n + x] = (((x * 7 + y * 13) % 29 === 0) ? PAL.ridge[2] : ((x + y * 2) % 6 === 0 ? PAL.ridge[0] : PAL.ridge[1]));
+          }
+        }
+
+        const sunHomeX = n * (planetRight ? 0.18 : 0.82), sunHomeY = n * 0.14;
+        let sx = sunHomeX, sy = sunHomeY, tapSeq = 0;
+        const motes = [], novas = [];
+        return (t) => {
+          const arc = (t * 0.024 + (planetRight ? 0.12 : 0.78)) % 1;
+          const tx = g.input.inside ? g.input.x * n : n * (0.14 + 0.72 * (0.5 - 0.5 * Math.cos(arc * TAU)));
+          const ty = g.input.inside ? g.input.y * n : n * (0.12 + 0.06 * Math.sin(arc * TAU));
+          const track = g.input.down ? 0.36 : 0.14;
+          sx += (tx - sx) * track; sy += (ty - sy) * track;
+
+          for (const tp of g.input.taps()) {
+            tapSeq++;
+            const px = tp.x * n, py = tp.y * n;
+            novas.push({ x: px, y: py, r: 1.2 * s, life: 1 });
+            let best = flowers[0], bd = 1e9;
+            for (const f of flowers) {
+              const dd = Math.hypot(px - f.x, py - (n - f.h));
+              if (dd < bd) { bd = dd; best = f; }
+              if (dd < 15 * s) { f.shake = 1; f.spin = 1; }
+            }
+            if (best) { best.shake = 1; best.spin = 1; }
+            for (let k = 0; k < 14; k++) {
+              const a = K.hash(tapSeq, k * 5, seed) * TAU, sp = (0.45 + K.hash(tapSeq, k * 5 + 1, seed) * 1.15) * s;
+              motes.push({ x: px, y: py, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.2 * s, life: 1, c: PAL.star[k % 3] });
+            }
+            if (motes.length > 48) motes.splice(0, motes.length - 48);
+          }
+
+          d.set(bg);
+
+          // Twinkling nebula stars
+          for (let k = 0; k < 10; k++) {
+            if (Math.sin(t * 3.2 + k * 2.3) > 0.25) {
+              put(g, K.hash(k, 11, seed) * n, K.hash(k, 12, seed) * horizon * 0.85, PAL.star[k % 3]);
+            }
+          }
+
+          // Animated Cosmic Phenomenon
+          if (phenom === 'Aurora Veil') {
+            for (let x = 0; x < n; x++) {
+              const yMid = (6 + 3.2 * Math.sin(x * 0.15 + t * 0.9) + 2 * Math.cos(x * 0.08 - t * 0.6)) * s;
+              const hBand = 5.2 * s;
+              for (let y = Math.max(0, Math.floor(yMid - hBand)); y <= Math.min(horizon - 2, Math.ceil(yMid + hBand)); y++) {
+                const st = 1 - Math.abs(y - yMid) / hBand;
+                if (st > 0.1 && dth(x, y) < st * 0.55) {
+                  d[y * n + x] = addGlow(d[y * n + x], PAL.aurora[0], PAL.aurora[1], PAL.aurora[2], st * 0.72);
+                }
+              }
+            }
+          } else if (phenom === 'Comet Rain') {
+            for (let k = 0; k < 3; k++) {
+              const ph = (t * 0.24 + k * 0.37) % 1;
+              const cx = (K.hash(k, 19, seed) * 0.9 + 0.15 - ph * 0.75 + 1) % 1 * n;
+              const cy = (K.hash(k, 20, seed) * 0.25 + ph * 0.55) * horizon;
+              for (let q = 0; q < 7; q++) {
+                const tx0 = cx + q * 0.95 * s, ty0 = cy - q * 0.55 * s;
+                if (ty0 >= 0 && ty0 < horizon) put(g, tx0, ty0, q === 0 ? PAL.star[0] : (q < 3 ? PAL.star[1] : PAL.neb[4]));
+              }
+            }
+          } else {
+            for (let k = 0; k < 14; k++) {
+              const mx = (K.hash(k, 21, seed) * n + Math.sin(t * 0.9 + k * 1.7) * 2.5 * s + n) % n;
+              const my = (K.hash(k, 22, seed) * n - t * (1.2 + (k % 3) * 0.4) * s + n * 8) % n;
+              if (Math.sin(t * 2.8 + k * 2.1) > -0.25) put(g, mx, my, PAL.star[k % 3]);
+            }
+          }
+
+          // Steered blazing pulsar star + 4-point diffraction spikes + starlight beam
+          const haloR = (g.input.down ? 12 : 7.2) * s;
+          const hx0 = Math.max(0, Math.floor(sx - haloR)), hx1 = Math.min(n - 1, Math.ceil(sx + haloR));
+          const hy0 = Math.max(0, Math.floor(sy - haloR)), hy1 = Math.min(horizon - 1, Math.ceil(sy + haloR));
+          for (let y = hy0; y <= hy1; y++) {
+            const row = y * n;
+            for (let x = hx0; x <= hx1; x++) {
+              const r = Math.hypot(x - sx, y - sy) / haloR;
+              if (r < 1 && dth(x, y) < (1 - r) * (g.input.down ? 0.85 : 0.5)) {
+                d[row + x] = addGlow(d[row + x], PAL.beam[0], PAL.beam[1], PAL.beam[2], 0.6);
+              }
+            }
+          }
+          if (g.input.down) drawBeam(sx, sy, n * 0.92, PAL.beam, 0.72);
+          const spk = (g.input.down ? 6.5 : 4.5) * s;
+          for (let q = -Math.round(spk); q <= Math.round(spk); q++) {
+            const c = Math.abs(q) < 2 * s ? PAL.star[0] : PAL.star[1];
+            put(g, sx + q, sy, c); put(g, sx, sy + q, c);
+          }
+          K.ell(g, sx, sy, 2.2 * s, 2.2 * s, (x, y, nx, ny) => nx * nx + ny * ny < 0.45 ? PAL.star[0] : PAL.star[1]);
+
+          // Cosmic obsidian stems & starlight-rimmed leaves
+          const fMeta = flowers.map(f => {
+            f.shake = Math.max(0, f.shake - 0.08);
+            f.spin = Math.max(0, f.spin - 0.03);
+            const vib = f.shake > 0 ? Math.sin(t * 36 + f.ph) * f.shake * 1.2 * s : 0;
+            const turn = Math.max(-1, Math.min(1, (sx - f.x) / (n * 0.42)));
+            const face = Math.cos(turn * 0.95);
+            const hy = n - f.h, hx2 = f.x + turn * 2.2 * s + vib;
+            K.thick(Lr, f.x, n, hx2, hy + f.r * 0.5, Math.max(1, Math.round(1.1 * s)), PAL.stem[1]);
+            for (const side of [-1, 1]) {
+              const ly = hy + f.h * (side < 0 ? 0.44 : 0.64);
+              drawLeaf(f.x + side * 3.1 * s + turn * 0.5 * s, ly, 3.1 * s, 1.45 * s, PAL.stem[2], PAL.stem[1], PAL.stem[0]);
+            }
+            return { f, hx2, hy, turn, face };
+          });
+          commitLr(PAL.core[0]);
+          for (const m of fMeta) {
+            const rimSide = sx >= m.f.x ? 0.65 * s : -0.65 * s;
+            const steps = Math.max(6, Math.round(m.f.h * 0.5));
+            for (let q = 0; q <= steps; q++) {
+              const u = q / steps;
+              if (q % 2 === 0) put(g, m.f.x + (m.hx2 - m.f.x) * u + rimSide, n - u * (m.f.h - m.f.r * 0.5), u > 0.5 ? PAL.stem[3] : PAL.stem[2]);
+            }
+          }
+
+          // Astral Sunflowers: blazing starlight-rimmed petals + luminous eclipse/accretion-halo cores
+          for (let dep = 0; dep <= 1; dep++) {
+            let drew = false;
+            for (const m of fMeta) {
+              if (m.f.depth !== dep) continue;
+              drew = true;
+              const { f, hx2, hy, turn, face } = m;
+              const boost = 1 + f.shake * 0.09 + (g.input.down ? 0.05 : 0);
+              const rx = f.r * Math.max(0.42, face) * boost, ry = f.r * boost;
+              const big = f.r > 6 * s, CS = big ? C14 : C12, SN = big ? S14 : S12;
+              const sunDirX = sx >= hx2 ? 1 : -1, sunDirY = (sy - hy) / n;
+
+              // Outer nebula-violet back petals
+              for (let k = 0; k < CS.length; k++) {
+                const k2 = (k + 1) % CS.length;
+                const bca = (CS[k] + CS[k2]) * 0.52, bsa = (SN[k] + SN[k2]) * 0.52;
+                drawPetal(hx2 + bca * rx * 0.54, hy + bsa * ry * 0.54, bca, bsa, f.r * 0.78 * boost, 1.0 * s, PAL.pet[3]);
+              }
+              // Vivid starlight-rimmed front petals
+              for (let k = 0; k < CS.length; k++) {
+                const ca = CS[k], sa = SN[k];
+                const lit = ca * sunDirX * 0.65 + sa * sunDirY;
+                const c = lit > 0.16 ? PAL.pet[0] : (lit > -0.25 ? PAL.pet[1] : PAL.pet[2]);
+                drawPetal(hx2 + ca * rx * 0.50, hy + sa * ry * 0.50, ca, sa, f.r * 0.72 * boost, 1.15 * s, c);
+              }
+
+              // Blazing black-hole accretion-halo core (tight dark singularity + wide luminous swirling accretion ring!)
+              const drx = rx * 0.76, dry = ry * 0.76, irx = 1 / Math.max(0.5, drx), iry = 1 / Math.max(0.5, dry);
+              const x0 = Math.max(0, Math.floor(hx2 - drx)), x1 = Math.min(n - 1, Math.ceil(hx2 + drx));
+              const y0 = Math.max(0, Math.floor(hy - dry)), y1 = Math.min(n - 1, Math.ceil(hy + dry));
+              const rot = t * (0.9 + f.spin * 4) + f.ph;
+              const cR = Math.cos(rot), sR = Math.sin(rot);
+              for (let y = y0; y <= y1; y++) {
+                const ny = (y + 0.5 - hy) * iry, ny2 = ny * ny;
+                if (ny2 > 1) continue;
+                const row = y * n;
+                for (let x = x0; x <= x1; x++) {
+                  const nx = (x + 0.5 - hx2) * irx, r2 = nx * nx + ny2;
+                  if (r2 > 1) continue;
+                  if (r2 < 0.22) { lbuf[row + x] = PAL.core[0]; continue; } // Tight dark singularity
+                  if (r2 < 0.74) {
+                    const rx2 = nx * cR - ny * sR;
+                    lbuf[row + x] = r2 < 0.44 ? (rx2 > -0.15 ? PAL.core[3] : PAL.core[2]) : (rx2 > 0.15 ? PAL.core[2] : PAL.core[1]);
+                  } else {
+                    lbuf[row + x] = PAL.core[0];
+                  }
+                }
+              }
+            }
+            if (drew) commitLr(PAL.core[0]);
+          }
+          // Crisp starlight rim sparkles at sunlit petal tips
+          for (const m of fMeta) {
+            const ang = Math.atan2(sy - m.hy, sx - m.hx2);
+            put(g, m.hx2 + Math.cos(ang) * m.f.r * 1.05, m.hy + Math.sin(ang) * m.f.r * 1.05, PAL.star[0]);
+          }
+
+          // Supernova shockwave rings & stardust motes on tap
+          for (let k = novas.length - 1; k >= 0; k--) {
+            const nv = novas[k]; nv.r += 1.45 * s; nv.life -= 0.11;
+            if (nv.life <= 0) { novas.splice(k, 1); continue; }
+            const c = nv.life > 0.5 ? PAL.star[0] : PAL.pet[1];
+            for (let a = 0; a < TAU; a += 0.42) put(g, nv.x + Math.cos(a) * nv.r, nv.y + Math.sin(a) * nv.r, c);
+          }
+          for (let k = motes.length - 1; k >= 0; k--) {
+            const mt = motes[k]; mt.x += mt.vx; mt.y += mt.vy; mt.vy += 0.025 * s; mt.life -= 0.036;
+            if (mt.life <= 0 || mt.y >= n) { motes.splice(k, 1); continue; }
+            put(g, mt.x, mt.y, mt.c);
+          }
+        };
+      }
+
+      // =========================================================================
+      // STANDARD EDITION: Rich Time, Bloom, Layout, Backdrop & Atmosphere Variety
+      // =========================================================================
+      const timeRaw = wpick(R, [['Summer Noon', 24], ['Golden Hour', 24], ['Dawn Mist', 20], ['Storm Break', 18], ['Harvest Moon', 14]]);
+      const bloomRaw = wpick(R, [['Classic Gold', 30], ['Lemon Cream', 22], ['Autumn Russet', 22], ['Velvet Crimson', 14], ['Bicolor Ring', 12]]);
+      const layoutRaw = wpick(R, [['Tall Trio', 26], ['Hero Giant', 26], ['Dense Row', 24], ['Twin Arch', 24]]);
+      const backRaw = wpick(R, [['Rolling Field', 26], ['Red Barn', 22], ['Split Fence', 20], ['Windmill', 18], ['Stone Wall', 14]]);
+      const atmoRaw = wpick(R, [['Honeybees', 26], ['Goldfinches', 22], ['Summer Breeze', 20], ['Sun Shower', 16], ['Monarchs', 16]]);
+
+      const timeOfDay = T(g, 'Time', g.home ? 'Summer Noon' : timeRaw);
+      const bloomKind = T(g, 'Bloom', g.home ? 'Classic Gold' : bloomRaw);
+      const layoutKind = T(g, 'Layout', g.home ? 'Tall Trio' : layoutRaw);
+      const backdrop = T(g, 'Backdrop', g.home ? 'Rolling Field' : backRaw);
+      const atmo = T(g, 'Atmosphere', g.home ? 'Honeybees' : atmoRaw);
+      const rf = rareOf(g, 'Sunflowers', 'Sundog Halo', 'Red Ladybug');
+      T(g, 'Rare Find', rf.label);
+      const SF_GOLD_HI = hx('#fff9d4'), SF_GOLD = hx('#ffd858'), SF_PRISM = hx('#86e0ff');
+      const SF_LADY_RED = hx('#e02834'), SF_LADY_HI = hx('#ff7878'), SF_LADY_DK = hx('#1a1216');
+
+      // Cohesive light-line palettes (no #000000, no #1afe49)
+      const TIME_PAL = {
+        'Summer Noon': {
+          sky: ['#2e74c8', '#5298e4', '#86c2f4', '#cde8fc'].map(hx),
+          hill: ['#346c36', '#4a8a3e', '#68ab46'].map(hx),
+          field: ['#265c24', '#36782a', '#4c9434'].map(hx),
+          leaf: ['#286424', '#408a2e', '#6cb442'].map(hx),
+          ink: hx('#1a140c'), sun: [hx('#fff9d6'), hx('#ffe884')],
+          beam: [96, 86, 40], cloud: [hx('#ffffff'), hx('#d8ecfc')],
+          tint: null, dayOff: 0.24, moon: false,
+        },
+        'Golden Hour': {
+          sky: ['#5c386e', '#b85458', '#eb884a', '#ffd278'].map(hx),
+          hill: ['#52442c', '#745e32', '#9c7c3a'].map(hx),
+          field: ['#364a22', '#4c6228', '#6e8030'].map(hx),
+          leaf: ['#304c20', '#506e28', '#869a36'].map(hx),
+          ink: hx('#22120e'), sun: [hx('#fff4c4'), hx('#ffb64c')],
+          beam: [110, 74, 28], cloud: [hx('#ffe6b0'), hx('#d8845c')],
+          tint: [hx('#ff9a42'), 0.16], dayOff: 0.74, moon: false,
+        },
+        'Dawn Mist': {
+          sky: ['#4e5ea6', '#8488c8', '#caa2cc', '#f8d8c4'].map(hx),
+          hill: ['#4a6668', '#688682', '#8ca698'].map(hx),
+          field: ['#346042', '#487a4e', '#669862'].map(hx),
+          leaf: ['#2e5c3e', '#487e4c', '#76a868'].map(hx),
+          ink: hx('#1c1824'), sun: [hx('#fff6dc'), hx('#ffceb0')],
+          beam: [90, 78, 66], cloud: [hx('#fce8e0'), hx('#c8b6d4')],
+          tint: [hx('#f0c8d0'), 0.12], dayOff: 0.12, moon: false,
+        },
+        'Storm Break': {
+          sky: ['#1c243c', '#2e3a58', '#4c5c7c', '#8894a6'].map(hx),
+          hill: ['#20382e', '#2e503c', '#426c48'].map(hx),
+          field: ['#1a3c22', '#26542c', '#387036'].map(hx),
+          leaf: ['#1c4624', '#306a30', '#529442'].map(hx),
+          ink: hx('#12141e'), sun: [hx('#fff8d4'), hx('#ffe27c')],
+          beam: [108, 96, 52], cloud: [hx('#68748e'), hx('#343e58')],
+          tint: null, dayOff: 0.42, moon: false,
+        },
+        'Harvest Moon': {
+          sky: ['#0c1228', '#142044', '#223260', '#384a7a'].map(hx),
+          hill: ['#14242c', '#1e363c', '#2a4a4a'].map(hx),
+          field: ['#122820', '#1c3c2c', '#285238'].map(hx),
+          leaf: ['#163426', '#245238', '#3e7850'].map(hx),
+          ink: hx('#0b0e1c'), sun: [hx('#fff8dc'), hx('#f2d688')],
+          beam: [74, 78, 92], cloud: [hx('#6e80a8'), hx('#344268')],
+          tint: [hx('#384e88'), 0.22], dayOff: 0.56, moon: true,
+        },
+      }[timeOfDay];
+
+      const BLOOM_PAL = {
+        'Classic Gold': { pet: ['#ffe862', '#f2b824', '#c47414'].map(hx), core: ['#3a2010', '#5c3418', '#8c5a28'].map(hx), ring: 0 },
+        'Lemon Cream': { pet: ['#fff8a8', '#ead458', '#ba9626'].map(hx), core: ['#302412', '#4e3c1e', '#7e6432'].map(hx), ring: 0 },
+        'Autumn Russet': { pet: ['#ffa444', '#de5a22', '#942814'].map(hx), core: ['#321610', '#562418', '#8a4424'].map(hx), ring: 0 },
+        'Velvet Crimson': { pet: ['#f46666', '#be2836', '#741222'].map(hx), core: ['#2c1016', '#521c24', '#e8a832'].map(hx), ring: 0 },
+        'Bicolor Ring': { pet: ['#ffec68', '#f0b822', '#c43a20'].map(hx), core: ['#321810', '#582818', '#984c20'].map(hx), ring: 1 },
+      }[bloomKind];
+
+      const petC = BLOOM_PAL.pet.map(c => TIME_PAL.tint ? mix(c, TIME_PAL.tint[0], TIME_PAL.tint[1]) : c);
+      const coreC = BLOOM_PAL.core.map(c => TIME_PAL.tint ? mix(c, TIME_PAL.tint[0], TIME_PAL.tint[1] * 0.7) : c);
+
+      const horizon = Math.round(n * (layoutKind === 'Hero Giant' ? 0.71 : 0.66));
+      const flowers = buildLayout(R, layoutKind);
+      const clouds = Array.from({ length: timeOfDay === 'Storm Break' ? 4 : 3 }, (_, k) => ({
+        x: R.range(0, n), y: R.range(0.08, 0.42) * horizon, w: R.range(5.5, 10) * s, v: R.range(0.08, 0.22),
+      }));
+
+      // Precompute static sky, hills, distant sunflower field & static backdrops into bg
+      const bg = new Uint32Array(n * n);
+      fillSkyDither(bg, 0, horizon, TIME_PAL.sky);
+      if (TIME_PAL.moon) {
+        for (let k = 0; k < 28; k++) {
+          const stx = K.hash(k, 1, seed) * n, sty = K.hash(k, 2, seed) * horizon * 0.88;
+          pset(bg, stx, sty, k % 4 === 0 ? TIME_PAL.sun[0] : TIME_PAL.cloud[0]);
+        }
+      }
+      // Subtle pastel rainbow for Sun Shower
+      if (atmo === 'Sun Shower') {
+        const rbx = n * 0.5, rby = horizon + 4 * s, rbCols = ['#f27a68', '#f5c858', '#68c488', '#68a8e8'].map(hx);
+        for (let y = 0; y < horizon; y++) for (let x = 0; x < n; x++) {
+          const dist = Math.hypot(x - rbx, y - rby) / s;
+          if (dist > 17 && dist < 21) {
+            const ci = Math.min(3, Math.floor(dist - 17));
+            if (dth(x, y) < 0.45) bg[y * n + x] = mix(bg[y * n + x], rbCols[ci], 0.55);
+          }
+        }
+      }
+      // Rolling distant hills
+      const hillPhase = R.range(0, TAU);
+      for (let x = 0; x < n; x++) {
+        const h1 = Math.round((3.2 + 2.4 * Math.sin(x * 0.11 + hillPhase) + 1.2 * Math.cos(x * 0.23)) * s);
+        const h2 = Math.round((1.5 + 1.6 * Math.sin(x * 0.17 + hillPhase + 2)) * s);
+        for (let y = horizon - h1; y < horizon; y++) bg[y * n + x] = y === horizon - h1 ? TIME_PAL.hill[2] : TIME_PAL.hill[0];
+        for (let y = horizon - h2; y < horizon; y++) bg[y * n + x] = TIME_PAL.hill[1];
+      }
+      // Foreground field of distant mini sunflowers & grass rows
+      for (let y = horizon; y < n; y++) {
+        const nearBand = (y - horizon) < 4 * s;
+        for (let x = 0; x < n; x++) {
+          if (nearBand) {
+            bg[y * n + x] = ((x + (y & 1) * 2) % 4 === 0 && K.hash(x, y, seed) < 0.65) ? petC[1] : TIME_PAL.field[0];
+          } else {
+            bg[y * n + x] = ((x + y * 2) % 7 === 0) ? TIME_PAL.field[0] : (((x * 3 + y) % 11 === 0) ? TIME_PAL.field[2] : TIME_PAL.field[1]);
+          }
+        }
+      }
+      // Static backdrop landmarks
+      const propRight = R.bool(0.5);
+      const millX = Math.round(n * (propRight ? 0.76 : 0.24)), millY = horizon - Math.round(2.5 * s);
+      if (backdrop === 'Red Barn') {
+        const bx0 = Math.round(n * (propRight ? 0.66 : 0.10)), bw = Math.round(10 * s), bh = Math.round(6.5 * s);
+        const barnWall = TIME_PAL.moon ? hx('#58222a') : hx('#b43426'), barnShade = TIME_PAL.moon ? hx('#3a1620') : hx('#7e201a');
+        const roofC = TIME_PAL.moon ? hx('#262838') : hx('#4a2c20'), trimC = TIME_PAL.moon ? hx('#b8b8c8') : hx('#f4ece0');
+        // Silo beside barn
+        const sx0 = propRight ? bx0 + bw : bx0 - Math.round(3.5 * s), sw = Math.round(3.5 * s);
+        for (let y = horizon - bh - Math.round(2 * s); y < horizon; y++) for (let x = sx0; x < sx0 + sw; x++) pset(bg, x, y, x === sx0 ? trimC : mix(trimC, roofC, 0.35));
+        for (let x = sx0; x < sx0 + sw; x++) pset(bg, x, horizon - bh - Math.round(3 * s), roofC);
+        // Barn body & gable roof
+        for (let y = horizon - bh; y < horizon; y++) for (let x = bx0; x < bx0 + bw; x++) pset(bg, x, y, x > bx0 + bw * 0.7 ? barnShade : barnWall);
+        for (let k = 0; k <= bw / 2; k++) for (let x = bx0 + k - 1; x <= bx0 + bw - k; x++) pset(bg, x, horizon - bh - Math.round(k * 0.65) - 1, roofC);
+        // Crisp X-braced barn door
+        const dx0 = Math.round(bx0 + bw * 0.32), dw = Math.round(3.4 * s), dh = Math.round(3.5 * s);
+        for (let y = horizon - dh; y < horizon; y++) for (let x = dx0; x < dx0 + dw; x++) pset(bg, x, y, (x === dx0 || x === dx0 + dw - 1 || y === horizon - dh) ? trimC : barnShade);
+      } else if (backdrop === 'Split Fence') {
+        const wood1 = TIME_PAL.moon ? hx('#46424a') : hx('#9e7a52'), wood2 = TIME_PAL.moon ? hx('#2e2c36') : hx('#6e5034');
+        const y1 = Math.round(horizon + 1.5 * s), y2 = Math.round(horizon + 3.8 * s);
+        for (let x = 0; x < n; x++) {
+          pset(bg, x, y1, wood1); pset(bg, x, y1 + 1, wood2);
+          pset(bg, x, y2, wood1); pset(bg, x, y2 + 1, wood2);
+          if (x % Math.round(6 * s) === 0) {
+            for (let y = horizon - Math.round(s); y < horizon + Math.round(5.5 * s); y++) {
+              pset(bg, x, y, wood1); pset(bg, x + 1, y, wood2);
+            }
+          }
+        }
+      } else if (backdrop === 'Stone Wall') {
+        const st1 = TIME_PAL.moon ? hx('#4a5064') : hx('#b4aa98'), st2 = TIME_PAL.moon ? hx('#303648') : hx('#827868'), st3 = TIME_PAL.moon ? hx('#1e2230') : hx('#524c42');
+        for (let y = Math.round(horizon - 1.5 * s); y < Math.round(horizon + 4 * s); y++) {
+          for (let x = 0; x < n; x++) {
+            const row = ((y - horizon + 4) / Math.max(1, Math.round(1.6 * s))) | 0;
+            const col = ((x + (row & 1) * 3) / Math.max(2, Math.round(3.2 * s))) | 0;
+            const edge = ((y - horizon + 4) % Math.max(1, Math.round(1.6 * s)) === 0) || ((x + (row & 1) * 3) % Math.max(2, Math.round(3.2 * s)) === 0);
+            pset(bg, x, y, edge ? st3 : (K.hash(col, row, seed) > 0.45 ? st1 : st2));
+          }
+        }
+      } else if (backdrop === 'Windmill') {
+        const mc = TIME_PAL.moon ? hx('#3a4258') : hx('#6c5c4c'), ml = TIME_PAL.moon ? hx('#586480') : hx('#9a8874');
+        const mh = Math.round(10 * s);
+        for (let q = 0; q < mh; q++) {
+          const hw = Math.max(1, Math.round((1.8 - q / mh * 1.1) * s));
+          for (let x = millX - hw; x <= millX + hw; x++) pset(bg, x, millY - q, x < millX ? ml : mc);
+        }
+      }
+
+      // Dynamic state (never draws from R during frame!)
+      let sx = n * (0.2 + 0.6 * TIME_PAL.dayOff), sy = horizon * 0.32;
+      let tapSeq = 0, lure = null;
+      const particles = [], rings = [];
+      const visitors = Array.from({ length: atmo === 'Goldfinches' ? Math.min(3, flowers.length) : 5 }, (_, k) => ({
+        x: (K.hash(k, 21, seed) * 0.8 + 0.1) * n,
+        y: (K.hash(k, 22, seed) * 0.5 + 0.2) * n,
+        fi: k % flowers.length,
+        ph: K.hash(k, 23, seed) * TAU,
+      }));
+
+      return (t) => {
+        const day = (t * 0.025 + TIME_PAL.dayOff) % 1;
+        const autoX = TIME_PAL.moon ? n * (0.22 + 0.56 * day) : day * n;
+        const autoY = TIME_PAL.moon ? horizon * (0.28 + 0.08 * Math.sin(t * 0.3)) : horizon * (0.82 - Math.sin(day * Math.PI) * 0.66);
+        const tx = g.input.inside ? g.input.x * n : autoX;
+        const ty = g.input.inside ? g.input.y * n : autoY;
+        const trackSp = g.input.down ? 0.36 : (g.input.inside ? 0.22 : 0.12);
+        sx += (tx - sx) * trackSp; sy += (ty - sy) * trackSp;
+
+        // Handle taps: shake nearest blooms, burst petals & seeds, lure bees/birds
+        for (const tp of g.input.taps()) {
+          tapSeq++;
+          const px = tp.x * n, py = tp.y * n;
+          lure = { x: px, y: py, until: t + 4.5 };
+          rings.push({ x: px, y: py, r: 1, life: 1 });
+          let best = flowers[0], bd = 1e9;
+          for (const f of flowers) {
+            const dd = Math.hypot(px - f.x, py - (n - f.h));
+            if (dd < bd) { bd = dd; best = f; }
+            if (dd < 14 * s) f.shake = 1;
+          }
+          if (best) best.shake = 1;
+          for (let k = 0; k < 12; k++) {
+            const a = K.hash(tapSeq, k * 3, seed) * TAU;
+            const sp = (0.35 + K.hash(tapSeq, k * 3 + 1, seed) * 0.95) * s;
+            const isSeed = (k % 3 === 0);
+            particles.push({
+              x: px, y: py, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.35 * s,
+              life: 1, c: isSeed ? coreC[0] : petC[k & 1], seed: isSeed,
+            });
+          }
+          if (particles.length > 44) particles.splice(0, particles.length - 44);
+        }
+        if (lure && t > lure.until) lure = null;
+
+        // 1. Copy static precomputed background
+        d.set(bg);
+
+        // 2. Drifting clouds
+        for (const c of clouds) {
+          const cx = ((c.x + t * c.v * s) % (n + c.w * 2)) - c.w;
+          K.ell(g, cx, c.y, c.w, c.w * 0.34, (x, y, nx, ny) => ny > 0.22 ? TIME_PAL.cloud[1] : TIME_PAL.cloud[0]);
+          K.ell(g, cx + c.w * 0.28, c.y - c.w * 0.2, c.w * 0.48, c.w * 0.28, TIME_PAL.cloud[0]);
+        }
+
+        // 3. Sun / Harvest Moon + warm corona + steered sunbeam
+        const sunR = (TIME_PAL.moon ? 4.2 : 3.2) * s * (g.input.down ? 1.18 : 1);
+        const haloR = sunR * (g.input.down ? 2.8 : 2.1);
+        const hx0 = Math.max(0, Math.floor(sx - haloR)), hx1 = Math.min(n - 1, Math.ceil(sx + haloR));
+        const hy0 = Math.max(0, Math.floor(sy - haloR)), hy1 = Math.min(horizon - 1, Math.ceil(sy + haloR));
+        for (let y = hy0; y <= hy1; y++) for (let x = hx0; x <= hx1; x++) {
+          const r = Math.hypot(x - sx, y - sy) / haloR;
+          if (r < 1 && dth(x, y) < (1 - r) * (g.input.down ? 0.85 : 0.5)) {
+            d[y * n + x] = addGlow(d[y * n + x], TIME_PAL.beam[0], TIME_PAL.beam[1], TIME_PAL.beam[2], 0.55);
+          }
+        }
+        K.ell(g, sx, sy, sunR, sunR, (x, y, nx, ny) => {
+          if (TIME_PAL.moon && ((nx + 0.3) * (nx + 0.3) + (ny + 0.1) * (ny + 0.1) < 0.12 || (nx - 0.3) * (nx - 0.3) + (ny - 0.2) * (ny - 0.2) < 0.08)) return mix(TIME_PAL.sun[1], TIME_PAL.sky[3], 0.25);
+          return nx * nx + ny * ny < 0.45 ? TIME_PAL.sun[0] : TIME_PAL.sun[1];
+        });
+        if (g.input.down || timeOfDay === 'Storm Break') {
+          drawBeam(sx, sy, n * 0.92, TIME_PAL.beam, g.input.down ? 0.72 : 0.26);
+        }
+
+        // 4. Spinning windmill blades if backdrop is Windmill
+        if (backdrop === 'Windmill') {
+          const hubY = millY - Math.round(9.5 * s), a0 = t * (atmo === 'Summer Breeze' ? 1.2 : 0.65);
+          const sailC = TIME_PAL.moon ? hx('#a8b4cc') : hx('#f4ece0');
+          for (let k = 0; k < 4; k++) {
+            const a = a0 + k * (Math.PI / 2);
+            line(g, millX, hubY, millX + Math.cos(a) * 6.5 * s, hubY + Math.sin(a) * 6.5 * s, sailC);
+          }
+          put(g, millX, hubY, TIME_PAL.ink);
+        }
+
+        // 5. Heliotropic Sunflowers (batched commits + fast inline petal & seed-spiral rendering)
+        const windAmp = (atmo === 'Summer Breeze' ? 1.5 : 0.55) * s;
+        const fMeta = flowers.map(f => {
+          f.shake = Math.max(0, f.shake - 0.08);
+          const sway = Math.sin(t * 1.6 + f.ph) * windAmp;
+          const vib = f.shake > 0 ? Math.sin(t * 36 + f.ph) * f.shake * 1.5 * s : 0;
+          const turn = Math.max(-1, Math.min(1, (sx - f.x) / (n * 0.42)));
+          const face = Math.cos(turn * 1.0);
+          const archPush = (f.arch || 0) * 3.0 * s;
+          const hy = n - f.h + Math.abs(turn) * 0.6 * s;
+          const hx2 = f.x + turn * 2.4 * s + sway + vib + archPush;
+          const midX = (f.x + hx2) * 0.5 + sway * 0.35 + archPush * 0.5;
+          const midY = (n + hy) * 0.5;
+          const sw = Math.max(1, Math.round(1.15 * s));
+          K.thick(Lr, f.x, n, midX, midY, sw, TIME_PAL.leaf[1]);
+          K.thick(Lr, midX, midY, hx2, hy + f.r * 0.4, sw, TIME_PAL.leaf[1]);
+          for (const side of [-1, 1]) {
+            const u = side < 0 ? 0.46 : 0.66;
+            const lx0 = f.x + (hx2 - f.x) * (1 - u);
+            const ly = hy + f.h * u;
+            const lrx = (f.r > 6.5 * s ? 3.8 : 3.0) * s, lry = 1.55 * s;
+            drawLeaf(lx0 + side * lrx * 0.95, ly, lrx, lry, TIME_PAL.leaf[2], TIME_PAL.leaf[1], TIME_PAL.leaf[0]);
+          }
+          return { f, hx2, hy, turn, face };
+        });
+        commitLr(TIME_PAL.ink);
+
+        for (let dep = 0; dep <= 1; dep++) {
+          let drew = false;
+          for (const m of fMeta) {
+            if (m.f.depth !== dep) continue;
+            drew = true;
+            const { f, hx2, hy, turn, face } = m;
+            const bloomBoost = 1 + f.shake * 0.08 + (g.input.down ? 0.05 : 0);
+            const rx = f.r * Math.max(0.38, face) * bloomBoost, ry = f.r * bloomBoost;
+            const big = f.r > 6.5 * s, CS = big ? C14 : C12, SN = big ? S14 : S12;
+            const sunDirX = sx >= hx2 ? 1 : -1, sunDirY = (sy - hy) / n;
+            const backCol = BLOOM_PAL.ring ? petC[2] : petC[1];
+            for (let k = 0; k < CS.length; k++) {
+              const ca = CS[k], sa = SN[k];
+              // Offset back petal using half-angle approx
+              const k2 = (k + 1) % CS.length;
+              const bca = (ca + CS[k2]) * 0.52, bsa = (sa + SN[k2]) * 0.52;
+              drawPetal(hx2 + bca * rx * 0.54, hy + bsa * ry * 0.54, bca, bsa, f.r * 0.76 * bloomBoost, 1.0 * s, backCol);
+            }
+            for (let k = 0; k < CS.length; k++) {
+              const ca = CS[k], sa = SN[k];
+              const lit = ca * sunDirX * 0.6 + sa * sunDirY > -0.15;
+              const c = lit ? petC[0] : (BLOOM_PAL.ring ? petC[1] : (k & 1 ? petC[0] : petC[1]));
+              drawPetal(hx2 + ca * rx * 0.50, hy + sa * ry * 0.50, ca, sa, f.r * 0.72 * bloomBoost, 1.15 * s, c);
+            }
+            // Fast textured seed disc (zero trig per pixel)
+            const drx = rx * 0.76, dry = ry * 0.76, irx = 1 / Math.max(0.5, drx), iry = 1 / Math.max(0.5, dry);
+            const x0 = Math.max(0, Math.floor(hx2 - drx)), x1 = Math.min(n - 1, Math.ceil(hx2 + drx));
+            const y0 = Math.max(0, Math.floor(hy - dry)), y1 = Math.min(n - 1, Math.ceil(hy + dry));
+            for (let y = y0; y <= y1; y++) {
+              const ny = (y + 0.5 - hy) * iry, ny2 = ny * ny;
+              if (ny2 > 1) continue;
+              const row = y * n;
+              for (let x = x0; x <= x1; x++) {
+                const nx = (x + 0.5 - hx2) * irx, r2 = nx * nx + ny2;
+                if (r2 > 1) continue;
+                if (BLOOM_PAL.ring && r2 > 0.58) { lbuf[row + x] = petC[2]; continue; }
+                if (r2 > 0.58) { lbuf[row + x] = (nx * sunDirX > 0.15 && ny < 0.3) ? coreC[2] : coreC[0]; continue; }
+                lbuf[row + x] = (((x * 3 + y * 5) & 3) === 0) ? coreC[0] : (r2 < 0.16 ? coreC[2] : coreC[1]);
+              }
+            }
+          }
+          if (drew) commitLr(TIME_PAL.ink);
+        }
+
+        // 6. Atmosphere & living cast (Bees, Goldfinches, Breeze pollen, Sun Shower, Monarchs + Harvest Moon Fireflies)
+        if (atmo === 'Honeybees' || lure) {
+          const count = lure ? 5 : 4;
+          for (let k = 0; k < count; k++) {
+            const v = visitors[k % visitors.length];
+            const f = flowers[v.fi % flowers.length];
+            const goalX = lure ? lure.x + Math.cos(t * 4.5 + k * 1.6) * 4.5 * s : f.x + Math.cos(t * 2.2 + k * 1.9) * f.r * 1.45;
+            const goalY = lure ? lure.y + Math.sin(t * 5.2 + k * 1.6) * 3.5 * s : (n - f.h) + Math.sin(t * 2.8 + k * 1.9) * f.r * 1.1;
+            v.x += (goalX - v.x) * 0.18; v.y += (goalY - v.y) * 0.18;
+            put(g, v.x, v.y, hx('#ffd838'));
+            put(g, v.x + 1, v.y, TIME_PAL.ink);
+            if (((t * 18 + k) | 0) & 1) put(g, v.x, v.y - 1, hx('#f4f8ff'));
+          }
+        }
+        if (atmo === 'Goldfinches') {
+          for (let k = 0; k < Math.min(3, flowers.length); k++) {
+            const f = flowers[k];
+            const bx = Math.round(f.x + (k % 2 ? 1 : -1) * f.r * 0.55);
+            const by = Math.round(n - f.h - f.r - 1.1 * s);
+            const hop = (f.shake > 0.2 || Math.sin(t * 2.4 + k * 2.7) > 0.82) ? Math.round(1.5 * s) : 0;
+            rect(g, bx - s, by - s - hop, Math.max(2, 2 * s), Math.max(1, 1.4 * s), hx('#ffe03c'));
+            put(g, bx - s, by - 1.5 * s - hop, TIME_PAL.ink);
+            put(g, bx + s, by - s - hop, hx('#eb8028'));
+            put(g, bx - 1.4 * s, by - hop, hx('#3a3628'));
+          }
+        }
+        if (atmo === 'Monarchs') {
+          for (let k = 0; k < 3; k++) {
+            const v = visitors[k];
+            const goalX = lure ? lure.x + Math.cos(t * 3 + k * 2.1) * 6 * s : (K.hash(k, 31, seed) * n + t * 1.1 * s + Math.sin(t + k) * 4 * s) % n;
+            const goalY = lure ? lure.y + Math.sin(t * 3.5 + k * 2.1) * 4 * s : n * (0.2 + 0.35 * K.hash(k, 32, seed)) + Math.sin(t * 2.1 + k * 2) * 3 * s;
+            v.x += (goalX - v.x) * (lure ? 0.16 : 0.25); v.y += (goalY - v.y) * (lure ? 0.16 : 0.25);
+            const flap = ((t * 10 + k) | 0) & 1;
+            put(g, v.x, v.y, TIME_PAL.ink);
+            put(g, v.x - 1, v.y - flap, hx('#ff8a24'));
+            put(g, v.x + 1, v.y - flap, hx('#ff8a24'));
+          }
+        }
+        if (atmo === 'Summer Breeze') {
+          for (let k = 0; k < 12; k++) {
+            const px = (K.hash(k, 41, seed) * n + t * (2.6 + (k % 3) * 0.7) * s) % n;
+            const py = (K.hash(k, 42, seed) * n * 0.85 + Math.sin(t * 2 + k) * 2.2 * s + n) % n;
+            put(g, px, py, k % 3 === 0 ? petC[0] : TIME_PAL.sun[0]);
+          }
+        }
+        if (atmo === 'Sun Shower') {
+          const dropC = TIME_PAL.moon ? hx('#9ab8e4') : hx('#d8f0ff');
+          for (let k = 0; k < 18; k++) {
+            const rx = (K.hash(k, 51, seed) * n - t * 3.2 * s + n * 4) % n;
+            const ry = (K.hash(k, 52, seed) * n + t * 9.5 * s) % n;
+            put(g, rx, ry, dropC); put(g, rx - 1, ry + 1, dropC);
+          }
+        }
+        if (TIME_PAL.moon) {
+          for (let k = 0; k < 10; k++) {
+            if (Math.sin(t * 2.2 + k * 1.8) > 0.15) {
+              const fx = (K.hash(k, 61, seed) * n + Math.sin(t * 0.7 + k) * 3 * s + n) % n;
+              const fy = horizon - 2 * s + K.hash(k, 62, seed) * (n - horizon) + Math.cos(t * 0.6 + k) * 2 * s;
+              put(g, fx, fy, hx('#ffe878'));
+            }
+          }
+        }
+
+        // 7. Interactive tap ripples & fluttering detached petals/seeds
+        for (let k = rings.length - 1; k >= 0; k--) {
+          const rg = rings[k]; rg.r += 1.15 * s; rg.life -= 0.14;
+          if (rg.life <= 0) { rings.splice(k, 1); continue; }
+          for (let a = 0; a < TAU; a += 0.5) put(g, rg.x + Math.cos(a) * rg.r, rg.y + Math.sin(a) * rg.r, TIME_PAL.sun[0]);
+        }
+        for (let k = particles.length - 1; k >= 0; k--) {
+          const p = particles[k];
+          p.x += p.vx + (p.seed ? 0 : Math.sin(t * 6 + k) * 0.25);
+          p.y += p.vy; p.vy += (p.seed ? 0.08 : 0.04) * s; p.life -= 0.032;
+          if (p.life <= 0 || p.y >= n) { particles.splice(k, 1); continue; }
+          put(g, p.x, p.y, p.c);
+          if (!p.seed) put(g, p.x + 1, p.y, petC[1]);
+        }
+
+        // 8. Rare Find Overlays (Sundog Halo / Red Ladybug)
+        if (rf.tier === 1) {
+          // Rare · Sundog Halo: luminous prismatic ring + twin parhelion flares flanking the sun/moon!
+          const hr = sunR * 2.55;
+          for (let k = 0; k < 28; k++) {
+            const a = (k / 28) * TAU;
+            const hx1 = sx + Math.cos(a) * hr, hy1 = sy + Math.sin(a) * hr;
+            if (hy1 < horizon && ((k + ((t * 5) | 0)) & 1) === 0) {
+              put(g, hx1, hy1, (k % 4 === 0) ? SF_GOLD_HI : (k % 4 === 2) ? SF_PRISM : SF_GOLD);
+            }
+          }
+          const pulse = ((t * 4) | 0) & 1;
+          for (const dir of [-1, 1]) {
+            const dx = sx + dir * hr, dy = sy;
+            if (dy < horizon) {
+              put(g, dx, dy, SF_GOLD_HI);
+              put(g, dx - 1, dy, SF_GOLD); put(g, dx + 1, dy, SF_GOLD);
+              put(g, dx, dy - 1, SF_PRISM); put(g, dx, dy + 1, SF_PRISM);
+              if (pulse) { put(g, dx, dy - 2, SF_GOLD_HI); put(g, dx, dy + 2, SF_GOLD_HI); }
+            }
+          }
+          // Gentle golden pollen glints rising above blooms
+          for (let k = 0; k < Math.min(3, fMeta.length); k++) {
+            const m = fMeta[k];
+            const gy = m.hy - m.f.r - 2 * s - ((t * 4.5 + k * 3.1) % (7 * s));
+            const gx = m.hx2 + Math.sin(t * 2.4 + k * 2) * 2.2 * s;
+            put(g, gx, gy, SF_GOLD_HI);
+          }
+        } else if (rf.tier === 2 && fMeta.length) {
+          // Secret · Red Ladybug: charming spotted crimson ladybug crawling along the hero sunflower rim!
+          const m = fMeta[fMeta.length - 1];
+          const ang = -0.85 + Math.sin(t * 0.9) * 0.45;
+          const lx = Math.round(m.hx2 + Math.cos(ang) * m.f.r * 0.95);
+          const ly = Math.round(m.hy + Math.sin(ang) * m.f.r * 0.95);
+          const wig = ((t * 4) | 0) & 1;
+          // Tiny black outline/shadow & antennae
+          for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+            if (Math.abs(dx) + Math.abs(dy) <= 3) put(g, lx + dx, ly + dy, SF_LADY_DK);
+          }
+          // Domed bright crimson wing-cases with gloss & spots
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            put(g, lx + dx, ly + dy, (dx === -1 && dy === -1) ? SF_LADY_HI : SF_LADY_RED);
+          }
+          put(g, lx, ly - 1, SF_LADY_DK); // wing seam
+          put(g, lx + 1, ly, SF_LADY_DK); // classic black spot
+          put(g, lx - 1, ly + 1, SF_LADY_DK); // classic black spot
+          // Black head & tiny wiggling antennae
+          put(g, lx, ly - 2, SF_LADY_DK);
+          put(g, lx - 1, ly - 3 - wig, SF_LADY_DK);
+          put(g, lx + 1, ly - 3 - (1 - wig), SF_LADY_DK);
+        }
       };
     },
   });

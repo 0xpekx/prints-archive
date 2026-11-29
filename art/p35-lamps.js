@@ -355,61 +355,1572 @@
     },
   });
 
+  // the lab's helpers for Sky Lanterns (import-daily-issue.mjs)
+  function legOf(g, tag, names) {
+    if (g.home) return null;
+    const h = String(g.hash || '0x0').replace(/^0x/, '').padEnd(64, '0');
+    let s = 0x6c656731;
+    for (let i = 0; i < tag.length; i++) s = Math.imul(s ^ tag.charCodeAt(i), 0x9e3779b1) >>> 0;
+    for (let i = 0; i < 64; i += 8) s = Math.imul(s ^ parseInt(h.slice(i, i + 8), 16), 0x85ebca6b) >>> 0;
+    s ^= s >>> 16; s = Math.imul(s, 0x85ebca6b) >>> 0; s ^= s >>> 13; s = Math.imul(s, 0xc2b2ae35) >>> 0;
+    const u = ((s ^ (s >>> 16)) >>> 0) / 4294967296;
+    if (u >= 1 / 400) return null;
+    const id = Math.min(2, Math.floor(u * 1200));
+    let out = '0x';
+    for (let j = 0; j < 8; j++) {
+      s = (s + 0x9e3779b9) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      out += ((t ^ (t >>> 14)) >>> 0).toString(16).padStart(8, '0');
+    }
+    return { id, name: names[id], R: P.rngFromHash(out) };
+  }
+  const wpick = (R, opts) => { let s = 0; for (const o of opts) s += o[1]; let r = R() * s; for (const o of opts) { r -= o[1]; if (r < 0) return o[0]; } return opts[0][0]; };
+  // the lab's helpers for Sky Lanterns (import-daily-issue.mjs)
+  function rareOf(g, tag, rareName, secretName) {
+    if (g.home) return { tier: 0, label: 'None', R: null };
+    const h = String(g.hash || '0x0').replace(/^0x/, '').padEnd(64, '0');
+    let s = 0x72617231;
+    for (let i = 0; i < tag.length; i++) s = Math.imul(s ^ tag.charCodeAt(i), 0x9e3779b1) >>> 0;
+    for (let i = 0; i < 64; i += 8) s = Math.imul(s ^ parseInt(h.slice(i, i + 8), 16), 0x85ebca6b) >>> 0;
+    s ^= s >>> 16; s = Math.imul(s, 0x85ebca6b) >>> 0; s ^= s >>> 13; s = Math.imul(s, 0xc2b2ae35) >>> 0;
+    const u = ((s ^ (s >>> 16)) >>> 0) / 4294967296;
+    const tier = u < 1 / 120 ? 2 : u < 5 / 120 ? 1 : 0;
+    let out = '0x';
+    for (let j = 0; j < 8; j++) {
+      s = (s + 0x9e3779b9) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      out += ((t ^ (t >>> 14)) >>> 0).toString(16).padStart(8, '0');
+    }
+    return { tier, label: tier === 2 ? 'Secret · ' + secretName : tier === 1 ? 'Rare · ' + rareName : 'None', R: P.rngFromHash(out) };
+  }
   add({
-    name: 'Sky Lanterns', seed: 3, sizes: [40, 50], fps: 12,
-    interactive: 'Click to let a lantern go from where you click.',
-    recipe: 'Paper lanterns lift off a dark shore one after another and drift up into a banded night sky, swaying, shrinking with distance to single glowing cells, and doubled in the water below. Click to let one go.',
+    name: 'Sky Lanterns', countTraits: ["Sky","Lanterns","Rare Find"], seed: 3, sizes: [40, 50], fps: 12,
+    interactive: 'Tap to release a glowing sky lantern with a warm ripple; hold and drag to sweep a breeze across the drifting lanterns.',
+    recipe: 'Glowing paper lanterns lift off dark waters, arched bridges, lantern boats, pagodas, and hillside towns into rich night skies, mirrored in rippling water below. Tap to release a lantern and drag to bend the breeze.',
     make(R, U, g) {
-      const { n, d } = g, s = n / 40, S = R.pick(SKIES), ground = R.pick(['lake', 'hills', 'city', 'roofs']), horizon = Math.round(n * R.range(0.6, 0.72)), seed = R.int(1, 99);
-      const COL = R.pick([['#ff8a2a', '#ffd06a'], ['#ff4a3a', '#ffb07a'], ['#ff6aa8', '#ffd0e8'], ['#f2e8c8', '#ffffff'], ['#ffb02a', '#fff0a0']]).map(hx);
-      // a paper lantern: a rounded top in shade, paper lit from inside (brightest near the flame), an open
-      // bottom with the burner showing
-      const big = K.spr(['.ooo.', 'oLLLo', 'oLllo', 'oLllo', '.lll.', '..y..']), mid = K.spr(['oo', 'll', '.y']);
+      const { n, d } = g, s = n / 40;
+      const leg = legOf(g, 'Sky Lanterns', ['Zero-G Chamber', 'Signal Conduit', 'Starlight Sea']);
+      T(g, 'Edition', leg ? 'Legendary · ' + leg.name : 'Standard');
+
+      // Private fast helpers for Sky Lanterns (no #000000 neutral black, no #1afe49)
+      const addPx = (buf, x, y, cr, cg, cb, a) => {
+        x |= 0; y |= 0;
+        if (x < 0 || y < 0 || x >= n || y >= n) return;
+        const i = y * n + x, v = buf[i];
+        const r = Math.min(255, (v & 255) + ((cr * a) >> 8));
+        const gg = Math.min(255, ((v >> 8) & 255) + ((cg * a) >> 8));
+        const b = Math.min(255, ((v >> 16) & 255) + ((cb * a) >> 8));
+        buf[i] = (0xff000000 | (b << 16) | (gg << 8) | r) >>> 0;
+      };
+      const addGlow = (buf, cx, cy, rad, col, aInner, aOuter) => {
+        const cr = col & 255, cg = (col >> 8) & 255, cb = (col >> 16) & 255;
+        const r2 = rad * rad, r1 = r2 * 0.38;
+        const x0 = Math.max(0, Math.floor(cx - rad)), x1 = Math.min(n - 1, Math.ceil(cx + rad));
+        const y0 = Math.max(0, Math.floor(cy - rad)), y1 = Math.min(n - 1, Math.ceil(cy + rad));
+        for (let y = y0; y <= y1; y++) {
+          const dy = y - cy, dy2 = dy * dy, row = y * n;
+          for (let x = x0; x <= x1; x++) {
+            const dx = x - cx, d2 = dx * dx + dy2;
+            if (d2 > r2) continue;
+            const a = d2 <= r1 ? aInner : aOuter;
+            const i = row + x, v = buf[i];
+            const rr = Math.min(255, (v & 255) + ((cr * a) >> 8));
+            const gg = Math.min(255, ((v >> 8) & 255) + ((cg * a) >> 8));
+            const bb = Math.min(255, ((v >> 16) & 255) + ((cb * a) >> 8));
+            buf[i] = (0xff000000 | (bb << 16) | (gg << 8) | rr) >>> 0;
+          }
+        }
+      };
+      const ditherBand = (buf, y0, y1, ramp) => {
+        const m = ramp.length, h = Math.max(1, y1 - y0), bandH = h / m;
+        for (let y = Math.max(0, y0); y < Math.min(n, y1); y++) {
+          const fy = (y - y0) / bandH, i0 = Math.min(m - 1, fy | 0), i1 = Math.min(m - 1, i0 + 1);
+          const local = fy - i0, row = y * n, c0 = ramp[i0], c1 = ramp[i1];
+          // Crisp flat bands with a clean narrow dither seam only near the band boundary
+          if (i0 === i1 || local < 0.72) {
+            buf.fill(c0, row, row + n);
+          } else {
+            const f = (local - 0.72) / 0.28;
+            for (let x = 0; x < n; x++) buf[row + x] = f > dth(x, y) ? c1 : c0;
+          }
+        }
+      };
+      const setPx = (buf, x, y, c) => { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < n && y < n) buf[y * n + x] = c; };
+      const fillRect = (buf, x, y, w, h, c) => {
+        const x0 = Math.max(0, Math.round(x)), y0 = Math.max(0, Math.round(y));
+        const x1 = Math.min(n, Math.round(x + w)), y1 = Math.min(n, Math.round(y + h));
+        for (let yy = y0; yy < y1; yy++) buf.fill(c, yy * n + x0, yy * n + Math.max(x0, x1));
+      };
+      const drawMoon = (buf, mx, my, mr, col, skyCol, crescent) => {
+        addGlow(buf, mx, my, mr * 2.2, col, 44, 18);
+        const r2 = mr * mr;
+        for (let y = Math.max(0, Math.floor(my - mr)); y <= Math.min(n - 1, Math.ceil(my + mr)); y++) {
+          for (let x = Math.max(0, Math.floor(mx - mr)); x <= Math.min(n - 1, Math.ceil(mx + mr)); x++) {
+            const dx = x - mx, dy = y - my;
+            if (dx * dx + dy * dy <= r2) {
+              if (crescent) {
+                const cdx = x - (mx + mr * 0.55), cdy = y - (my - mr * 0.25);
+                if (cdx * cdx + cdy * cdy <= r2 * 0.88) continue;
+              }
+              buf[y * n + x] = col;
+            }
+          }
+        }
+      };
+
+      // Lantern sprites (d=shaded top, m=mid paper, l=lit paper, b=core, f=flame, k=ink outline)
+      const SPR_BIG = K.spr(['.ddd.', 'dmmmd', 'mlblm', 'mlblm', '.lbl.', '..f..']);
+      const SPR_MID = K.spr(['.d.', 'mlm', 'lbl', '.f.']);
+      const SPR_POD = K.spr(['..c..', '.dlb.', 'dlmld', '.dlb.', '..c..']);
+      const SPR_TRON = K.spr(['..l..', '.lml.', 'lmwml', '.lml.', '..l..', '..f..']);
+      const SPR_TRON_MID = K.spr(['.l.', 'lwl', '.l.', '.f.']);
+      const SPR_ORB = K.spr(['.ddd.', 'dlbld', 'lbmbl', '.lbl.', '..f..']);
+      const PERSON = K.spr(['.k.', 'kkk', '.k.', 'k.k']);
+
+      // Shared breeze & tap state (purely deterministic, never draws from R)
+      let prevPx = -1, prevPy = -1, windX = 0, windY = 0, tapSeq = 0;
+      const bursts = []; // { x, y, age, maxAge, col, water }
+      const sparks = []; // { x, y, vx, vy, age, col }
+
+      const updateInput = (t, horizon, onTap) => {
+        for (const tp of g.input.taps()) {
+          tapSeq++;
+          const tx = tp.x * n, ty = tp.y * n;
+          onTap(tx, ty, tapSeq);
+        }
+        if (g.input.down && g.input.inside) {
+          const px = g.input.x * n, py = g.input.y * n;
+          if (prevPx >= 0) {
+            const dx = Math.max(-4, Math.min(4, px - prevPx));
+            const dy = Math.max(-4, Math.min(4, py - prevPy));
+            windX = windX * 0.55 + (dx * 0.35 + (dx === 0 ? 0.22 : 0));
+            windY = windY * 0.55 + (dy * 0.25 - 0.14);
+          } else {
+            windX = 0.22; windY = -0.14;
+          }
+          prevPx = px; prevPy = py;
+          if (sparks.length < 28) {
+            const h1 = K.hash(tapSeq + (t * 12 | 0), (px * 3 | 0), 71);
+            sparks.push({ x: px + (h1 - 0.5) * 3, y: py + (K.hash((t * 12 | 0), (py * 3 | 0), 73) - 0.5) * 3, vx: windX * 0.9 + (h1 - 0.5) * 0.2, vy: windY * 0.6 - 0.18, age: 0, maxAge: 10 });
+          }
+        } else {
+          prevPx = -1; prevPy = -1;
+          windX *= 0.86; windY *= 0.86;
+        }
+      };
+
+      // =========================================================================
+      // LEGENDARY 0: ZERO-G CHAMBER (Futuristic Quantum Containment Lab)
+      // =========================================================================
+      if (leg && leg.id === 0) {
+        const LR = leg.R;
+        const plasmaName = T(g, 'Plasma', wpick(LR, [['Arc Cyan', 40], ['Fusion Amber', 32], ['Ion Violet', 28]]));
+        const chamberName = T(g, 'Chamber', wpick(LR, [['Vertical Shaft', 38], ['Cryo Dome', 34], ['Orbital Bay', 28]]));
+        const fieldName = T(g, 'Field', wpick(LR, [['Gyro Rings', 38], ['Flux Beams', 34], ['Mag-Pulse', 28]]));
+
+        const ZPAL = {
+          'Arc Cyan': {
+            wall: ['#3f526e', '#6f87a6', '#aebfd6', '#dce6f2', '#f2f7fc'].map(hx),
+            shaft: ['#0c1526', '#14223b', '#1d3254', '#2a4570'].map(hx),
+            floor: ['#0e182a', '#192a44', '#2a4060'].map(hx),
+            plasma: ['#0c527a', '#1896d6', '#58e0ff', '#c4faff', '#f4ffff'].map(hx),
+            accent: hx('#ff9e36'), trim: hx('#24344d'),
+          },
+          'Fusion Amber': {
+            wall: ['#4a5368', '#7d889e', '#bcc5d4', '#e4e9f0', '#f6f8fb'].map(hx),
+            shaft: ['#121422', '#1d2036', '#2a2e4a', '#3a3f60'].map(hx),
+            floor: ['#141624', '#22263c', '#343a56'].map(hx),
+            plasma: ['#8c360e', '#d86e1a', '#ffae34', '#ffe488', '#fffbe2'].map(hx),
+            accent: hx('#44dcff'), trim: hx('#2a2f44'),
+          },
+          'Ion Violet': {
+            wall: ['#444e6e', '#7683a6', '#b6c0dc', '#dfe5f4', '#f4f6fc'].map(hx),
+            shaft: ['#111026', '#1c1a3c', '#292656', '#3a3674'].map(hx),
+            floor: ['#121228', '#1f1e40', '#312f5e'].map(hx),
+            plasma: ['#4a1678', '#8a32cc', '#d468ff', '#f4baff', '#fff2ff'].map(hx),
+            accent: hx('#3ee4d0'), trim: hx('#282848'),
+          },
+        }[plasmaName];
+
+        const horizon = Math.round(n * (chamberName === 'Orbital Bay' ? 0.70 : 0.67));
+        const cx0 = n * 0.5;
+        const bg = new Uint32Array(n * n);
+        const side = LR() < 0.5 ? 1 : -1;
+
+        // 1. Deep recessed quantum containment shaft backdrop
+        ditherBand(bg, 0, horizon, ZPAL.shaft);
+
+        // Subtle clean-room vertical telemetry ribs inside recessed shaft
+        for (let x = 4; x < n - 4; x += 6) {
+          for (let y = 2; y < horizon; y++) {
+            if ((y & 3) !== 0) bg[y * n + x] = mix(bg[y * n + x], ZPAL.shaft[3], 0.25);
+          }
+        }
+        // Horizontal glass viewport seam across the shaft
+        const midSeam = Math.round(horizon * 0.48);
+        for (let x = 2; x < n - 2; x++) {
+          bg[midSeam * n + x] = mix(bg[midSeam * n + x], ZPAL.wall[1], 0.35);
+        }
+
+        // 2. Glossy containment floor deck + perspective clean-room floor panels
+        ditherBand(bg, horizon, n, [ZPAL.floor[2], ZPAL.floor[1], ZPAL.floor[0]]);
+        for (let y = horizon; y < n; y++) {
+          const dy = y - horizon;
+          // Sleek angled white/silver deck flank curbs
+          const edgeW = Math.round((chamberName === 'Orbital Bay' ? 4 : 5) * s + dy * 0.28);
+          for (let x = 0; x < edgeW && x < n; x++) {
+            const c = x === edgeW - 1 ? ZPAL.wall[4] : x === edgeW - 2 ? ZPAL.wall[3] : ZPAL.wall[2];
+            bg[y * n + x] = c;
+            bg[y * n + (n - 1 - x)] = c;
+          }
+          // Floor panel seam ticks
+          if (dy === 0) {
+            for (let x = edgeW; x < n - edgeW; x++) bg[y * n + x] = ZPAL.wall[3];
+          } else if (dy % Math.max(3, Math.round(3.5 * s)) === 0) {
+            for (let x = edgeW; x < n - edgeW; x++) bg[y * n + x] = mix(bg[y * n + x], ZPAL.wall[1], 0.35);
+          }
+        }
+
+        // 3. Sleek White/Slate Clean-Room Architecture by Chamber trait
+        const emitters = []; // { x, y }
+        if (chamberName === 'Vertical Shaft') {
+          const pw = Math.max(5, Math.round(6 * s));
+          // Left & right titanium-white clean-room containment pylons
+          for (let y = 0; y < horizon; y++) {
+            const seam = (y % Math.max(5, Math.round(6 * s))) === 0;
+            for (let x = 0; x < pw; x++) {
+              const col = seam ? ZPAL.wall[0] : x === pw - 1 ? ZPAL.wall[4] : x === pw - 2 ? ZPAL.wall[3] : x >= pw - 4 ? ZPAL.wall[2] : ZPAL.wall[1];
+              bg[y * n + x] = col;
+              bg[y * n + (n - 1 - x)] = col;
+            }
+            // Recessed inner glowing plasma strip along pylon edge
+            if ((y % 4) < 2 && y > 4 && y < horizon - 3) {
+              bg[y * n + pw] = ZPAL.plasma[1];
+              bg[y * n + (n - 1 - pw)] = ZPAL.plasma[1];
+            }
+          }
+          // Overhead gantry bulkhead cap + clamp emitters
+          const topH = Math.max(3, Math.round(3.6 * s));
+          fillRect(bg, 0, 0, n, topH, ZPAL.wall[3]);
+          fillRect(bg, 0, topH, n, 1, ZPAL.wall[0]);
+          fillRect(bg, Math.round(cx0 - 6 * s), 1, Math.round(12 * s), topH, ZPAL.wall[2]);
+          fillRect(bg, Math.round(cx0 - 4 * s), topH, Math.round(8 * s), 1, ZPAL.plasma[2]);
+          // Status accent LEDs on white pylons
+          for (const ly of [Math.round(horizon * 0.25), Math.round(horizon * 0.65)]) {
+            setPx(bg, pw - 3, ly, ZPAL.accent);
+            setPx(bg, n - pw + 2, ly, ZPAL.accent);
+          }
+          // Central floor magnetic emitter ring pad
+          const emW = Math.round(9 * s);
+          fillRect(bg, cx0 - emW, horizon - 1, emW * 2, 2, ZPAL.wall[3]);
+          fillRect(bg, cx0 - emW + 2, horizon - 1, emW * 2 - 4, 1, ZPAL.plasma[2]);
+          emitters.push({ x: cx0, y: horizon - 1 });
+        } else if (chamberName === 'Cryo Dome') {
+          // Curved white geodesic clean-room dome framing the upper chamber
+          const domeR = n * 0.56;
+          for (let y = 0; y < horizon; y++) {
+            for (let x = 0; x < n; x++) {
+              const dx = x - cx0, dy = y - horizon * 0.72;
+              const dist = Math.hypot(dx * 1.08, dy * 1.15);
+              if (dist > domeR) {
+                const rim = dist - domeR;
+                const seam = ((x + y) % 9 === 0) || (y % 6 === 0);
+                bg[y * n + x] = rim < 1.3 ? ZPAL.wall[4] : rim < 2.6 ? ZPAL.wall[3] : seam ? ZPAL.wall[0] : ZPAL.wall[2];
+              } else if (Math.abs(dist - domeR + 1.2) < 0.7) {
+                bg[y * n + x] = ZPAL.plasma[1];
+              }
+            }
+          }
+          // Geodesic dome structural ribs inside the viewport
+          for (const ang of [-0.55, 0, 0.55]) {
+            for (let r = 3; r < horizon; r++) {
+              const rx = Math.round(cx0 + Math.sin(ang) * r * 0.75);
+              const ry = r;
+              if (rx > 2 && rx < n - 3 && ry < horizon) {
+                bg[ry * n + rx] = mix(bg[ry * n + rx], ZPAL.wall[2], 0.35);
+              }
+            }
+          }
+          // Central circular raised magnetic pedestal on deck
+          const pr = Math.round(7 * s);
+          fillRect(bg, cx0 - pr, horizon - 2, pr * 2, 3, ZPAL.wall[2]);
+          fillRect(bg, cx0 - pr + 1, horizon - 2, pr * 2 - 2, 1, ZPAL.wall[4]);
+          fillRect(bg, cx0 - pr + 3, horizon - 1, pr * 2 - 6, 1, ZPAL.plasma[3]);
+          setPx(bg, cx0 - pr + 1, horizon, ZPAL.accent);
+          setPx(bg, cx0 + pr - 2, horizon, ZPAL.accent);
+          emitters.push({ x: cx0, y: horizon - 2 });
+        } else {
+          // Orbital Bay: heavy white angled clean-room bulkhead struts + telemetry strip + twin emitter columns
+          fillRect(bg, 0, 0, n, 3, ZPAL.wall[3]);
+          fillRect(bg, 0, 3, n, 1, ZPAL.wall[0]);
+          for (let y = 0; y < horizon; y++) {
+            const strutW = Math.max(3, Math.round(8 * s - (y / horizon) * 4.5 * s));
+            for (let x = 0; x < strutW; x++) {
+              const col = x === strutW - 1 ? ZPAL.wall[4] : x === strutW - 2 ? ZPAL.wall[3] : (y % 5 === 0) ? ZPAL.wall[0] : ZPAL.wall[2];
+              bg[y * n + x] = col;
+              bg[y * n + (n - 1 - x)] = col;
+            }
+          }
+          // Horizontal clean-room observation lab console rail at horizon
+          fillRect(bg, 0, horizon - 2, n, 2, ZPAL.wall[2]);
+          fillRect(bg, 0, horizon - 2, n, 1, ZPAL.wall[4]);
+          // Twin magnetic launch pads left & right
+          for (const ex of [Math.round(n * 0.30), Math.round(n * 0.70)]) {
+            fillRect(bg, ex - 4, horizon - 2, 8, 2, ZPAL.wall[0]);
+            fillRect(bg, ex - 3, horizon - 2, 6, 1, ZPAL.plasma[2]);
+            setPx(bg, ex - 4, horizon - 1, ZPAL.accent);
+            setPx(bg, ex + 3, horizon - 1, ZPAL.accent);
+            emitters.push({ x: ex, y: horizon - 2 });
+          }
+        }
+
+        // Floating plasma containment lantern-pods (cleanly stratified across the chamber)
+        const pods = [];
+        const spawnPod = (x, y, z, id) => pods.push({
+          x, y, z, vx: (K.hash(id, 1, 701) - 0.5) * 0.10, ph: K.hash(id, 2, 701) * TAU,
+        });
+        const cnt = LR.int(6, 8);
+        for (let k = 0; k < cnt; k++) {
+          const z = 0.28 + (k / Math.max(1, cnt - 1)) * 0.66;
+          const u = (k + 0.5) / cnt;
+          let px;
+          if (chamberName === 'Orbital Bay') {
+            const colX = (k & 1) ? 0.30 : 0.70;
+            px = (colX + (K.hash(k, 9, 703) - 0.5) * 0.16) * n;
+          } else {
+            px = (0.22 + u * 0.56 + (K.hash(k, 9, 703) - 0.5) * 0.08) * n;
+          }
+          const py = 5 + (1 - ((k * 0.37 + LR() * 0.25) % 0.85)) * (horizon - 10);
+          spawnPod(Math.max(6, Math.min(n - 10, px)), py, z, k + 1);
+        }
+
+        let spawnId = 100, nextT = 1.5;
+        const podMap = {
+          c: ZPAL.wall[3], d: ZPAL.plasma[1], l: ZPAL.plasma[2],
+          b: ZPAL.plasma[3], m: ZPAL.plasma[4],
+        };
+
+        // Draw crisp continuous 3D-shaded floating magnetic containment ring (back half then front half)
+        const drawMagRing = (buf, rcx, rcy, rx, ry, tilt, phase, yClip, frontHalf) => {
+          const steps = 72;
+          const ct = Math.cos(tilt), st = Math.sin(tilt);
+          for (let i = 0; i < steps; i++) {
+            const a = (i / steps) * TAU;
+            const isFront = Math.sin(a) >= 0;
+            if (isFront !== frontHalf) continue;
+            const ex = Math.cos(a) * rx, ey = Math.sin(a) * ry;
+            const px = Math.round(rcx + ex * ct - ey * st);
+            const py = Math.round(rcy + ex * st + ey * ct);
+            if (px < 2 || px >= n - 2 || py < 2 || py >= yClip) continue;
+            const node = Math.sin(a * 2 - phase);
+            const col = !isFront
+              ? (node > 0.75 ? ZPAL.plasma[2] : ZPAL.plasma[0])
+              : (node > 0.84 ? ZPAL.plasma[4] : node > 0.25 ? ZPAL.plasma[3] : ZPAL.plasma[2]);
+            buf[py * n + px] = col;
+          }
+        };
+
+        return (t) => {
+          updateInput(t, horizon, (tx, ty, sid) => {
+            const ly = Math.min(ty, horizon - 5);
+            if (pods.length < 28) spawnPod(Math.max(6, Math.min(n - 10, tx - 2)), ly, 0.96, 500 + sid);
+            bursts.push({ x: tx, y: ty, age: 0, maxAge: 11, col: ZPAL.plasma[3], water: ty >= horizon });
+          });
+          if (t > nextT) {
+            spawnId++;
+            const em = emitters[spawnId % emitters.length];
+            const sx = em.x + (K.hash(spawnId, 3, 709) - 0.5) * n * 0.26;
+            if (pods.length < 18) spawnPod(Math.max(6, Math.min(n - 10, sx)), horizon - 5, 0.94, spawnId);
+            nextT = t + 1.85 + K.hash(spawnId, 4, 709) * 1.4;
+          }
+          d.set(bg);
+
+          // Floor magnetic emitter ambient glow & upward containment guide ticks
+          for (const em of emitters) {
+            const pulse = 0.78 + 0.22 * Math.sin(t * 3.0 + em.x);
+            addGlow(d, em.x, em.y, 5.5 * s, ZPAL.plasma[1], (76 * pulse) | 0, (28 * pulse) | 0);
+            for (let y = 5; y < em.y; y += 3) {
+              if (((y + (t * 6 | 0)) & 3) === 0) {
+                addPx(d, em.x, y, ZPAL.plasma[2] & 255, (ZPAL.plasma[2] >> 8) & 255, (ZPAL.plasma[2] >> 16) & 255, 55);
+              }
+            }
+          }
+
+          // Back half of signature floating magnetic containment rings
+          const ringCy = Math.round(horizon * 0.52);
+          const tiltA = (fieldName === 'Gyro Rings' ? 0.26 : 0.14) * side + Math.sin(t * 0.85) * 0.10;
+          const tiltB = -0.30 * side + Math.cos(t * 0.7) * 0.10;
+          if (fieldName === 'Gyro Rings') {
+            drawMagRing(d, cx0, ringCy, n * 0.30, n * 0.085, tiltA, t * 3.0, horizon, false);
+            drawMagRing(d, cx0, ringCy, n * 0.21, n * 0.072, tiltB, -t * 2.5, horizon, false);
+          } else if (fieldName === 'Flux Beams') {
+            drawMagRing(d, cx0, ringCy, n * 0.27, n * 0.075, 0, t * 2.4, horizon, false);
+            const colW = Math.round(n * 0.24);
+            const scanY = 4 + (((t * 12) | 0) % Math.max(4, horizon - 6));
+            for (let x = Math.round(cx0 - colW); x <= Math.round(cx0 + colW); x += 2) {
+              addPx(d, x, scanY, ZPAL.plasma[3] & 255, (ZPAL.plasma[3] >> 8) & 255, (ZPAL.plasma[3] >> 16) & 255, 95);
+            }
+          } else {
+            // Mag-Pulse: central anchor magnetic ring + smooth rising pulse rings
+            drawMagRing(d, cx0, Math.round(horizon * 0.62), n * 0.26, n * 0.068, 0, t * 2.6, horizon, false);
+            for (let k = 0; k < 2; k++) {
+              const prog = ((t * 0.38 + k * 0.5) % 1);
+              const py = Math.round(horizon - 3 - prog * (horizon - 8));
+              const rx = (6.5 + prog * 7.5) * s, ry = (1.8 + prog * 1.4) * s;
+              drawMagRing(d, cx0, py, rx, ry, 0, t * 2.2 + k * 3, horizon, false);
+            }
+          }
+
+          // Active magnetic tractor-field reticle when dragging
+          if (g.input.down && g.input.inside) {
+            const px = Math.round(g.input.x * n), py = Math.round(g.input.y * n);
+            addGlow(d, px, py, 5 * s, ZPAL.plasma[2], 95, 38);
+            for (let a = 0; a < 8; a++) {
+              const ang = a * TAU / 8 + t * 4;
+              setPx(d, px + Math.cos(ang) * 3.5, py + Math.sin(ang) * 3.5, (a & 1) ? ZPAL.plasma[4] : ZPAL.accent);
+            }
+          }
+
+          // Rising plasma containment lantern-pods + equatorial rings + glossy floor reflections
+          for (let k = pods.length - 1; k >= 0; k--) {
+            const l = pods[k];
+            l.y -= 0.12 * s * (0.45 + l.z) - windY * 0.22;
+            l.x += l.vx + Math.sin(t * 0.9 + l.ph) * 0.04 + windX * (0.32 + l.z * 0.36);
+            l.z -= 0.0020;
+            if (l.y < 3 || l.z <= 0.08 || l.x < 4 || l.x > n - 8) { pods.splice(k, 1); continue; }
+            const flick = ((t * 8 + l.ph * 5) | 0) & 1;
+            const cx = l.x + 2, cy = l.y + 2;
+            if (l.z > 0.56) {
+              addGlow(d, cx, cy, 3.6, ZPAL.plasma[2], 74, 26);
+              K.blit(g, SPR_POD, l.x, l.y, podMap);
+              // Crisp floating mini magnetic ring tips flanking the plasma orb
+              setPx(d, l.x - 1, l.y + 2, flick ? ZPAL.plasma[3] : ZPAL.plasma[2]);
+              setPx(d, l.x + 5, l.y + 2, flick ? ZPAL.plasma[2] : ZPAL.plasma[3]);
+            } else if (l.z > 0.30) {
+              addGlow(d, l.x + 1, l.y + 1, 2.4, ZPAL.plasma[2], 58, 20);
+              K.blit(g, SPR_MID, l.x, l.y, { d: ZPAL.wall[3], m: ZPAL.plasma[1], l: ZPAL.plasma[2], b: ZPAL.plasma[3], f: ZPAL.plasma[4] });
+            } else {
+              setPx(d, l.x, l.y, flick ? ZPAL.plasma[4] : ZPAL.plasma[2]);
+            }
+            // Glossy clean-room containment deck reflection (perspective-compressed so every pod reflects!)
+            const ry = horizon + 2 + Math.round((horizon - cy) * 0.40);
+            if (ry > horizon + 1 && ry < n - 1) {
+              const rx = Math.round(cx);
+              const edgeW = Math.round((chamberName === 'Orbital Bay' ? 4 : 5) * s + (ry - horizon) * 0.28);
+              if (rx > edgeW + 1 && rx < n - edgeW - 1) {
+                addGlow(d, rx, ry, l.z > 0.56 ? 2.4 : 1.4, ZPAL.plasma[1], 68, 24);
+                setPx(d, rx, ry, ZPAL.plasma[3]);
+                if (ry + 1 < n) setPx(d, rx, ry + 1, ZPAL.plasma[1]);
+              }
+            }
+          }
+
+          // Front half of signature floating magnetic containment rings (so pods pass INSIDE the rings!)
+          if (fieldName === 'Gyro Rings') {
+            drawMagRing(d, cx0, ringCy, n * 0.30, n * 0.085, tiltA, t * 3.0, horizon, true);
+            drawMagRing(d, cx0, ringCy, n * 0.21, n * 0.072, tiltB, -t * 2.5, horizon, true);
+          } else if (fieldName === 'Flux Beams') {
+            drawMagRing(d, cx0, ringCy, n * 0.27, n * 0.075, 0, t * 2.4, horizon, true);
+            for (let k = 0; k < 2; k++) {
+              const cy = horizon - 3 - (((t * 7 + k * 12) | 0) % Math.max(6, horizon - 7));
+              const w = Math.round(6 * s);
+              for (let dx = -w; dx <= w; dx++) {
+                const py = cy + Math.abs(dx >> 1);
+                if (py > 4 && py < horizon - 1) setPx(d, cx0 + dx, py, Math.abs(dx) < 2 ? ZPAL.plasma[4] : ZPAL.plasma[2]);
+              }
+            }
+          } else {
+            drawMagRing(d, cx0, Math.round(horizon * 0.62), n * 0.26, n * 0.068, 0, t * 2.6, horizon, true);
+            for (let k = 0; k < 2; k++) {
+              const prog = ((t * 0.38 + k * 0.5) % 1);
+              const py = Math.round(horizon - 3 - prog * (horizon - 8));
+              const rx = (6.5 + prog * 7.5) * s, ry = (1.8 + prog * 1.4) * s;
+              drawMagRing(d, cx0, py, rx, ry, 0, t * 2.2 + k * 3, horizon, true);
+            }
+          }
+
+          // Central magnetic ring glow reflection on the glossy floor
+          const rflY = horizon + Math.round((n - horizon) * 0.36);
+          addGlow(d, cx0, rflY, 5.5 * s, ZPAL.plasma[1], 44, 16);
+
+          // Tap magnetic shockwave rings & drag ion sparks
+          for (let i = bursts.length - 1; i >= 0; i--) {
+            const b = bursts[i]; b.age++;
+            if (b.age > b.maxAge) { bursts.splice(i, 1); continue; }
+            const r = 1.6 + b.age * 0.72;
+            for (let a = 0; a < 12; a++) {
+              const ang = a * TAU / 12 + b.age * 0.12;
+              setPx(d, b.x + Math.cos(ang) * r, b.y + Math.sin(ang) * (b.water ? r * 0.45 : r), b.age < 5 ? ZPAL.plasma[4] : ZPAL.plasma[2]);
+            }
+          }
+          for (let i = sparks.length - 1; i >= 0; i--) {
+            const sp = sparks[i]; sp.age++; sp.x += sp.vx; sp.y += sp.vy;
+            if (sp.age > sp.maxAge) { sparks.splice(i, 1); continue; }
+            setPx(d, sp.x, sp.y, sp.age < 4 ? ZPAL.plasma[4] : ZPAL.accent);
+          }
+        };
+      }
+
+      // =========================================================================
+      // LEGENDARY 1: SIGNAL CONDUIT (Tron-like Neon Circuit Conduit & Grid)
+      // =========================================================================
+      if (leg && leg.id === 1) {
+        const LR = leg.R;
+        const busName = T(g, 'Bus', wpick(LR, [['Grid Cyan', 40], ['Solar Amber', 32], ['Laser Magenta', 28]]));
+        const circuitName = T(g, 'Circuit', wpick(LR, [['Motherboard', 38], ['Twin Towers', 34], ['Core Matrix', 28]]));
+        const trafficName = T(g, 'Traffic', wpick(LR, [['Data Packets', 38], ['Hard-Light Trails', 34], ['Pulse Cascade', 28]]));
+
+        const TPAL = {
+          'Grid Cyan': {
+            void: ['#050814', '#080e20', '#0e1630', '#162244'].map(hx),
+            trace: hx('#0b3554'), traceLit: hx('#1478a8'),
+            neon: ['#0a4c74', '#12a4e8', '#50e8ff', '#ccfaff'].map(hx),
+            accent: ['#9a440c', '#f0861c', '#ffd264'].map(hx),
+            grid: hx('#0e527a'),
+          },
+          'Solar Amber': {
+            void: ['#0a0612', '#120b1e', '#1c122e', '#281a40'].map(hx),
+            trace: hx('#4a200c'), traceLit: hx('#9c4412'),
+            neon: ['#7c280a', '#de6214', '#ffb030', '#fff0bc'].map(hx),
+            accent: ['#0a5678', '#22b8e8', '#9cf0ff'].map(hx),
+            grid: hx('#662c0e'),
+          },
+          'Laser Magenta': {
+            void: ['#090514', '#120a22', '#1d1034', '#2b184a'].map(hx),
+            trace: hx('#481038'), traceLit: hx('#941c64'),
+            neon: ['#6c1046', '#d4247a', '#ff68bc', '#ffdcf0'].map(hx),
+            accent: ['#0a5c78', '#26c4ea', '#a4f4ff'].map(hx),
+            grid: hx('#581446'),
+          },
+        }[busName];
+
+        const horizon = Math.round(n * 0.64);
+        const cx0 = n * 0.5;
+        const bg = new Uint32Array(n * n);
+        const tracks = []; // list of point arrays [{x,y}, ...] for zipping data packets
+
+        // 1. Pitch-dark matte silicon backdrop with subtle wafer micro-grid
+        ditherBand(bg, 0, horizon, [TPAL.void[0], TPAL.void[1], TPAL.void[2]]);
+        for (let y = 0; y < horizon; y++) {
+          for (let x = 0; x < n; x++) {
+            if ((x % 8 === 0 && y % 4 === 0) || (y % 8 === 0 && x % 4 === 0)) {
+              bg[y * n + x] = TPAL.void[2];
+            }
+          }
+        }
+
+        // Helper to record & bake a crisp orthogonal/45-degree PCB trace with solder via pad
+        const addTrace = (pts, lit, viaEnd) => {
+          const path = [];
+          const col = lit ? TPAL.traceLit : TPAL.trace;
+          for (let i = 0; i < pts.length - 1; i++) {
+            let x0 = Math.round(pts[i][0]), y0 = Math.round(pts[i][1]);
+            const x1 = Math.round(pts[i + 1][0]), y1 = Math.round(pts[i + 1][1]);
+            const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+            for (let k = 0; k <= steps; k++) {
+              const px = Math.round(x0 + (x1 - x0) * (steps ? k / steps : 0));
+              const py = Math.round(y0 + (y1 - y0) * (steps ? k / steps : 0));
+              if (px >= 0 && px < n && py >= 0 && py < horizon) {
+                bg[py * n + px] = col;
+                path.push([px, py]);
+              }
+            }
+          }
+          if (viaEnd && path.length) {
+            const [vx, vy] = path[path.length - 1];
+            for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+              if (Math.abs(dx) + Math.abs(dy) === 1) setPx(bg, vx + dx, vy + dy, TPAL.neon[1]);
+            }
+            setPx(bg, vx, vy, TPAL.void[0]);
+          }
+          if (path.length > 4) tracks.push(path);
+        };
+
+        // 2. Circuit PCB architecture by Circuit trait
+        const vias = [];
+        if (circuitName === 'Motherboard') {
+          // Central IC processor die sitting on the horizon with radiating 45/90 PCB traces
+          const dieW = Math.round(6 * s), dieH = Math.round(4 * s);
+          fillRect(bg, cx0 - dieW, horizon - dieH, dieW * 2, dieH, TPAL.void[3]);
+          for (let x = Math.round(cx0 - dieW); x < Math.round(cx0 + dieW); x++) {
+            setPx(bg, x, horizon - dieH, TPAL.neon[2]);
+            setPx(bg, x, horizon - 1, TPAL.neon[1]);
+          }
+          for (let y = horizon - dieH; y < horizon; y++) {
+            setPx(bg, cx0 - dieW, y, TPAL.neon[2]);
+            setPx(bg, cx0 + dieW - 1, y, TPAL.neon[2]);
+          }
+          // Radiating PCB bus traces upward & outward with crisp 45-degree doglegs
+          const lanes = [-14, -9, -5, -2, 2, 5, 9, 14];
+          for (let i = 0; i < lanes.length; i++) {
+            const ox = lanes[i] * s;
+            const startX = cx0 + ox * 0.35;
+            const midY = Math.round(horizon - (6 + (i % 3) * 4) * s);
+            const bendX = cx0 + ox * 1.15;
+            const endY = Math.round((2 + K.hash(i, 3, 811) * 8) * s);
+            addTrace([[startX, horizon - dieH], [startX, midY], [bendX, midY - Math.abs(bendX - startX) * 0.65], [bendX, endY]], (i & 1) === 0, true);
+            vias.push([Math.round(bendX), endY]);
+          }
+          // Cross-bus horizontal feeder lines
+          addTrace([[1, Math.round(horizon * 0.32)], [Math.round(n * 0.24), Math.round(horizon * 0.32)], [Math.round(n * 0.32), Math.round(horizon * 0.22)]], false, true);
+          addTrace([[n - 2, Math.round(horizon * 0.36)], [Math.round(n * 0.76), Math.round(horizon * 0.36)], [Math.round(n * 0.68), Math.round(horizon * 0.26)]], false, true);
+        } else if (circuitName === 'Twin Towers') {
+          // Flanking Tron laser-monolith data towers with glowing memory-bar rungs
+          const tw = Math.max(6, Math.round(7.5 * s));
+          for (const sideS of [-1, 1]) {
+            const x0 = sideS < 0 ? 1 : n - 1 - tw;
+            const topY = Math.round(n * 0.12);
+            fillRect(bg, x0, topY, tw, horizon - topY, TPAL.void[1]);
+            // Crisp neon monolith edge outlines
+            for (let y = topY; y < horizon; y++) {
+              bg[y * n + x0] = TPAL.neon[1];
+              bg[y * n + (x0 + tw - 1)] = TPAL.neon[2];
+            }
+            for (let x = x0; x < x0 + tw; x++) bg[topY * n + x] = TPAL.neon[2];
+            // Horizontal memory-bank bars inside towers
+            for (let y = topY + 3; y < horizon - 2; y += 4) {
+              const barW = Math.max(2, tw - 3);
+              for (let bx = x0 + 1; bx < x0 + 1 + barW; bx++) {
+                bg[y * n + bx] = ((y >> 2) & 1) ? TPAL.traceLit : TPAL.neon[0];
+              }
+            }
+            // Vertical high-speed conduit bus running up each tower
+            addTrace([[x0 + (sideS < 0 ? tw - 2 : 1), horizon - 1], [x0 + (sideS < 0 ? tw - 2 : 1), topY + 1]], true, false);
+            addTrace([[x0 + (sideS < 0 ? tw + 2 : -3), horizon - 1], [x0 + (sideS < 0 ? tw + 2 : -3), Math.round(horizon * 0.35)], [cx0 + sideS * 4, Math.round(horizon * 0.20)]], false, true);
+            vias.push([Math.round(cx0 + sideS * 4), Math.round(horizon * 0.20)]);
+          }
+          // Central rising bus lines in the corridor
+          addTrace([[cx0 - 3, horizon - 1], [cx0 - 3, 4]], false, true);
+          addTrace([[cx0 + 3, horizon - 1], [cx0 + 3, 4]], false, true);
+        } else {
+          // Core Matrix: bold glowing Tron identity-disc / radial PCB hub suspended in sky
+          const hubY = Math.round(horizon * 0.44);
+          const hubR = Math.round(6.2 * s);
+          // 8 radial PCB bus spokes with stepped elbows
+          for (let a = 0; a < 8; a++) {
+            const ang = a * (TAU / 8) + 0.39;
+            const x1 = cx0 + Math.cos(ang) * (hubR + 1), y1 = hubY + Math.sin(ang) * (hubR + 1);
+            const x2 = cx0 + Math.cos(ang) * (n * 0.38), y2 = hubY + Math.sin(ang) * (horizon * 0.44);
+            const x3 = x2 + (Math.cos(ang) >= 0 ? 5 : -5);
+            addTrace([[x1, y1], [x2, Math.min(horizon - 2, Math.max(2, y2))], [Math.max(1, Math.min(n - 2, x3)), Math.min(horizon - 2, Math.max(2, y2))]], (a & 1) === 0, true);
+          }
+          // Vertical power spine connecting horizon to Core Matrix hub + subtle corner silicon PCB bus lines
+          addTrace([[cx0, horizon - 1], [cx0, hubY + hubR]], true, false);
+          addTrace([[2, horizon - 1], [2, Math.round(horizon * 0.62)], [Math.round(n * 0.16), Math.round(horizon * 0.48)]], false, true);
+          addTrace([[n - 3, horizon - 1], [n - 3, Math.round(horizon * 0.62)], [Math.round(n * 0.84), Math.round(horizon * 0.48)]], false, true);
+          // Draw crisp concentric glowing rings of the Core Matrix hub
+          for (let y = Math.max(1, hubY - hubR - 1); y <= Math.min(horizon - 1, hubY + hubR + 1); y++) {
+            for (let x = Math.max(1, Math.floor(cx0 - hubR - 1)); x <= Math.min(n - 2, Math.ceil(cx0 + hubR + 1)); x++) {
+              const dist = Math.hypot(x - cx0, y - hubY);
+              if (Math.abs(dist - hubR) < 0.72) bg[y * n + x] = TPAL.neon[2];
+              else if (Math.abs(dist - hubR * 0.52) < 0.65) bg[y * n + x] = TPAL.neon[1];
+              else if (dist < hubR * 0.42) bg[y * n + x] = TPAL.void[0];
+            }
+          }
+          vias.push([Math.round(cx0), hubY]);
+        }
+
+        // 3. Tron Vanishing-Point Perspective Laser Grid Floor below horizon
+        ditherBand(bg, horizon, n, [TPAL.void[1], TPAL.void[0]]);
+        // Blazing neon horizon bus bar
+        for (let x = 0; x < n; x++) {
+          bg[horizon * n + x] = TPAL.neon[2];
+          if (horizon - 1 >= 0) bg[(horizon - 1) * n + x] = mix(bg[(horizon - 1) * n + x], TPAL.neon[1], 0.55);
+        }
+        // Perspective radial lines fanning from vanishing point above horizon
+        const vpY = horizon - Math.round(7 * s);
+        for (let k = -7; k <= 7; k++) {
+          const bx = cx0 + k * (n * 0.14);
+          for (let y = horizon + 1; y < n; y++) {
+            const frac = (y - vpY) / Math.max(1, n - vpY);
+            const gx = Math.round(cx0 + (bx - cx0) * frac);
+            if (gx >= 0 && gx < n) bg[y * n + gx] = k === 0 ? TPAL.neon[1] : TPAL.grid;
+          }
+        }
+
+        // Zipping data packets along precomputed PCB tracks
+        const packets = [];
+        const pktCount = trafficName === 'Data Packets' ? 14 : 8;
+        for (let k = 0; k < pktCount; k++) {
+          const ti = k % Math.max(1, tracks.length);
+          packets.push({
+            ti, pos: LR() * tracks[ti].length,
+            spd: LR.range(0.55, 1.15), accent: (k % 3) === 0,
+          });
+        }
+
+        // Ascending Tron hard-light diamond lanterns (stratified across width for crisp negative space)
+        const lanterns = [];
+        const spawn = (x, y, z, id) => lanterns.push({
+          x, y, z, vx: (K.hash(id, 1, 821) - 0.5) * 0.08, ph: K.hash(id, 2, 821) * TAU,
+          altCol: (id % 3) === 0,
+        });
+        const cnt = LR.int(6, 9);
+        for (let k = 0; k < cnt; k++) {
+          const z = 0.28 + (k / Math.max(1, cnt - 1)) * 0.68;
+          const u = (k + 0.5) / cnt;
+          const lx = (0.14 + u * 0.72 + (K.hash(k, 7, 823) - 0.5) * 0.08) * n;
+          const ly = 4 + (1 - ((k * 0.41 + LR() * 0.25) % 0.86)) * (horizon - 9);
+          spawn(Math.max(3, Math.min(n - 7, lx)), ly, z, k + 1);
+        }
+
+        let spawnId = 200, nextT = 1.5;
+        const dragTrail = []; // live hard-light laser ribbon when user drags
+
+        return (t) => {
+          updateInput(t, horizon, (tx, ty, sid) => {
+            const ly = Math.min(ty, horizon - 5);
+            if (lanterns.length < 28) spawn(Math.max(3, Math.min(n - 7, tx - 2)), ly, 0.96, 600 + sid);
+            bursts.push({ x: tx, y: ty, age: 0, maxAge: 10, col: TPAL.neon[3], water: ty >= horizon });
+          });
+          if (g.input.down && g.input.inside) {
+            dragTrail.push({ x: g.input.x * n, y: g.input.y * n, age: 0 });
+            if (dragTrail.length > 18) dragTrail.shift();
+          }
+          if (t > nextT) {
+            spawnId++;
+            if (lanterns.length < 18) spawn(6 + K.hash(spawnId, 5, 829) * (n - 14), horizon - 5, 0.94, spawnId);
+            nextT = t + 1.8 + K.hash(spawnId, 6, 829) * 1.4;
+          }
+          d.set(bg);
+
+          // Crisp spaced scrolling perspective horizontal scanlines on Tron grid floor
+          const floorH = n - horizon;
+          for (let k = 0; k < 4; k++) {
+            const u = ((k / 4 + t * 0.20) % 1);
+            const gy = horizon + 2 + Math.floor(Math.pow(u, 1.55) * (floorH - 3));
+            if (gy > horizon + 1 && gy < n) {
+              const col = u > 0.62 ? TPAL.neon[1] : TPAL.grid;
+              for (let x = 0; x < n; x++) {
+                const i = gy * n + x;
+                d[i] = d[i] === TPAL.grid || d[i] === TPAL.neon[1] ? TPAL.neon[2] : col;
+              }
+            }
+          }
+
+          // Traffic signature: Pulse Cascade voltage sweep across silicon plane & horizon
+          if (trafficName === 'Pulse Cascade') {
+            const waveY = horizon - 1 - (((t * 10) | 0) % Math.max(4, horizon - 2));
+            for (let x = 0; x < n; x++) {
+              const i = waveY * n + x;
+              if (d[i] === TPAL.trace || d[i] === TPAL.traceLit) d[i] = TPAL.neon[2];
+            }
+            // Horizon audio/signal equalizer pulses
+            for (let x = 2; x < n - 2; x += 3) {
+              const eqH = 1 + ((Math.sin(t * 4 + x * 0.6) * 0.5 + 0.5) * 2.5 | 0);
+              for (let q = 1; q <= eqH; q++) setPx(d, x, horizon - q, q === eqH ? TPAL.accent[2] : TPAL.neon[1]);
+            }
+          }
+
+          // Pulsing IC via nodes
+          for (let i = 0; i < vias.length; i++) {
+            const [vx, vy] = vias[i];
+            if (Math.sin(t * 4.5 + i * 1.7) > 0.2) setPx(d, vx, vy, (i & 1) ? TPAL.accent[2] : TPAL.neon[3]);
+          }
+
+          // Zipping luminous data packets racing along PCB traces
+          for (const pk of packets) {
+            const tr = tracks[pk.ti];
+            if (!tr || !tr.length) continue;
+            pk.pos = (pk.pos + pk.spd) % tr.length;
+            const head = pk.pos | 0;
+            const cHead = pk.accent ? TPAL.accent[2] : TPAL.neon[3];
+            const cTail = pk.accent ? TPAL.accent[1] : TPAL.neon[2];
+            const cFade = pk.accent ? TPAL.accent[0] : TPAL.neon[1];
+            const p0 = tr[head];
+            setPx(d, p0[0], p0[1], cHead);
+            if (head >= 1) setPx(d, tr[head - 1][0], tr[head - 1][1], cTail);
+            if (head >= 2) setPx(d, tr[head - 2][0], tr[head - 2][1], cFade);
+          }
+
+          // Live hard-light laser conduit trail from pointer drag
+          for (let i = dragTrail.length - 1; i >= 0; i--) {
+            const pt = dragTrail[i]; pt.age++;
+            if (pt.age > 14) { dragTrail.splice(i, 1); continue; }
+            setPx(d, pt.x, pt.y, pt.age < 5 ? TPAL.neon[3] : pt.age < 10 ? TPAL.neon[2] : TPAL.neon[1]);
+            if (i > 0) {
+              const prev = dragTrail[i - 1];
+              line(g, prev.x, prev.y, pt.x, pt.y, pt.age < 6 ? TPAL.neon[2] : TPAL.neon[1]);
+            }
+          }
+
+          // Ascending Tron wireframe diamond lanterns + hard-light trails + floor reflections
+          for (let k = lanterns.length - 1; k >= 0; k--) {
+            const l = lanterns[k];
+            l.y -= 0.13 * s * (0.45 + l.z) - windY * 0.22;
+            l.x += l.vx + Math.sin(t * 0.8 + l.ph) * 0.04 + windX * (0.34 + l.z * 0.38);
+            l.z -= 0.0022;
+            if (l.y < 1 || l.z <= 0.06 || l.x < 1 || l.x > n - 6) { lanterns.splice(k, 1); continue; }
+            const flick = ((t * 8 + l.ph * 5) | 0) & 1;
+            const cx = l.x + 2, cy = l.y + 2;
+            const edgeC = l.altCol ? TPAL.accent[0] : TPAL.neon[1];
+            const midC = l.altCol ? TPAL.accent[1] : TPAL.neon[2];
+            const coreC = l.altCol ? TPAL.accent[2] : TPAL.neon[3];
+            const glowC = l.altCol ? TPAL.accent[1] : TPAL.neon[1];
+
+            // Hard-light vertical laser vector trail
+            const trailLen = trafficName === 'Hard-Light Trails' ? Math.round(9 * s) : Math.round(4 * s);
+            for (let q = 4; q < trailLen; q++) {
+              const ty = Math.round(cy + q);
+              if (ty < horizon && ((q & 1) === 0 || trafficName === 'Hard-Light Trails')) {
+                setPx(d, cx, ty, q < 6 ? midC : edgeC);
+              }
+            }
+
+            if (l.z > 0.54) {
+              addGlow(d, cx, cy, 3.8, glowC, 72, 24);
+              K.blit(g, SPR_TRON, l.x, l.y, {
+                l: edgeC, m: midC, w: coreC, f: flick ? coreC : midC,
+              });
+            } else if (l.z > 0.30) {
+              addGlow(d, l.x + 1, l.y + 1, 2.3, glowC, 54, 20);
+              K.blit(g, SPR_TRON_MID, l.x, l.y, { l: midC, w: coreC, f: edgeC });
+            } else {
+              setPx(d, l.x, l.y, flick ? coreC : midC);
+            }
+
+            // Crisp hard-light reflection onto dark silicon grid floor (perspective-compressed)
+            const ry = horizon + 2 + Math.round((horizon - cy) * 0.44);
+            if (ry > horizon + 1 && ry < n - 1) {
+              const rx = Math.round(cx);
+              addGlow(d, rx, ry, l.z > 0.54 ? 2.4 : 1.5, glowC, 66, 24);
+              setPx(d, rx, ry, midC);
+              if (ry + 2 < n) setPx(d, rx, ry + 2, edgeC);
+            }
+          }
+
+          // Tap diamond hard-light ping shockwave & sparks
+          for (let i = bursts.length - 1; i >= 0; i--) {
+            const b = bursts[i]; b.age++;
+            if (b.age > b.maxAge) { bursts.splice(i, 1); continue; }
+            const r = Math.round(1.5 + b.age * 0.85);
+            const col = b.age < 5 ? TPAL.neon[3] : TPAL.accent[1];
+            // Crisp Manhattan diamond Tron ping!
+            for (let dx = -r; dx <= r; dx++) {
+              const dy = r - Math.abs(dx);
+              setPx(d, b.x + dx, b.y - dy, col);
+              setPx(d, b.x + dx, b.y + dy, col);
+            }
+          }
+          for (let i = sparks.length - 1; i >= 0; i--) {
+            const sp = sparks[i]; sp.age++; sp.x += sp.vx; sp.y += sp.vy;
+            if (sp.age > sp.maxAge) { sparks.splice(i, 1); continue; }
+            setPx(d, sp.x, sp.y, sp.age < 4 ? TPAL.neon[3] : TPAL.accent[2]);
+          }
+        };
+      }
+
+      // =========================================================================
+      // LEGENDARY 2: STARLIGHT SEA (Cosmic nebula mirror-sea & astral lanterns)
+      // =========================================================================
+      if (leg && leg.id === 2) {
+        const LR = leg.R;
+        const nebName = T(g, 'Nebula', wpick(LR, [['Cosmic Violet', 38], ['Aurora Teal', 34], ['Solar Rose', 28]]));
+        const horName = T(g, 'Horizon', wpick(LR, [['Crescent Boat', 38], ['Crystal Arch', 32], ['Mirror Sea', 30]]));
+        const trlName = T(g, 'Trails', wpick(LR, [['Stardust', 38], ['Constellations', 34], ['Comet Shower', 28]]));
+
+        const NPAL = {
+          'Cosmic Violet': {
+            void: ['#070616', '#0e0b26', '#18123c', '#261a52'].map(hx),
+            neb: ['#28164e', '#462276', '#6c349a', '#9852bc'].map(hx),
+            lan: ['#b84c14', '#f08424', '#ffc244', '#ffe896', '#fff9de'].map(hx),
+            link: hx('#9e8ce8'), boat: hx('#ffe4a0'),
+          },
+          'Aurora Teal': {
+            void: ['#050c18', '#091628', '#10243c', '#1a3450'].map(hx),
+            neb: ['#0e3848', '#185c6a', '#2c868e', '#52b2b2'].map(hx),
+            lan: ['#b0341c', '#ea662c', '#ffa248', '#ffd88a', '#fff4d4'].map(hx),
+            link: hx('#78d8d4'), boat: hx('#ffda98'),
+          },
+          'Solar Rose': {
+            void: ['#0d0614', '#1a0c24', '#2c1238', '#421a48'].map(hx),
+            neb: ['#481632', '#742448', '#a23c60', '#cc6680'].map(hx),
+            lan: ['#b85e14', '#eb9624', '#ffcc4c', '#ffea9c', '#fffbe4'].map(hx),
+            link: hx('#f0a8c0'), boat: hx('#ffeca8'),
+          },
+        }[nebName];
+
+        const horizon = Math.round(n * 0.56);
+        const bg = new Uint32Array(n * n);
+        const nz = U.noise(LR);
+        const slope = LR() < 0.5 ? 0.52 : -0.52;
+        const nebOff = LR.range(-0.12, 0.12) * n;
+
+        // Paint cosmic sky + diagonal swirling nebula band
+        for (let y = 0; y < horizon; y++) {
+          for (let x = 0; x < n; x++) {
+            const bandY = horizon * 0.48 + (x - n * 0.5) * slope + nebOff + Math.sin(x * 0.14) * 3.5;
+            const dist = Math.abs(y - bandY) / (n * 0.24);
+            const nv = nz.n2(x * 0.12, y * 0.14) * 0.45 + 0.5;
+            const strength = Math.max(0, 1 - dist + (nv - 0.5) * 0.65);
+            if (strength > 0.28) {
+              const qi = Math.min(3, Math.floor((strength - 0.28) * 4.8 + dth(x, y) * 0.85));
+              bg[y * n + x] = NPAL.neb[Math.max(0, qi)];
+            } else {
+              const si = Math.min(3, Math.floor((y / horizon) * 3 + dth(x, y) * 0.7));
+              bg[y * n + x] = NPAL.void[Math.max(0, si)];
+            }
+          }
+        }
+        // Mirror cosmic sky cleanly into the Starlight Sea below
+        for (let y = horizon; y < n; y++) {
+          const my = Math.max(0, Math.min(horizon - 1, 2 * horizon - y - 1));
+          for (let x = 0; x < n; x++) {
+            const wob = ((y - horizon) & 3) === 0 ? 1 : 0;
+            const sx = Math.min(n - 1, x + wob);
+            bg[y * n + x] = mix(bg[my * n + sx], NPAL.void[0], 0.24);
+          }
+        }
+        // Luminous glassy horizon line
+        for (let x = 0; x < n; x++) {
+          bg[horizon * n + x] = mix(NPAL.neb[2], NPAL.lan[3], horName === 'Mirror Sea' ? 0.55 : 0.28);
+        }
+        // Optional Crystal Arch rising from the mirror sea
+        if (horName === 'Crystal Arch') {
+          const ax = n * 0.5, ar = n * 0.28;
+          for (let k = 0; k <= 16; k++) {
+            const ang = Math.PI + (k / 16) * Math.PI;
+            const sx = Math.round(ax + Math.cos(ang) * ar), sy = Math.round(horizon + Math.sin(ang) * ar * 0.72);
+            const col = (k & 1) ? NPAL.neb[3] : NPAL.lan[3];
+            setPx(bg, sx, sy, col); setPx(bg, sx, sy + 1, NPAL.neb[2]);
+            // Mirror arch in the sea
+            const my = 2 * horizon - sy;
+            if (my < n) setPx(bg, sx, my, mix(col, NPAL.void[0], 0.35));
+          }
+        }
+
+        const stars = Array.from({ length: 42 }, (_, k) => ({
+          x: Math.floor(LR() * n), y: Math.floor(LR() * (horizon - 2)),
+          ph: LR() * TAU, bright: k < 12,
+        }));
+        const lanterns = [];
+        const spawn = (x, y, z, id) => lanterns.push({
+          x, y, z, vx: (K.hash(id, 1, 611) - 0.5) * 0.13, ph: K.hash(id, 2, 611) * TAU,
+        });
+        const cnt = LR.int(10, 16);
+        for (let k = 0; k < cnt; k++) {
+          const z = LR.range(0.22, 0.96);
+          spawn(LR.range(0.12, 0.88) * n, horizon - 2 - (1 - z) * (horizon * 0.86), z, k + 1);
+        }
+        const comets = trlName === 'Comet Shower' ? Array.from({ length: 3 }, (_, k) => ({
+          x: LR() * n, y: LR() * (horizon * 0.5), vx: LR.range(0.6, 1.1) * (slope > 0 ? 1 : -1), vy: LR.range(0.3, 0.55), wait: k * 14,
+        })) : [];
+
+        let spawnId = 300, nextT = 1.3;
+        const orbMap = (fl) => ({ d: NPAL.lan[0], l: NPAL.lan[2], b: NPAL.lan[3], m: NPAL.lan[4], f: fl ? NPAL.lan[4] : NPAL.lan[3] });
+
+        return (t) => {
+          updateInput(t, horizon, (tx, ty, sid) => {
+            const ly = Math.min(ty, horizon - 3);
+            if (lanterns.length < 38) spawn(Math.max(2, Math.min(n - 6, tx - 2)), ly, 0.96, 700 + sid);
+            bursts.push({ x: tx, y: ty, age: 0, maxAge: 12, col: NPAL.lan[4], water: ty >= horizon });
+          });
+          if (t > nextT) {
+            spawnId++;
+            if (lanterns.length < 30) spawn(4 + K.hash(spawnId, 7, 623) * (n - 10), horizon - 3, 0.94, spawnId);
+            nextT = t + 1.3 + K.hash(spawnId, 8, 623) * 1.3;
+          }
+          d.set(bg);
+
+          // Twinkling stars + mirrored starlight in the sea
+          for (const st of stars) {
+            const tw = Math.sin(t * 2.4 + st.ph);
+            if (tw > -0.2) {
+              const sc = st.bright && tw > 0.5 ? NPAL.lan[4] : tw > 0.2 ? NPAL.neb[3] : NPAL.neb[2];
+              d[st.y * n + st.x] = sc;
+              const my = 2 * horizon - st.y;
+              if (my > horizon && my < n) d[my * n + st.x] = mix(sc, NPAL.void[0], 0.42);
+            }
+          }
+
+          // Optional Crescent Boat gliding across the starlight sea
+          if (horName === 'Crescent Boat') {
+            const bx = ((n * 0.25 + t * 1.1) % (n + 12)) - 6;
+            const by = Math.round(horizon + 4 * s);
+            for (let dx = -4; dx <= 4; dx++) {
+              const curve = Math.round((dx * dx) * 0.14);
+              setPx(d, bx + dx, by - curve, NPAL.boat);
+              setPx(d, bx + dx, by - curve + 1, NPAL.lan[2]);
+            }
+            addGlow(d, bx, by - 1, 4.5, NPAL.lan[2], 70, 28);
+            // Tiny starlight sail / figure
+            setPx(d, bx, by - 2, NPAL.lan[4]); setPx(d, bx, by - 3, NPAL.lan[3]);
+          }
+
+          // Optional Comet Shower streaks
+          for (const cm of comets) {
+            if (cm.wait > 0) { cm.wait--; continue; }
+            cm.x += cm.vx; cm.y += cm.vy;
+            for (let q = 0; q < 5; q++) {
+              setPx(d, cm.x - cm.vx * q * 0.7, cm.y - cm.vy * q * 0.7, q === 0 ? NPAL.lan[4] : q < 3 ? NPAL.neb[3] : NPAL.neb[2]);
+            }
+            if (cm.x < -4 || cm.x > n + 4 || cm.y > horizon - 2) {
+              cm.x = (K.hash((t * 10 | 0), cm.vx * 99, 641)) * n;
+              cm.y = 1 + K.hash((t * 10 | 0), cm.vy * 99, 643) * (horizon * 0.25);
+              cm.wait = 10;
+            }
+          }
+
+          // Update astral lanterns
+          for (let k = lanterns.length - 1; k >= 0; k--) {
+            const l = lanterns[k];
+            l.y -= 0.13 * s * (0.45 + l.z) - windY * 0.24;
+            l.x += l.vx + Math.sin(t * 0.8 + l.ph) * 0.06 + windX * (0.34 + l.z * 0.38);
+            l.z -= 0.0022;
+            if (l.y < -3 || l.z <= 0.05 || l.x < -4 || l.x > n + 4) { lanterns.splice(k, 1); continue; }
+          }
+
+          // Optional Constellation threads linking nearby lanterns
+          if (trlName === 'Constellations') {
+            for (let i = 0; i < lanterns.length; i++) {
+              const a = lanterns[i];
+              for (let j = i + 1; j < lanterns.length; j++) {
+                const b = lanterns[j];
+                const dx = a.x - b.x, dy = a.y - b.y;
+                if (dx * dx + dy * dy < (13 * s) * (13 * s)) {
+                  line(g, a.x + 2, a.y + 2, b.x + 2, b.y + 2, (px, py, step) => {
+                    if ((step & 1) === 0 && py < horizon) setPx(d, px, py, mix(d[py * n + px] || NPAL.void[0], NPAL.link, 0.55));
+                  });
+                }
+              }
+            }
+          }
+
+          // Draw astral crystal-orb lanterns + stardust trails + perfect cosmic mirror reflections
+          for (const l of lanterns) {
+            const flick = ((t * 7 + l.ph * 5) | 0) & 1;
+            const cx = l.x + 2, cy = l.y + 2;
+            if (trlName === 'Stardust') {
+              for (let q = 1; q <= 4; q++) {
+                const sx = cx + Math.sin(t * 2 + l.ph + q) * 0.7 - windX * q * 0.5;
+                const sy = cy + q * 1.6;
+                if (sy < horizon) setPx(d, sx, sy, q <= 2 ? NPAL.lan[3] : NPAL.neb[3]);
+              }
+            }
+            if (l.z > 0.54) {
+              addGlow(d, cx, cy, 4.6, NPAL.lan[2], 78, 30);
+              K.blit(g, SPR_ORB, l.x, l.y, orbMap(flick));
+            } else if (l.z > 0.28) {
+              addGlow(d, l.x + 1, l.y + 1, 2.8, NPAL.lan[2], 62, 24);
+              K.blit(g, SPR_MID, l.x, l.y, { d: NPAL.lan[1], m: NPAL.lan[2], l: NPAL.lan[3], b: NPAL.lan[4], f: NPAL.lan[4] });
+            } else {
+              setPx(d, l.x, l.y, flick ? NPAL.lan[4] : NPAL.lan[2]);
+            }
+            // Cosmic mirror reflection in sea
+            const ry = Math.round(2 * horizon - cy);
+            if (ry > horizon && ry < n) {
+              const rx = Math.round(cx + Math.sin(t * 2.2 + ry * 0.6) * 0.6);
+              addGlow(d, rx, ry, l.z > 0.54 ? 3.2 : 1.8, NPAL.lan[2], 58, 22);
+              setPx(d, rx, ry, NPAL.lan[3]);
+              if (ry + 2 < n) setPx(d, rx + (flick ? 1 : -1), ry + 2, NPAL.lan[1]);
+            }
+          }
+
+          // Tap starlight rings & drag stardust wake (mirrored in sea!)
+          for (let i = bursts.length - 1; i >= 0; i--) {
+            const b = bursts[i]; b.age++;
+            if (b.age > b.maxAge) { bursts.splice(i, 1); continue; }
+            const r = 1.4 + b.age * 0.65;
+            for (let a = 0; a < 10; a++) {
+              const ang = a * TAU / 10 + b.age * 0.15;
+              setPx(d, b.x + Math.cos(ang) * r, b.y + Math.sin(ang) * (b.water ? r * 0.45 : r), b.age < 5 ? NPAL.lan[4] : NPAL.neb[3]);
+            }
+          }
+          for (let i = sparks.length - 1; i >= 0; i--) {
+            const sp = sparks[i]; sp.age++; sp.x += sp.vx; sp.y += sp.vy;
+            if (sp.age > sp.maxAge) { sparks.splice(i, 1); continue; }
+            setPx(d, sp.x, sp.y, sp.age < 4 ? NPAL.lan[4] : NPAL.neb[3]);
+            const my = Math.round(2 * horizon - sp.y);
+            if (my > horizon && my < n) setPx(d, sp.x, my, NPAL.neb[2]);
+          }
+        };
+      }
+
+      // =========================================================================
+      // STANDARD EDITION (Beloved warm glow over water as v0 home + rich variety)
+      // =========================================================================
+      let skyName = wpick(R, [['Midnight Indigo', 28], ['Dusk Rose', 24], ['Jade Harbor', 20], ['Crimson Festival', 16], ['Aurora Dusk', 12]]);
+      let shoreName = wpick(R, [['Still Lake', 22], ['Lantern Boats', 22], ['Arched Bridge', 22], ['Harbor Pagoda', 18], ['Hillside Town', 16]]);
+      let paperName = wpick(R, [['Warm Gold', 34], ['Vermilion', 24], ['Blossom Pink', 18], ['Ivory Silk', 14], ['Festival Mix', 10]]);
+      let featName = wpick(R, [['Crescent Moon', 28], ['Full Moon', 22], ['Starry Night', 22], ['Firefly Mist', 16], ['Lantern Shower', 12]]);
+      let relName = wpick(R, [['Festival', 40], ['Grand Ascent', 28], ['Quiet Drift', 20], ['Twin Columns', 12]]);
+
+      if (g.home) {
+        skyName = 'Midnight Indigo';
+        shoreName = 'Still Lake';
+        paperName = 'Warm Gold';
+        featName = 'Crescent Moon';
+        relName = 'Festival';
+      }
+      T(g, 'Sky', skyName);
+      T(g, 'Shore', shoreName);
+      T(g, 'Lanterns', paperName);
+      T(g, 'Sky Feature', featName);
+      T(g, 'Release', relName);
+      const rf = rareOf(g, 'Sky Lanterns', 'Gilded Lantern', 'Paper Crane');
+      T(g, 'Rare Find', rf.label);
+      const rfLanX = rf.tier === 1 ? rf.R.range(0.32, 0.68) * n : 0;
+      const rfCraneDir = rf.tier === 2 ? (rf.R.bool(0.5) ? 1 : -1) : 1;
+      const rfCraneY = rf.tier === 2 ? rf.R.range(0.18, 0.42) : 0.25;
+      const SL_GOLD_HI = hx('#fff8d4'), SL_GOLD = hx('#ffd452'), SL_GOLD_DK = hx('#b86814'), SL_CRIM = hx('#d93038'), SL_CRANE = hx('#f8f2e4'), SL_CRANE_SH = hx('#c6d2e4');
+
+      const SKY_RAMP = {
+        'Midnight Indigo': { sky: ['#070b22', '#101940', '#1d2b5e', '#2f3b6e'].map(hx), sil: hx('#080b1c'), far: hx('#121a38'), water: ['#060a1c', '#0b1430', '#142246'].map(hx), moon: hx('#f6eed0') },
+        'Dusk Rose': { sky: ['#100b26', '#241740', '#47244d', '#783854'].map(hx), sil: hx('#120a1a'), far: hx('#241530'), water: ['#0e091e', '#1e1232', '#381e3e'].map(hx), moon: hx('#fae8d0') },
+        'Jade Harbor': { sky: ['#05111b', '#0b2232', '#14374a', '#204f60'].map(hx), sil: hx('#050e15'), far: hx('#0b1f2a'), water: ['#040e17', '#081c28', '#102e3e'].map(hx), moon: hx('#ecf4dc') },
+        'Crimson Festival': { sky: ['#130812', '#27101f', '#42192b', '#632836'].map(hx), sil: hx('#0e060b'), far: hx('#1f0d18'), water: ['#0f060e', '#1e0c18', '#341624'].map(hx), moon: hx('#fce8c8') },
+        'Aurora Dusk': { sky: ['#060d20', '#0d1d38', '#183052', '#254468'].map(hx), sil: hx('#060c1a'), far: hx('#102038'), water: ['#050b1a', '#0a1830', '#142a48'].map(hx), moon: hx('#e8f6e8') },
+      }[skyName];
+
+      const LAN_RAMPS = {
+        'Warm Gold': ['#9c3812', '#d96a1c', '#ffa832', '#ffd872', '#fff6d0'].map(hx),
+        'Vermilion': ['#8f1e1a', '#cc3b22', '#fa6e32', '#ffb860', '#fff0be'].map(hx),
+        'Blossom Pink': ['#8c244c', '#c84674', '#f87ca2', '#ffc0d2', '#fff0f6'].map(hx),
+        'Ivory Silk': ['#785f3e', '#b59668', '#e2c898', '#f6e8c4', '#fffdf0'].map(hx),
+      };
+      const mixList = [LAN_RAMPS['Warm Gold'], LAN_RAMPS['Vermilion'], LAN_RAMPS['Blossom Pink']];
+      const pickLan = (k) => paperName === 'Festival Mix' ? mixList[k % 3] : LAN_RAMPS[paperName];
+      const mainLan = pickLan(0);
+
+      const seed = R.int(1, 999);
+      const side = R() < 0.5 ? 1 : -1;
+      const wet = shoreName !== 'Hillside Town';
+      const horizon = Math.round(n * ({
+        'Still Lake': 0.62, 'Lantern Boats': 0.57, 'Arched Bridge': 0.64, 'Harbor Pagoda': 0.63, 'Hillside Town': 0.55,
+      }[shoreName] + (g.home ? 0 : R.range(-0.02, 0.02))));
+
+      // Precompute static sky + aurora + moon + shore silhouette + base water/town into `bg`
+      const bg = new Uint32Array(n * n);
+      ditherBand(bg, 0, horizon, SKY_RAMP.sky);
+
+      // Subtle aurora curtains for Aurora Dusk (baked softly into upper sky, far from #1afe49)
+      if (skyName === 'Aurora Dusk') {
+        const ac1 = hx('#247c78'), ac2 = hx('#56b8a8'), ac3 = hx('#6856a8');
+        for (let x = 0; x < n; x++) {
+          const ay = Math.round(horizon * (0.28 + 0.12 * Math.sin(x * 0.15 + seed)));
+          const ah = Math.round(5 * s + 3 * Math.sin(x * 0.23));
+          for (let k = 0; k < ah; k++) {
+            const yy = ay - k;
+            if (yy >= 0 && yy < horizon) {
+              const col = k < 2 ? ac2 : k < ah * 0.6 ? ac1 : ac3;
+              if (dth(x, yy) < 0.65 - k / (ah * 1.4)) bg[yy * n + x] = mix(bg[yy * n + x], col, 0.45);
+            }
+          }
+        }
+      }
+
+      // Moon (Crescent or Full)
+      const hasMoon = featName === 'Crescent Moon' || featName === 'Full Moon';
+      const moonX = Math.round(n * (g.home ? 0.78 : (side > 0 ? R.range(0.70, 0.84) : R.range(0.16, 0.30))));
+      const moonY = Math.round(horizon * (g.home ? 0.24 : R.range(0.20, 0.32)));
+      if (hasMoon) {
+        drawMoon(bg, moonX, moonY, (featName === 'Full Moon' ? 3.2 : 2.6) * s, SKY_RAMP.moon, SKY_RAMP.sky[0], featName === 'Crescent Moon');
+      }
+
+      // Soft horizon mist band for Firefly Mist
+      if (featName === 'Firefly Mist') {
+        for (let y = Math.max(0, horizon - Math.round(5 * s)); y < horizon; y++) {
+          const f = 1 - (horizon - y) / (5 * s);
+          for (let x = 0; x < n; x++) if (f * 0.7 > dth(x, y)) bg[y * n + x] = mix(bg[y * n + x], SKY_RAMP.sky[3], 0.55);
+        }
+      }
+
+      // Far & near horizon silhouettes
+      for (let x = 0; x < n; x++) {
+        const farH = Math.round((Math.sin(x * 0.09 + seed * 0.3) * 0.5 + 0.5) * 4.5 * s + 2 * s);
+        const nearH = shoreName === 'Lantern Boats'
+          ? Math.round((Math.sin(x * 0.13 + seed) * 0.5 + 0.5) * 2.5 * s + 1)
+          : Math.round((Math.sin(x * 0.17 + seed * 0.7) * 0.5 + 0.5) * 3.2 * s + 1.2);
+        for (let y = horizon - farH; y < horizon; y++) setPx(bg, x, y, SKY_RAMP.far);
+        for (let y = horizon - nearH; y < horizon; y++) setPx(bg, x, y, SKY_RAMP.sil);
+      }
+
+      // Base water or hillside town foreground
+      if (wet) {
+        ditherBand(bg, horizon, n, [SKY_RAMP.water[2], SKY_RAMP.water[1], SKY_RAMP.water[0]]);
+        for (let x = 0; x < n; x++) bg[horizon * n + x] = SKY_RAMP.sil;
+      } else {
+        // Hillside Town dry foreground: layered dark slope + gabled roofs + glowing warm windows
+        const fA = mix(SKY_RAMP.sil, SKY_RAMP.far, 0.35), fB = mix(SKY_RAMP.sil, SKY_RAMP.far, 0.6);
+        for (let y = horizon; y < n; y++) {
+          for (let x = 0; x < n; x++) bg[y * n + x] = y === horizon ? SKY_RAMP.sil : ((y - horizon) % 4 === 0 && ((x + y) % 7) < 3) ? fB : fA;
+        }
+        // Gabled roofs & lit windows
+        for (let x = -1, k = 0; x < n; k++) {
+          const rw = Math.round((5 + 4 * K.hash(k, 21, seed)) * s);
+          const ry = Math.round(horizon + (0.22 + 0.44 * K.hash(k, 22, seed)) * (n - horizon));
+          const wallC = (k & 1) ? SKY_RAMP.sil : mix(SKY_RAMP.sil, SKY_RAMP.far, 0.45);
+          fillRect(bg, x, ry, rw, n - ry, wallC);
+          for (let r = 0; r < rw / 2; r++) fillRect(bg, x + r, ry - Math.round(r * 0.6) - 1, rw - 2 * r, 1, SKY_RAMP.sil);
+          for (let wy = ry + 2; wy < n - 2; wy += 3) {
+            for (let wx = x + 1; wx < x + rw - 1; wx += 2) {
+              if (K.hash(wx, wy, seed) > 0.66) setPx(bg, wx, wy, mainLan[3]);
+            }
+          }
+          x += rw + 1;
+        }
+        // Silhouetted townspeople releasing lanterns
+        for (let k = 0; k < 3; k++) {
+          const px = Math.round(n * (0.18 + k * 0.31 + (K.hash(k, 31, seed) - 0.5) * 0.1));
+          const py = Math.round(horizon + (0.20 + 0.25 * K.hash(k, 32, seed)) * (n - horizon));
+          addGlow(bg, px + 2, py - 5, 3.2 * s, mainLan[1], 75, 28);
+          K.blit({ n, d: bg }, PERSON, px, py - 3, { k: SKY_RAMP.sil });
+          fillRect(bg, px + 2, py - 6, 2, 2, mainLan[2]);
+          setPx(bg, px + 2, py - 5, mainLan[4]);
+        }
+      }
+
+      // Specific shoreline architecture baked into `bg`
+      const shoreLights = []; // static warm points on shore/bridge/pagoda that reflect in water
+      if (shoreName === 'Still Lake') {
+        // Wooden jetty on left (home) or chosen side with 2 people releasing lanterns
+        const jSide = g.home ? -1 : side;
+        const jLen = Math.round(10 * s);
+        const jx0 = jSide < 0 ? 0 : n - jLen, jy = horizon + Math.round(2 * s);
+        fillRect(bg, jx0, jy, jLen, 2, SKY_RAMP.sil);
+        for (let p = 2; p < jLen; p += 3) fillRect(bg, jx0 + p, jy + 2, 1, 2, SKY_RAMP.sil);
+        const fx = jSide < 0 ? jLen - 4 : n - jLen + 1;
+        K.blit({ n, d: bg }, PERSON, fx, jy - 4, { k: SKY_RAMP.sil });
+        addGlow(bg, fx + 2, jy - 5, 3.2, mainLan[1], 68, 25);
+        setPx(bg, fx + 2, jy - 5, mainLan[3]);
+        shoreLights.push({ x: fx + 2, y: jy - 5, c: mainLan[2] });
+        // 2 tiny floating water lotus lights near opposite shore
+        for (let k = 0; k < 2; k++) {
+          const lx = Math.round(n * (jSide < 0 ? 0.68 + k * 0.16 : 0.16 + k * 0.16));
+          const ly = horizon + Math.round((4 + k * 3) * s);
+          addGlow(bg, lx, ly, 2.5, mainLan[1], 60, 22);
+          setPx(bg, lx, ly, mainLan[4]); setPx(bg, lx - 1, ly + 1, SKY_RAMP.sil); setPx(bg, lx + 1, ly + 1, SKY_RAMP.sil);
+          shoreLights.push({ x: lx, y: ly, c: mainLan[2] });
+        }
+      } else if (shoreName === 'Arched Bridge') {
+        const bx0 = Math.round(n * 0.10), bx1 = Math.round(n * 0.90);
+        for (let x = bx0; x <= bx1; x++) {
+          const u = (x - bx0) / Math.max(1, bx1 - bx0);
+          const arch = Math.round(Math.sin(u * Math.PI) * 7.2 * s);
+          const by = horizon - arch;
+          fillRect(bg, x, by - 1, 1, 2, SKY_RAMP.sil);
+          if (x % 3 === 0) setPx(bg, x, by - 2, SKY_RAMP.sil);
+          // Reflected dark bridge arch in the water
+          const my = horizon + arch;
+          if (my < n) setPx(bg, x, my, mix(SKY_RAMP.water[0], SKY_RAMP.sil, 0.7));
+        }
+        // Bridge end posts with glowing lanterns + figures on crest
+        for (const px of [bx0 + 2, bx1 - 2]) {
+          fillRect(bg, px, horizon - 4, 1, 5, SKY_RAMP.sil);
+          addGlow(bg, px, horizon - 5, 3, mainLan[1], 72, 26);
+          setPx(bg, px, horizon - 5, mainLan[4]);
+          shoreLights.push({ x: px, y: horizon - 5, c: mainLan[2] });
+        }
+        const cx = Math.round(n * 0.5), cy = horizon - Math.round(7.2 * s);
+        K.blit({ n, d: bg }, PERSON, cx - 2, cy - 4, { k: SKY_RAMP.sil });
+        K.blit({ n, d: bg }, PERSON, cx + 2, cy - 4, { k: SKY_RAMP.sil });
+      } else if (shoreName === 'Harbor Pagoda') {
+        const px = Math.round(n * (side > 0 ? 0.78 : 0.22));
+        // Rocky promontory
+        for (let dx = -9; dx <= 9; dx++) {
+          const rh = Math.max(0, Math.round((1 - Math.abs(dx) / 9) * 4 * s));
+          fillRect(bg, px + dx, horizon - rh, 1, rh + 1, SKY_RAMP.sil);
+        }
+        // 3-tier curved-eave lantern pavilion silhouette + warm lit shrine core
+        const baseY = horizon - Math.round(3 * s);
+        for (let tier = 0; tier < 3; tier++) {
+          const tw = Math.round((6 - tier * 1.4) * s), ty = baseY - tier * Math.round(3.6 * s);
+          fillRect(bg, px - tw, ty, tw * 2 + 1, 1, SKY_RAMP.sil);
+          setPx(bg, px - tw - 1, ty - 1, SKY_RAMP.sil); setPx(bg, px + tw + 1, ty - 1, SKY_RAMP.sil);
+          fillRect(bg, px - tw + 2, ty - Math.round(2.5 * s), Math.max(2, tw * 2 - 3), Math.round(2.5 * s), SKY_RAMP.sil);
+          setPx(bg, px, ty - 1, mainLan[3]);
+          addGlow(bg, px, ty - 1, 2.8, mainLan[1], 65, 22);
+        }
+        // Spire
+        fillRect(bg, px, baseY - Math.round(13.5 * s), 1, Math.round(3 * s), SKY_RAMP.sil);
+        shoreLights.push({ x: px, y: baseY - 2, c: mainLan[2] });
+        // Mirrored pagoda shadow in bay
+        for (let k = 1; k < Math.round(10 * s); k++) {
+          const w = Math.max(1, Math.round((5 - k * 0.4) * s));
+          if (horizon + k < n) fillRect(bg, px - w, horizon + k, w * 2, 1, mix(SKY_RAMP.water[0], SKY_RAMP.sil, 0.55));
+        }
+      }
+
+      // Precomputed animated actors: stars, boats, fireflies, lanterns
+      const starCount = featName === 'Starry Night' ? 56 : 34;
+      const stars = Array.from({ length: starCount }, (_, k) => ({
+        x: Math.floor(R() * n), y: Math.floor(R() * (horizon - 4)),
+        ph: R() * TAU, bright: k < (featName === 'Starry Night' ? 14 : 7),
+      }));
+
+      const boats = shoreName === 'Lantern Boats' ? Array.from({ length: R.int(2, 3) }, (_, k) => ({
+        x: R.range(0.15, 0.85) * n,
+        y: Math.round(horizon + (3 + k * 4.2) * s),
+        vx: (k & 1 ? -1 : 1) * R.range(0.05, 0.11) * s,
+        len: Math.round((4.5 + k * 0.8) * s),
+      })) : [];
+
+      const fireflies = featName === 'Firefly Mist' ? Array.from({ length: 14 }, () => ({
+        x: R() * n, y: horizon - R.range(1, 10) * s, ph: R() * TAU,
+      })) : [];
+
       const lanterns = [];
-      const launch = (x, y) => lanterns.push({ x, y, z: 1, vx: R.range(-0.08, 0.08), ph: R.range(0, TAU) });
-      for (let k = 0; k < R.int(8, 16); k++) { launch(R.range(0.1, 0.9) * n, horizon - 2); const l = lanterns[lanterns.length - 1]; l.z = R.range(0.1, 1); l.y = horizon - (1 - l.z) * horizon * 1.1; }
-      let next = 0;
-      // new traits: how many lanterns go up, and the moon
-      const crowd = T(g, 'Release', alt(g, 'Steady', [['Steady', 3], ['Festival', 1], ['A Few', 1]])), gapK = { Steady: 1, Festival: 0.45, 'A Few': 2.2 }[crowd], moonK = T(g, 'Moon', alt(g, 'None', [['None', 3], ['Full', 1], ['Crescent', 1]]));
-      if (crowd === 'A Few') lanterns.splice(Math.ceil(lanterns.length / 3));
-      if (crowd === 'Festival') { const A = g.alt; for (let k = 0; k < 14; k++) { const z = A.range(0.1, 0.9); lanterns.push({ x: A.range(0.08, 0.92) * n, y: horizon - (1 - z) * horizon * 1.1, z, vx: A.range(-0.08, 0.08), ph: A.range(0, TAU) }); } }
-      T(g, 'Sky', SKY_NAMES[SKIES.indexOf(S)]); T(g, 'Shore', { lake: 'Lake', hills: 'Hills', city: 'City Lights', roofs: 'Rooftops' }[ground]); T(g, 'Paper', ['Orange', 'Red', 'Pink', 'Ivory', 'Gold'][['#ff8a2a', '#ff4a3a', '#ff6aa8', '#f2e8c8', '#ffb02a'].map(hx).indexOf(COL[0])]);
-      const fieldA = mix(S[3], S[1], 0.35), fieldB = mix(S[3], S[1], 0.55), townC = mix(S[3], S[0], 0.4), PERSON = K.spr(['.k.', 'kkk', 'kkk', '.k.', 'k.k']);
-      const town = []; for (let x = -2, k = 0; x < n; k++) { const w = Math.round((5 + 4 * K.hash(k, 21, seed)) * s); town.push({ x, w, y: Math.round(horizon + (0.25 + 0.45 * K.hash(k, 22, seed)) * (n - horizon)) }); x += w + 1; }
-      const folk = Array.from({ length: 4 }, (_, k) => ({ x: Math.round((0.1 + 0.8 * (k + K.hash(k, 31, seed)) / 4) * n), y: Math.round(horizon + (0.35 + 0.5 * K.hash(k, 32, seed)) * (n - horizon)), f: K.hash(k, 33, seed) > 0.5 }));
-      const sil = Array.from({ length: n }, (_, x) => ground === 'hills' ? Math.round((Math.sin(x * 0.11) * 0.5 + 0.5) * 6 * s + 2) : ground === 'city' ? Math.round(K.hash(x >> 2, 4, seed) * 9 * s + 2) : ground === 'roofs' ? Math.round(4 * s + Math.abs(((x + 3) % (10 * s | 0 || 10)) - 5 * s) * 0.8) : 1);
+      const spawnLantern = (x, y, z, id) => {
+        const pal = pickLan(id);
+        lanterns.push({
+          x, y, z, pal,
+          vx: (K.hash(id, 1, seed) - 0.5) * 0.14,
+          ph: K.hash(id, 2, seed) * TAU,
+        });
+      };
+
+      // Initial flock shaped by Release trait
+      const initCount = relName === 'Grand Ascent' ? 22 : relName === 'Quiet Drift' ? 8 : relName === 'Twin Columns' ? 16 : 14;
+      const extraShower = featName === 'Lantern Shower' ? 8 : 0;
+      for (let k = 0; k < initCount + extraShower; k++) {
+        const z = relName === 'Quiet Drift' ? R.range(0.42, 0.96) : R.range(0.12, 0.96);
+        let lx;
+        if (relName === 'Grand Ascent') {
+          lx = (0.14 + (1 - z) * 0.68 + R.range(-0.12, 0.12)) * n;
+        } else if (relName === 'Twin Columns') {
+          const colX = (k & 1) ? 0.25 : 0.75;
+          lx = (colX + (0.5 - colX) * (1 - z) * 0.35 + R.range(-0.1, 0.1)) * n;
+        } else {
+          lx = R.range(0.10, 0.90) * n;
+        }
+        const ly = horizon - 2 - (1 - z) * (horizon * 0.92);
+        spawnLantern(Math.max(2, Math.min(n - 6, lx)), ly, z, k + 1);
+      }
+
+      let spawnId = 400, nextT = 1.1;
+      const gapBase = relName === 'Grand Ascent' ? 0.75 : relName === 'Quiet Drift' ? 2.1 : 1.25;
+      const starHi = mix(SKY_RAMP.sky[3], WHITE, 0.78), starLo = mix(SKY_RAMP.sky[2], WHITE, 0.35);
+
       return (t) => {
-        for (const tp of g.input.taps()) if (lanterns.length < 48) launch(tp.x * n, Math.min(tp.y * n, horizon - 2));
-        if (t > next) { launch(R.range(0.08, 0.92) * n, horizon - 2); next = t + R.range(1.4, 3.5) * gapK; }
-        sky(g, S, horizon, t, 50, seed);
-        if (moonK !== 'None') { const mx = n * (0.15 + 0.7 * (seed % 10) / 10), my = horizon * 0.22; K.glow(g, mx, my, 5 * s, hx('#f4eed0'), 2, 0.15); K.ell(g, mx, my, 2.6 * s, 2.6 * s, hx('#f4eed0')); if (moonK === 'Crescent') K.ell(g, mx + 1.2 * s, my - 0.6 * s, 2.4 * s, 2.4 * s, S[0]); }
-        // silhouette and the water below
-        for (let x = 0; x < n; x++) for (let y = horizon - sil[x]; y < horizon; y++) { const i = y * n + x; d[i] = ground === 'city' && K.hash(x, y, seed) > 0.93 ? COL[1] : S[3]; }
-        const wet = ground === 'lake' || ground === 'city';
-        for (let y = horizon; y < n; y++) for (let x = 0; x < n; x++) {
-          const my = 2 * horizon - y - 1, i = y * n + x, src = my >= 0 ? d[my * n + x] : S[0], wob = ((y + (t * 4 | 0)) % 3 === 0);
-          // water mirrors the sky with drifting ripple lines; dry ground is a dark field in two bands
-          if (wet) { const rip = ((x + Math.round(Math.sin(y * 1.7 + t * 0.8) * 3) + (y * 5)) % 11) < 3 && (y & 1); d[i] = rip ? mix(shade(src, 0.75), S[2], 0.35) : wob ? shade(src, 0.5) : shade(src, 0.75); }
-          else d[i] = y === horizon ? S[3] : (y - horizon) % 4 === 0 && ((x + y) % 7) < 3 ? fieldB : fieldA;
+        updateInput(t, horizon, (tx, ty, sid) => {
+          const ly = Math.min(ty, horizon - 3);
+          if (lanterns.length < 44) spawnLantern(Math.max(1, Math.min(n - 6, tx - 2)), ly, 0.94, 800 + sid);
+          bursts.push({ x: tx, y: ty, age: 0, maxAge: 11, col: mainLan[3], water: wet && ty >= horizon });
+        });
+
+        if (t > nextT) {
+          spawnId++;
+          if (lanterns.length < 36) {
+            let sx;
+            if (relName === 'Twin Columns') sx = ((spawnId & 1) ? 0.24 : 0.76) * n + (K.hash(spawnId, 5, seed) - 0.5) * 6 * s;
+            else if (relName === 'Grand Ascent') sx = (0.14 + K.hash(spawnId, 5, seed) * 0.32) * n;
+            else sx = (0.10 + K.hash(spawnId, 5, seed) * 0.80) * n;
+            spawnLantern(sx, horizon - 3, 0.94, spawnId);
+          }
+          nextT = t + (0.9 + K.hash(spawnId, 6, seed) * 1.4) * gapBase;
         }
-        if (ground === 'roofs') {
-          // the near rooftops of the town the lanterns rise from, a few windows still lit
-          for (const r of town) { for (let y = r.y; y < n; y++) for (let x = r.x; x < r.x + r.w && x < n; x++) { const i = y * n + x, row = y - r.y; d[i] = x === r.x ? shade(S[3], 1.2) : row >= 2 && (row % 3) === 1 && ((x - r.x) % 3) === 1 && K.hash(x, y, seed) > 0.7 ? mix(COL[1], S[3], 0.35) : townC; } for (let k = 0; k < r.w / 2; k++) rect(g, r.x + k, r.y - Math.round(k * 0.6) - 1, r.w - 2 * k, 1, townC); }
-        } else if (!wet) {
-          // people on the hillside, each with the warm light of the lantern they are about to let go
-          for (const p of folk) { const lx = p.x + (p.f ? 0 : 2), ly = p.y - 7; K.glow(g, lx + 0.5, ly + 1, 3 * s, COL[0], 3, 0.3); K.blit(g, PERSON, p.x, p.y - 4, { k: S[3] }, p.f); rect(g, lx, ly, 2, 2, COL[0]); put(g, lx, ly + 1, COL[1]); put(g, lx + (p.f ? 1 : 0), ly + 2, S[3]); }
+
+        d.set(bg);
+
+        // Twinkling stars
+        for (const st of stars) {
+          const tw = Math.sin(t * 2.2 + st.ph);
+          if (tw > -0.15) d[st.y * n + st.x] = st.bright && tw > 0.45 ? SKY_RAMP.moon : tw > 0.25 ? starHi : starLo;
         }
+
+        // Occasional shooting star on Starry Night
+        if (featName === 'Starry Night') {
+          const cyc = (t * 2.5) % 14;
+          if (cyc < 2.2) {
+            const sx = n * 0.18 + cyc * 10 * s, sy = 3 + cyc * 3.8 * s;
+            setPx(d, sx, sy, WHITE);
+            setPx(d, sx - 1, sy - 0.4, starHi);
+            setPx(d, sx - 2, sy - 0.8, starLo);
+          }
+        }
+
+        // Water animated ripples + moon track + shore lantern reflections
+        if (wet) {
+          const ripCol = mix(SKY_RAMP.water[2], SKY_RAMP.sky[3], 0.45);
+          const sh = (t * 2.6) | 0;
+          for (let y = horizon + 2; y < n; y += 2) {
+            const wx = ((K.hash(y, 1, seed) * n + sh * (y & 2 ? 1 : -1)) | 0) % n;
+            const x0 = (wx + n) % n;
+            d[y * n + x0] = ripCol;
+            if (x0 + 1 < n) d[y * n + x0 + 1] = ripCol;
+          }
+          if (hasMoon) {
+            for (let y = horizon + 2; y < n - 1; y += 2) {
+              const sw = Math.round(Math.sin(t * 1.9 + y * 0.7) * 1.1);
+              const mx0 = moonX + sw;
+              const fade = 1 - (y - horizon) / Math.max(1, n - horizon);
+              if (mx0 >= 0 && mx0 < n) d[y * n + mx0] = mix(SKY_RAMP.water[1], SKY_RAMP.moon, 0.35 + fade * 0.45);
+              if (featName === 'Full Moon' && mx0 + 1 < n && fade > 0.35) d[y * n + mx0 + 1] = mix(SKY_RAMP.water[1], SKY_RAMP.moon, 0.3 + fade * 0.35);
+            }
+          }
+          for (const sl of shoreLights) {
+            const ry = horizon + Math.max(1, Math.min(n - horizon - 2, horizon - sl.y + 1));
+            for (let q = 0; q < 3; q++) {
+              const yy = ry + q * 2;
+              if (yy > horizon && yy < n) setPx(d, sl.x + (((yy + (t * 3 | 0)) & 1) ? 0 : 1), yy, mix(sl.c, SKY_RAMP.water[0], q * 0.3));
+            }
+          }
+        }
+
+        // Drifting silhouetted lantern boats (Lantern Boats shore)
+        for (const b of boats) {
+          b.x += b.vx + windX * 0.08;
+          if (b.x < -8) b.x = n + 6; if (b.x > n + 8) b.x = -6;
+          const bx = Math.round(b.x), by = b.y, hl = b.len;
+          fillRect(d, bx - hl, by, hl * 2 + 1, 2, SKY_RAMP.sil);
+          setPx(d, bx - hl - 1, by - 1, SKY_RAMP.sil); setPx(d, bx + hl + 1, by - 1, SKY_RAMP.sil);
+          // Warm gunwale rim highlight facing the bow lantern + passenger silhouette
+          const dir = b.vx >= 0 ? 1 : -1;
+          for (let q = 0; q <= hl; q++) setPx(d, bx + dir * q, by, mix(SKY_RAMP.sil, mainLan[1], 0.35 * q / Math.max(1, hl)));
+          fillRect(d, bx - 1, by - 3, 2, 3, SKY_RAMP.sil);
+          const lx = bx + dir * (hl + 1), ly = by - 2;
+          addGlow(d, lx, ly, 3.6, mainLan[1], 82, 32);
+          setPx(d, lx, ly, mainLan[4]); setPx(d, lx, ly + 1, mainLan[2]);
+          // Boat lantern reflection in water below
+          for (let q = 1; q <= 3; q++) {
+            const yy = by + 1 + q * 2;
+            if (yy < n) setPx(d, lx + (((yy + (t * 3 | 0)) & 1) ? 0 : -1), yy, mix(mainLan[2], SKY_RAMP.water[0], q * 0.24));
+          }
+        }
+
+        // Hovering golden fireflies (Firefly Mist)
+        for (const ff of fireflies) {
+          const fx = ff.x + Math.sin(t * 1.1 + ff.ph) * 2.2 + windX * 1.5;
+          const fy = ff.y + Math.cos(t * 1.4 + ff.ph * 1.3) * 1.4;
+          const pulse = Math.sin(t * 3.2 + ff.ph * 2);
+          if (pulse > 0.1) setPx(d, fx, fy, pulse > 0.65 ? mainLan[4] : mainLan[2]);
+        }
+
+        // Rising sky lanterns (sorted back-to-front by z? small array, simple 2-pass far then near!)
         for (let k = lanterns.length - 1; k >= 0; k--) {
           const l = lanterns[k];
-          l.y -= 0.12 * s * (0.4 + l.z); l.x += l.vx + Math.sin(t * 0.7 + l.ph) * 0.04; l.z -= 0.0025;
-          if (l.y < -4 || l.z <= 0.04) { lanterns.splice(k, 1); continue; }
-          const sc = l.z > 0.75 && s > 1.1 ? 2 : 1, flick = (t * 8 + l.ph * 5 | 0) & 1;
-          if (l.z > 0.5) { K.glow(g, l.x + 2.5 * sc, l.y + 3 * sc, 4 * sc, COL[0], 3, 0.24); K.blit(g, big, l.x, l.y, { o: shade(COL[0], 0.72), L: COL[0], l: mix(COL[0], COL[1], 0.6), y: flick ? WHITE : COL[1] }, false, sc); }
-          else if (l.z > 0.22) K.blit(g, mid, l.x, l.y, { o: shade(COL[0], 0.8), l: mix(COL[0], COL[1], 0.5), y: COL[1] });
-          else put(g, l.x, l.y, flick ? COL[1] : COL[0]);
-          // the reflection: a short broken streak in the water, longer for the near lanterns
-          const ry = Math.round(2 * horizon - l.y), rx = Math.round(l.x + (l.z > 0.5 ? 2 * sc : 1)), len = l.z > 0.5 ? 3 * sc : l.z > 0.22 ? 2 : 1;
-          if (wet) for (let q = 0; q < len; q++) { const yy = ry + q * 2 + ((t * 4 | 0) % 2), xx = rx + (((yy + (t * 3 | 0)) % 3) - 1); if (yy > horizon && yy < n) put(g, xx, yy, mix(shade(COL[0], 0.8), d[yy * n + Math.max(0, Math.min(n - 1, xx))], q / len * 0.6)); }
+          l.y -= 0.12 * s * (0.42 + l.z) - windY * 0.24;
+          l.x += l.vx + Math.sin(t * 0.75 + l.ph) * 0.05 + windX * (0.28 + l.z * 0.42);
+          l.z -= 0.0022;
+          if (l.y < -5 || l.z <= 0.04 || l.x < -5 || l.x > n + 5) { lanterns.splice(k, 1); continue; }
+        }
+
+        for (let pass = 0; pass < 2; pass++) {
+          for (const l of lanterns) {
+            const isNear = l.z > 0.56;
+            if ((pass === 0) === isNear) continue;
+            const P0 = l.pal, flick = ((t * 7 + l.ph * 5) | 0) & 1;
+            if (isNear) {
+              const cx = l.x + 2, cy = l.y + 2.5;
+              addGlow(d, cx, cy, 4.8 * (s > 1.1 ? 1.15 : 1), P0[1], 76, 30);
+              K.blit(g, SPR_BIG, l.x, l.y, { d: P0[0], m: P0[1], l: P0[2], b: P0[3], f: flick ? P0[4] : P0[3] });
+            } else if (l.z > 0.30) {
+              addGlow(d, l.x + 1, l.y + 1.5, 2.7, P0[1], 56, 20);
+              K.blit(g, SPR_MID, l.x, l.y, { d: P0[0], m: P0[1], l: P0[2], b: P0[3], f: flick ? P0[4] : P0[2] });
+            } else if (l.z > 0.15) {
+              setPx(d, l.x, l.y, P0[1]); setPx(d, l.x + 1, l.y, P0[2]);
+              setPx(d, l.x, l.y + 1, P0[2]); setPx(d, l.x + 1, l.y + 1, flick ? P0[4] : P0[3]);
+            } else {
+              setPx(d, l.x, l.y, flick ? P0[3] : P0[2]);
+            }
+
+            // Warm broken reflection streak in the water
+            if (wet) {
+              const ry = Math.round(2 * horizon - (l.y + (isNear ? 3 : 1)));
+              const rx = Math.round(l.x + (isNear ? 2 : 1));
+              const len = isNear ? 4 : l.z > 0.30 ? 2 : 1;
+              for (let q = 0; q < len; q++) {
+                const yy = ry + q * 2 + (((t * 3) | 0) & 1);
+                if (yy > horizon && yy < n) {
+                  const sw = (((yy + (t * 3 | 0)) % 3) - 1);
+                  const xx = rx + sw;
+                  const rc = q === 0 ? P0[3] : q === 1 ? P0[2] : P0[1];
+                  const col = mix(rc, SKY_RAMP.water[0], q / (len + 0.5) * 0.65);
+                  setPx(d, xx, yy, col);
+                  if (isNear && q < 2) setPx(d, xx + 1, yy, mix(P0[1], SKY_RAMP.water[0], 0.4));
+                }
+              }
+            }
+          }
+        }
+
+        // Tap glow/ripple bursts & drag breeze sparks
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i]; b.age++;
+          if (b.age > b.maxAge) { bursts.splice(i, 1); continue; }
+          const r = 1.4 + b.age * 0.55;
+          for (let a = 0; a < 10; a++) {
+            const ang = a * TAU / 10;
+            const px = b.x + Math.cos(ang) * r, py = b.y + Math.sin(ang) * (b.water ? r * 0.42 : r);
+            setPx(d, px, py, b.age < 5 ? mainLan[4] : mainLan[2]);
+          }
+        }
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i]; sp.age++; sp.x += sp.vx; sp.y += sp.vy;
+          if (sp.age > sp.maxAge) { sparks.splice(i, 1); continue; }
+          setPx(d, sp.x, sp.y, sp.age < 4 ? mainLan[4] : mainLan[2]);
+          if (sp.age < 7) setPx(d, sp.x - Math.sign(sp.vx || 1), sp.y, mainLan[1]);
+        }
+
+        // Rare Find overlays (Gilded Lantern / Paper Crane)
+        if (rf.tier === 1) {
+          // Rare · Gilded Lantern: grand royal gold-and-crimson ceremonial sky lantern rising serenely with tassel & wish sparks!
+          const span = Math.max(10, horizon - 4);
+          const ly = Math.round(horizon - 7 - ((t * 1.6 + 6) % span));
+          const lx = Math.round(rfLanX + Math.sin(t * 0.9) * 2.5 * s + windX * 2.2);
+          addGlow(d, lx, ly, 6.2 * s, SL_GOLD, 84, 34);
+          // Ornate 7x7 domed gold lantern body with crimson filigree waist & glowing flame core
+          for (let dy = -3; dy <= 3; dy++) {
+            const hw = (dy === -3 || dy === 3) ? 1 : (dy === -2 || dy === 2) ? 2 : 3;
+            for (let dx = -hw; dx <= hw; dx++) {
+              let col = SL_GOLD;
+              if (dy === -3 || dy === 3) col = SL_GOLD_DK;
+              else if (dy === 0) col = Math.abs(dx) === hw ? SL_CRIM : SL_GOLD_HI;
+              else if (Math.abs(dx) === hw) col = SL_GOLD_DK;
+              else if (dy === 1 && Math.abs(dx) <= 1) col = ((t * 8) | 0) & 1 ? WHITE : SL_GOLD_HI;
+              setPx(d, lx + dx, ly + dy, col);
+            }
+          }
+          // Fluttering crimson silk tassel + rising wish sparks
+          const tw = Math.round(Math.sin(t * 3.8) * 0.9);
+          setPx(d, lx, ly + 4, SL_CRIM);
+          setPx(d, lx + tw, ly + 5, SL_CRIM);
+          setPx(d, lx + tw, ly + 6, SL_GOLD);
+          for (let k = 0; k < 3; k++) {
+            const sy = ly - 4 - ((t * 5 + k * 3.4) % 8);
+            const sx = lx + Math.sin(t * 2.5 + k * 2.1) * 2.2;
+            setPx(d, sx, sy, k === 0 ? SL_GOLD_HI : SL_GOLD);
+          }
+          if (wet) {
+            const ry = Math.round(2 * horizon - ly);
+            for (let q = 0; q < 4; q++) {
+              const yy = ry + q * 2;
+              if (yy > horizon && yy < n) setPx(d, lx + (((yy + (t * 3 | 0)) % 3) - 1), yy, mix(SL_GOLD, SKY_RAMP.water[0], q * 0.22));
+            }
+          }
+        } else if (rf.tier === 2) {
+          // Secret · Paper Crane: luminous origami crane gliding gracefully across the night sky with starlight trail!
+          const cx = ((n * 0.5 + rfCraneDir * t * 3.6 * s) % (n + 14) + (n + 14)) % (n + 14) - 7;
+          const cy = Math.round(horizon * rfCraneY + Math.sin(t * 1.9) * 1.8 * s);
+          const ix = Math.round(cx), dir = rfCraneDir;
+          const flap = Math.round(Math.sin(t * 5.2) * 1.6);
+          // Trailing starlight dust behind crane
+          for (let k = 1; k <= 4; k++) {
+            if (((k + ((t * 6) | 0)) & 1) === 0) {
+              setPx(d, ix - dir * (3 + k * 2), cy + Math.round(Math.sin(t * 3 + k) * 0.8), k === 1 ? SL_GOLD_HI : SL_GOLD);
+            }
+          }
+          // Origami body + long neck & gold beak + pointed tail
+          setPx(d, ix - dir * 3, cy - 1, SL_CRANE_SH);
+          setPx(d, ix - dir * 2, cy, SL_CRANE);
+          setPx(d, ix - dir * 1, cy, SL_CRANE);
+          setPx(d, ix, cy, SL_CRANE);
+          setPx(d, ix + dir * 1, cy, SL_CRANE);
+          setPx(d, ix + dir * 2, cy - 1, SL_CRANE);
+          setPx(d, ix + dir * 3, cy - 2, SL_CRANE);
+          setPx(d, ix + dir * 4, cy - 2, SL_GOLD);
+          // Gently flapping triangular origami wings
+          setPx(d, ix - dir * 1, cy - 1 - Math.max(0, flap), SL_CRANE);
+          setPx(d, ix, cy - 1 - flap, WHITE);
+          setPx(d, ix, cy - 2 - flap, SL_CRANE);
+          setPx(d, ix + dir * 1, cy - 1 - Math.max(0, flap - 1), SL_CRANE_SH);
+          if (flap < 0) setPx(d, ix, cy + 1, SL_CRANE_SH);
+          if (wet) {
+            const ry = Math.round(2 * horizon - cy);
+            if (ry > horizon && ry < n) setPx(d, ix, ry, mix(SL_CRANE, SKY_RAMP.water[0], 0.55));
+          }
         }
       };
     },

@@ -376,8 +376,10 @@
   const types = {"1":["Stained Glass","Paper Lantern","Two Under One"],"2":["Full Colour","Axolotl","Stone Idol"],"3":["Cursed Gold","Merfolk","Pirate King"],"4":["Starweave","Hedge Born","Living Flame","Swapped"],"5":["Aquarium","Mimic","Hologram"],"7":["Porcelain","Clockwork"],"8":["Hive","The Envoy"],"9":["Crystal","The Elder"],"36":["Clockwork","Phantom","Scrap King"],"41":["Gold Leaf","Cyanotype","Marble"],"44":["Plaster","Shattered","The Instrument"],"47":["Neon","Holo Sticker","Flipbook"],"51":["Gold Foil","Unprinted","Sun"],"56":["Gilded","Night Sky","Static"],"57":["Gold Leaf","Ransom Note","Dot Matrix"],"58":["Gold","Cosmos","X-Ray"],"61":["Bronze","Mid-Shot","Scrap Clay"],"69":["Water Gilt","Nesting Doll","Glow Paint"],"82":["Geode","Turtle Egg"],"83":["Gilded","Cosmos","Up and About"],"85":["Koi Bun","Steam Spirit"],"101":["Crystal Skull","Dragon Skull","The Reaper"],"102":["Dead Pixel","Test Card","Inverted"],"103":["Mecha","Ghost","Ink Scroll"],"105":["Dragon","Slime King","Starfolk"],"107":["Yeti","Fire","Diamond"],"110":["Phoenix","Dodo","Clockwork"],"201":["Lantern","Sun Scarab","Clockwork"],"204":["Transparent","Phoenix","Mandarin"],"205":["Ice Sculpture","The Unicorn"],"206":["Unseen","Golden Idol","Final Boss"],"208":["Glyptodon","Engraving"]};
   // a print's legendary from its hash, for a piece of a runtime (rt: the catalogue's, 'pfp1'), or undefined when that
   // piece has no roll here (then only its art can say)
-  const roll = (rt, num, hash) => { const R = rt === 'pfp1' ? pfp1 : null, f = R && Object.hasOwn(R, num) ? R[num] : null; return f ? f(String(hash)) : undefined; };
-  const has = (rt, num) => rt === 'pfp1' && Object.hasOwn(pfp1, num);
+  // (and the Daily issue's, art/own-rolls-d5.js PrintsLegendsD5: its pixel pieces (rt null) and Loot II (drop05))
+  const D5 = () => root.PrintsLegendsD5 || null;
+  const roll = (rt, num, hash) => { const R = rt === 'pfp1' ? pfp1 : null, f = R && Object.hasOwn(R, num) ? R[num] : null; if (f) return f(String(hash)); const d = rt !== 'pfp1' && D5(); return d && d.has(rt, num) ? d.roll(rt, num, hash) : undefined; };
+  const has = (rt, num) => (rt === 'pfp1' ? Object.hasOwn(pfp1, num) : !!(D5() && D5().has(rt, num)));
   const hint = (num, type) => (hints[num] && Object.hasOwn(hints[num], type) ? hints[num][type] : '');
   root.PrintsLegends = { pfp1, roll, has, hint, types: num => (Object.hasOwn(types, num) ? types[num].slice() : []) };
 })(typeof window !== 'undefined' ? window : globalThis);

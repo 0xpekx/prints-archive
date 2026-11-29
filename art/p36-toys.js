@@ -366,65 +366,1282 @@
     },
   });
 
+  // the lab's helpers for Puzzle Cube (import-daily-issue.mjs)
+  function legOf(g, tag, names) {
+    if (g.home) return null;
+    const h = String(g.hash || '0x0').replace(/^0x/, '').padEnd(64, '0');
+    let s = 0x6c656731;
+    for (let i = 0; i < tag.length; i++) s = Math.imul(s ^ tag.charCodeAt(i), 0x9e3779b1) >>> 0;
+    for (let i = 0; i < 64; i += 8) s = Math.imul(s ^ parseInt(h.slice(i, i + 8), 16), 0x85ebca6b) >>> 0;
+    s ^= s >>> 16; s = Math.imul(s, 0x85ebca6b) >>> 0; s ^= s >>> 13; s = Math.imul(s, 0xc2b2ae35) >>> 0;
+    const u = ((s ^ (s >>> 16)) >>> 0) / 4294967296;
+    if (u >= 1 / 400) return null;
+    const id = Math.min(2, Math.floor(u * 1200));
+    let out = '0x';
+    for (let j = 0; j < 8; j++) {
+      s = (s + 0x9e3779b9) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      out += ((t ^ (t >>> 14)) >>> 0).toString(16).padStart(8, '0');
+    }
+    return { id, name: names[id], R: P.rngFromHash(out) };
+  }
+  const wpick = (R, opts) => { let s = 0; for (const o of opts) s += o[1]; let r = R() * s; for (const o of opts) { r -= o[1]; if (r < 0) return o[0]; } return opts[0][0]; };
+  // a vertical gradient of k bands with ordered dither between them, precomputed
+  // the lab's helpers for Puzzle Cube (import-daily-issue.mjs)
+  function rareOf(g, tag, rareName, secretName) {
+    if (g.home) return { tier: 0, label: 'None', R: null };
+    const h = String(g.hash || '0x0').replace(/^0x/, '').padEnd(64, '0');
+    let s = 0x72617231;
+    for (let i = 0; i < tag.length; i++) s = Math.imul(s ^ tag.charCodeAt(i), 0x9e3779b1) >>> 0;
+    for (let i = 0; i < 64; i += 8) s = Math.imul(s ^ parseInt(h.slice(i, i + 8), 16), 0x85ebca6b) >>> 0;
+    s ^= s >>> 16; s = Math.imul(s, 0x85ebca6b) >>> 0; s ^= s >>> 13; s = Math.imul(s, 0xc2b2ae35) >>> 0;
+    const u = ((s ^ (s >>> 16)) >>> 0) / 4294967296;
+    const tier = u < 1 / 120 ? 2 : u < 5 / 120 ? 1 : 0;
+    let out = '0x';
+    for (let j = 0; j < 8; j++) {
+      s = (s + 0x9e3779b9) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      out += ((t ^ (t >>> 14)) >>> 0).toString(16).padStart(8, '0');
+    }
+    return { tier, label: tier === 2 ? 'Secret · ' + secretName : tier === 1 ? 'Rare · ' + rareName : 'None', R: P.rngFromHash(out) };
+  }
   add({
-    name: 'Puzzle Cube', seed: 2, sizes: [80, 100, 200], fps: 12,
-    interactive: 'Drag to turn the cube round.',
-    recipe: 'A six-colour cube turns its layers, one quarter turn at a time, until it is thoroughly scrambled, then plays every move backwards until it is whole again, while it slowly revolves.',
+    name: 'Puzzle Cube', countTraits: ["Size","Body","Moves","Rare Find"], seed: 2, sizes: [80, 100, 200], fps: 12,
+    interactive: 'Tap a face to twist that layer with sparks; drag to spin and tilt the cube freely.',
+    recipe: 'A bright six-colour puzzle cube floating on a dark screen turns its layers, one quarter turn at a time, until it is thoroughly scrambled, then plays every move backwards until it is whole again, while slowly revolving. Size, sticker set, cube body and dark backdrop vary from print to print. Tap to twist a layer, or drag to turn the cube round.',
     make(R, U, g) {
-      // the puzzle: the usual 3 x 3, or a pocket 2 x 2, or a 4 x 4 (same overall size)
-      const sizeName = g.trait('Size', g.home ? '3x3' : g.alt.pick(['3x3', '3x3', '3x3', '2x2', '4x4'])), NC = sizeName === '2x2' ? 2 : sizeName === '4x4' ? 4 : 3, half = (NC - 1) / 2;
-      const { n, d } = g, s = n / 100, cx = n / 2, cy = n * 0.47, sc0 = 13.5 * s, sc = sc0 * 3 / NC;
-      const classic = R.bool(0.6), faces = classic ? [[255, 255, 255], [255, 210, 0], [200, 20, 30], [255, 120, 0], [0, 70, 200], [0, 160, 70]].map(U.pk) : X.inks(R, 6, 1);
-      g.trait('Stickers', classic ? 'Classic' : inkName(faces));
-      const backs = X.inks(R, 3, 0.3), back = X.shade(R.pick(backs), 0.3), bg = gradient(n, [X.shade(back, 0.6), back, X.shade(back, 1.4)], 0, n);
-      g.trait('Backdrop', inkName(backs));
-      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = (x - cx) / (sc0 * 2.6), dy = (y - n * 0.86) / (sc0 * 0.45); if (dx * dx + dy * dy < 1 && X.dith4(x, y) < 0.7) bg[y * n + x] = X.shade(back, 0.45); }
-      // stickers: centre, normal and two in-plane axes; face colours by starting normal
-      const base = [];
+      const { n, d } = g, s = n / 100;
+      const leg = legOf(g, 'Puzzle Cube', ['Bullion Vault', 'Solar Totality', 'Ion Hovercore']);
+      g.trait('Edition', leg ? 'Legendary · ' + leg.name : 'Standard');
+
+      // Fast packed hex & colour blending helpers (never #000000, never #1afe49)
+      const hex = str => {
+        const v = parseInt(str.slice(1), 16);
+        return (255 << 24 | (v & 255) << 16 | ((v >> 8) & 255) << 8 | ((v >> 16) & 255)) >>> 0;
+      };
+      const mixC = (a, b, t) => {
+        const ar = a & 255, ag = (a >> 8) & 255, ab = (a >> 16) & 255;
+        return (255 << 24 | (((ab + ((b >> 16 & 255) - ab) * t) | 0) << 16) | (((ag + ((b >> 8 & 255) - ag) * t) | 0) << 8) | ((ar + ((b & 255) - ar) * t) | 0)) >>> 0;
+      };
+      const addPix = (buf, idx, dr, dg, db) => {
+        const v = buf[idx];
+        let r = (v & 255) + dr, gr = ((v >> 8) & 255) + dg, bl = ((v >> 16) & 255) + db;
+        if (r > 255) r = 255; if (gr > 255) gr = 255; if (bl > 255) bl = 255;
+        buf[idx] = (255 << 24 | bl << 16 | gr << 8 | r) >>> 0;
+      };
+      // Deterministic hash for interaction sparks (never draws from R)
+      const ihash = k => {
+        let z = (k + 0x9e3779b9) | 0;
+        z = Math.imul(z ^ (z >>> 16), 0x85ebca6b);
+        z = Math.imul(z ^ (z >>> 13), 0xc2b2ae35);
+        return ((z ^ (z >>> 16)) >>> 0) / 4294967296;
+      };
+      // Fast convex quad rasterizer using TypedArray.fill (zero allocations, precomputed inverse slopes)
+      const fillQuad = (buf, x0, y0, x1, y1, x2, y2, x3, y3, col) => {
+        let ylo = y0 < y1 ? y0 : y1; if (y2 < ylo) ylo = y2; if (y3 < ylo) ylo = y3;
+        let yhi = y0 > y1 ? y0 : y1; if (y2 > yhi) yhi = y2; if (y3 > yhi) yhi = y3;
+        const iy0 = ylo < 0 ? 0 : (ylo | 0);
+        const iy1 = yhi >= n ? n - 1 : Math.ceil(yhi);
+        const m01 = y1 !== y0 ? (x1 - x0) / (y1 - y0) : 0;
+        const m12 = y2 !== y1 ? (x2 - x1) / (y2 - y1) : 0;
+        const m23 = y3 !== y2 ? (x3 - x2) / (y3 - y2) : 0;
+        const m30 = y0 !== y3 ? (x0 - x3) / (y0 - y3) : 0;
+        for (let y = iy0; y <= iy1; y++) {
+          const sy = y + 0.5;
+          let xl = 1e9, xr = -1e9;
+          if ((y0 <= sy) !== (y1 <= sy)) { const x = x0 + (sy - y0) * m01; if (x < xl) xl = x; if (x > xr) xr = x; }
+          if ((y1 <= sy) !== (y2 <= sy)) { const x = x1 + (sy - y1) * m12; if (x < xl) xl = x; if (x > xr) xr = x; }
+          if ((y2 <= sy) !== (y3 <= sy)) { const x = x2 + (sy - y2) * m23; if (x < xl) xl = x; if (x > xr) xr = x; }
+          if ((y3 <= sy) !== (y0 <= sy)) { const x = x3 + (sy - y3) * m30; if (x < xl) xl = x; if (x > xr) xr = x; }
+          if (xl <= xr) {
+            const ix0 = xl < 0 ? 0 : (xl + 0.5) | 0;
+            const ix1 = xr >= n ? n : (xr + 0.5) | 0;
+            if (ix1 > ix0) buf.fill(col, y * n + ix0, y * n + ix1);
+          }
+        }
+      };
+      const fillTri = (buf, x0, y0, x1, y1, x2, y2, col) => {
+        let ylo = y0 < y1 ? y0 : y1; if (y2 < ylo) ylo = y2;
+        let yhi = y0 > y1 ? y0 : y1; if (y2 > yhi) yhi = y2;
+        const iy0 = ylo < 0 ? 0 : (ylo | 0);
+        const iy1 = yhi >= n ? n - 1 : Math.ceil(yhi);
+        const m01 = y1 !== y0 ? (x1 - x0) / (y1 - y0) : 0;
+        const m12 = y2 !== y1 ? (x2 - x1) / (y2 - y1) : 0;
+        const m20 = y0 !== y2 ? (x0 - x2) / (y0 - y2) : 0;
+        for (let y = iy0; y <= iy1; y++) {
+          const sy = y + 0.5;
+          let xl = 1e9, xr = -1e9;
+          if ((y0 <= sy) !== (y1 <= sy)) { const x = x0 + (sy - y0) * m01; if (x < xl) xl = x; if (x > xr) xr = x; }
+          if ((y1 <= sy) !== (y2 <= sy)) { const x = x1 + (sy - y1) * m12; if (x < xl) xl = x; if (x > xr) xr = x; }
+          if ((y2 <= sy) !== (y0 <= sy)) { const x = x2 + (sy - y2) * m20; if (x < xl) xl = x; if (x > xr) xr = x; }
+          if (xl <= xr) {
+            const ix0 = xl < 0 ? 0 : (xl + 0.5) | 0;
+            const ix1 = xr >= n ? n : (xr + 0.5) | 0;
+            if (ix1 > ix0) buf.fill(col, y * n + ix0, y * n + ix1);
+          }
+        }
+      };
+      const drawLineBuf = (buf, x0, y0, x1, y1, col) => {
+        x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+        const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+        let err = dx + dy, guard = dx - dy + 2;
+        for (;;) {
+          if (x0 >= 0 && y0 >= 0 && x0 < n && y0 < n) buf[y0 * n + x0] = col;
+          if ((x0 === x1 && y0 === y1) || guard-- <= 0) break;
+          const e2 = err << 1;
+          if (e2 >= dy) { err += dy; x0 += sx; }
+          if (e2 <= dx) { err += dx; y0 += sy; }
+        }
+      };
+      const fillRectBuf = (buf, x, y, w, h, col) => {
+        const x0 = Math.max(0, Math.round(x)), y0 = Math.max(0, Math.round(y));
+        const x1 = Math.min(n, Math.round(x + w)), y1 = Math.min(n, Math.round(y + h));
+        if (x1 <= x0) return;
+        for (let yy = y0; yy < y1; yy++) buf.fill(col, yy * n + x0, yy * n + x1);
+      };
+      const fillDiscBuf = (buf, cx0, cy0, r, col) => {
+        const r2 = r * r, y0 = Math.max(0, Math.floor(cy0 - r)), y1 = Math.min(n - 1, Math.ceil(cy0 + r));
+        for (let y = y0; y <= y1; y++) {
+          const dy = y + 0.5 - cy0, w = r2 - dy * dy;
+          if (w < 0) continue;
+          const hw = Math.sqrt(w), x0 = Math.max(0, Math.round(cx0 - hw)), x1 = Math.min(n, Math.round(cx0 + hw));
+          if (x1 > x0) buf.fill(col, y * n + x0, y * n + x1);
+        }
+      };
+      const fillRingBuf = (buf, cx0, cy0, rx, ry, col, step = 48) => {
+        for (let i = 0; i < step; i++) {
+          const a = i / step * TAU;
+          const px = Math.round(cx0 + Math.cos(a) * rx), py = Math.round(cy0 + Math.sin(a) * ry);
+          if (px >= 0 && py >= 0 && px < n && py < n) buf[py * n + px] = col;
+        }
+      };
+
+      // Fast 4x4 Bayer threshold LUT (0..15) — avoids per-pixel function calls
+      const BAYER = new Uint8Array([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]);
+      const dith = (x, y) => BAYER[((y & 3) << 2) | (x & 3)] * 0.0625;
+
+      // Standard rolls (always consumed identically whether standard or legendary so R never shifts)
+      const backdrop = g.home ? 'Obsidian' : wpick(R, [['Obsidian', 34], ['Deep Navy', 22], ['Midnight Plum', 18], ['Dark Teal', 14], ['Starfield', 12]]);
+      const stickers = g.home ? 'Classic' : wpick(R, [['Classic', 38], ['Neon', 18], ['Retro', 16], ['Pastel', 12], ['Jewel', 10], ['Mono', 6]]);
+      const sizeName = g.home ? '3x3' : wpick(R, [['3x3', 56], ['2x2', 24], ['4x4', 20]]);
+      const bodyName = g.home ? 'Black' : wpick(R, [['Black', 58], ['White', 18], ['Smoke', 14], ['Navy', 10]]);
+      const baseYaw = g.home ? 0.6 : R.range(0.42, 1.05), basePitch = g.home ? 0.55 : R.range(0.45, 0.62);
+      const M = R.int(9, 13);
+
+      // Legendary rolls (independent leg.R stream, 4 visible sub-traits per legendary)
+      let legT1 = '', legT2 = '', legT3 = '', cutName = sizeName, rf = null;
+      if (!leg) {
+        g.trait('Size', sizeName);
+        g.trait('Stickers', stickers);
+        g.trait('Body', bodyName);
+        g.trait('Backdrop', backdrop);
+        g.trait('Moves', M);
+        rf = rareOf(g, 'Puzzle Cube', 'Prism Ring', 'Tiny Crown');
+        g.trait('Rare Find', rf.label);
+      } else if (leg.id === 0) {
+        legT1 = wpick(leg.R, [['24K Sovereign', 40], ['Rose Bullion', 32], ['Imperial Platinum', 28]]);
+        legT2 = wpick(leg.R, [['Vault Door', 38], ['Laser Vault', 34], ['Bullion Pedestal', 28]]);
+        legT3 = wpick(leg.R, [['999.9 Ingot', 38], ['Diamond Cut', 34], ['Vault Bars', 28]]);
+        cutName = wpick(leg.R, [['3x3 Bullion', 55], ['2x2 Chunky', 35], ['4x4 Master', 10]]);
+        g.trait('Alloy', legT1); g.trait('Vault', legT2); g.trait('Stamp', legT3); g.trait('Cut', cutName.slice(0, 3));
+      } else if (leg.id === 1) {
+        legT1 = wpick(leg.R, [['Gold Corona', 40], ['Blood Eclipse', 32], ['Blue Supergiant', 28]]);
+        legT2 = wpick(leg.R, [['Diamond Ring', 38], ['Twin Moons', 34], ['Solar Horizon', 28]]);
+        legT3 = wpick(leg.R, [['Diamond Ring', 38], ['Corona Arcs', 34], ['Solar Runes', 28]]);
+        cutName = wpick(leg.R, [['3x3 Eclipse', 55], ['2x2 Chunky', 35], ['4x4 Master', 10]]);
+        g.trait('Spectrum', legT1); g.trait('Horizon', legT2); g.trait('Flare', legT3); g.trait('Cut', cutName.slice(0, 3));
+      } else {
+        legT1 = wpick(leg.R, [['Ceramic White', 40], ['Stealth Carbon', 32], ['Cobalt Aero', 28]]);
+        legT2 = wpick(leg.R, [['Maglev Deck', 38], ['Orbital Bay', 34], ['Gyro Thrusters', 28]]);
+        legT3 = wpick(leg.R, [['Aero Vents', 38], ['Ion Core', 34], ['Hex Armor', 28]]);
+        cutName = wpick(leg.R, [['3x3 Aero', 55], ['2x2 Heavy', 35], ['4x4 Matrix', 10]]);
+        g.trait('Chassis', legT1); g.trait('Rig', legT2); g.trait('Shell', legT3); g.trait('Cut', cutName.slice(0, 3));
+      }
+
+      const NC = cutName.startsWith('2x2') ? 2 : cutName.startsWith('4x4') ? 4 : 3;
+      const half = (NC - 1) / 2;
+      const cx = n * 0.5, cyBase = n * (leg && leg.id === 2 ? 0.41 : leg && leg.id === 1 && legT2 === 'Solar Horizon' ? 0.43 : leg && leg.id === 1 ? 0.51 : 0.47);
+      const sc0 = (leg && leg.id === 1 ? 13.6 : leg ? 14.4 : 13.8) * s, sc = sc0 * 3 / NC;
+      const tableY = Math.round(n * (leg && leg.id === 2 ? 0.68 : 0.66));
+      const shadowY = Math.round(n * (leg && leg.id === 2 ? 0.84 : leg ? 0.82 : 0.86));
+
+      // ---------- Palettes (classic dark-screen Rubik's cube on Standard; zero #000 / #1afe49) ----------
+      const BACK_SPEC = {
+        'Obsidian':      { top: hex('#08080c'), mid: hex('#111117'), bot: hex('#191922'), shd: hex('#050508'), amb: hex('#10111a'), spark: hex('#ffe680') },
+        'Deep Navy':     { top: hex('#070b18'), mid: hex('#101830'), bot: hex('#182446'), shd: hex('#040712'), amb: hex('#0c1428'), spark: hex('#9ad6ff') },
+        'Midnight Plum': { top: hex('#0d0814'), mid: hex('#1a1026'), bot: hex('#281838'), shd: hex('#07040c'), amb: hex('#160d22'), spark: hex('#ffb8e6') },
+        'Dark Teal':     { top: hex('#061014'), mid: hex('#0c1e24'), bot: hex('#142e36'), shd: hex('#03090c'), amb: hex('#0a1a20'), spark: hex('#8ff2e8') },
+        'Starfield':     { top: hex('#060710'), mid: hex('#0c0e1c'), bot: hex('#14172a'), shd: hex('#04050a'), amb: hex('#0c0e1c'), spark: hex('#fff0b5') },
+      };
+      const STICKER_SPEC = {
+        'Classic': ['#f5f6fa', '#ffd418', '#d61e2b', '#ff7a14', '#1054d8', '#10a650'].map(hex),
+        'Neon':    ['#ff2e88', '#00d8ff', '#ffe024', '#ff6c18', '#9c48ff', '#2ce490'].map(hex),
+        'Retro':   ['#f0ead8', '#f2c438', '#e04234', '#f0842c', '#346cc4', '#349864'].map(hex),
+        'Pastel':  ['#fff6eb', '#ffe082', '#ff8fb0', '#ffa878', '#86c2ff', '#7ce0b8'].map(hex),
+        'Jewel':   ['#ece0c8', '#e8a820', '#c82048', '#d85c28', '#2252c4', '#189874'].map(hex),
+        'Mono':    ['#f2f4f8', '#ccd2de', '#9fa8ba', '#757e92', '#525b6e', '#dde2ec'].map(hex),
+      };
+      const BODY_SPEC = {
+        'Black': { frame: hex('#141418'), bevel: hex('#262730') },
+        'White': { frame: hex('#dfe4ee'), bevel: hex('#f5f7fc') },
+        'Smoke': { frame: hex('#242834'), bevel: hex('#3b4154') },
+        'Navy':  { frame: hex('#141d34'), bevel: hex('#26365c') },
+      };
+
+      const BS = BACK_SPEC[backdrop];
+      let lightVec = [-0.4, 0.75, 0.55], ambCol = BS.amb, keyCol = hex('#fffdf5'), sparkCol = BS.spark;
+      let frameCol, bevelCol, pipCol = hex('#fffdf5'), faceCols;
+      // Extra palette tokens for the 3 epic legendaries
+      let rimCol = hex('#ffe680'), deepShadow = hex('#1a0c05'), accentCol = hex('#38e4ff'), coronaRamp = null;
+      let ecX = cx, ecY = cyBase, ecR = 26 * s, diamX = cx + 19 * s, diamY = cyBase - 18 * s;
+
+      if (!leg) {
+        const BD = BODY_SPEC[bodyName];
+        frameCol = BD.frame; bevelCol = BD.bevel; faceCols = STICKER_SPEC[stickers];
+      } else if (leg.id === 0) {
+        // SLOT 0: BULLION VAULT (Solid 24k Gold Bullion)
+        lightVec = [-0.52, 0.72, 0.46];
+        if (legT1 === '24K Sovereign') {
+          ambCol = hex('#241208'); deepShadow = hex('#451e08');
+          keyCol = hex('#fffbe0'); sparkCol = hex('#ffd84d'); rimCol = hex('#fff09e');
+          frameCol = hex('#291308'); bevelCol = hex('#f7c636'); pipCol = hex('#fffdf0');
+          accentCol = hex('#e84a28');
+          faceCols = ['#ffd238', '#f5a618', '#ffe878', '#d97a16', '#eba034', '#c96018'].map(hex);
+        } else if (legT1 === 'Rose Bullion') {
+          ambCol = hex('#261116'); deepShadow = hex('#4c1d1e');
+          keyCol = hex('#fff4e4'); sparkCol = hex('#ffbc8a'); rimCol = hex('#ffe0b8');
+          frameCol = hex('#2e1316'); bevelCol = hex('#f5a572'); pipCol = hex('#fff8ee');
+          accentCol = hex('#ffd24a');
+          faceCols = ['#ffb480', '#ffd048', '#e87c62', '#f7be64', '#cc5d4e', '#ffe4b0'].map(hex);
+        } else {
+          ambCol = hex('#121724'); deepShadow = hex('#2b2012');
+          keyCol = hex('#fffef2'); sparkCol = hex('#ffe478'); rimCol = hex('#f2f6ff');
+          frameCol = hex('#1a1f2c'); bevelCol = hex('#f5cd4a'); pipCol = hex('#ffffff');
+          accentCol = hex('#7cc4ff');
+          faceCols = ['#ffd43b', '#e6eef8', '#f0a61c', '#a2b8d4', '#fff0a8', '#748aa8'].map(hex);
+        }
+      } else if (leg.id === 1) {
+        // SLOT 1: SOLAR TOTALITY (Total Solar Eclipse)
+        lightVec = [-0.45, 0.72, 0.52];
+        if (legT1 === 'Gold Corona') {
+          ambCol = hex('#080716'); deepShadow = hex('#120c26');
+          keyCol = hex('#fffbe6'); sparkCol = hex('#ffbc38'); rimCol = hex('#ffd85a');
+          frameCol = hex('#0a0818'); bevelCol = hex('#ffb22c'); pipCol = hex('#fffdf2');
+          accentCol = hex('#f04e1e');
+          coronaRamp = ['#fffbe6', '#ffda5c', '#f57e1c', '#b52a32', '#42123c', '#140b28'].map(hex);
+          faceCols = ['#ffb82e', '#e85a1c', '#f5dc78', '#a82848', '#422878', '#d98824'].map(hex);
+        } else if (legT1 === 'Blood Eclipse') {
+          ambCol = hex('#0c0612'); deepShadow = hex('#1a0818');
+          keyCol = hex('#fff0dc'); sparkCol = hex('#ff6838'); rimCol = hex('#ff8a48');
+          frameCol = hex('#100714'); bevelCol = hex('#f2482c'); pipCol = hex('#fff4e4');
+          accentCol = hex('#ffbf38');
+          coronaRamp = ['#fff2de', '#ff8e42', '#e02828', '#8c1032', '#380928', '#14071c'].map(hex);
+          faceCols = ['#f23838', '#ff8c28', '#ffd066', '#9e1c4a', '#4a1858', '#d44c26'].map(hex);
+        } else {
+          ambCol = hex('#050918'); deepShadow = hex('#0c1430');
+          keyCol = hex('#f0fcff'); sparkCol = hex('#48e0ff'); rimCol = hex('#88f0ff');
+          frameCol = hex('#080d20'); bevelCol = hex('#34c8ff'); pipCol = hex('#f5feff');
+          accentCol = hex('#8b5cff');
+          coronaRamp = ['#f2fdff', '#7cecff', '#2498ff', '#4e38cc', '#1d1654', '#0b0e28'].map(hex);
+          faceCols = ['#38d8ff', '#4c7eff', '#d4f6ff', '#8048f0', '#243a94', '#22b8c8'].map(hex);
+        }
+      } else {
+        // SLOT 2: ION HOVERCORE (Anti-Grav Hover Tech)
+        lightVec = [-0.42, 0.76, 0.50];
+        if (legT1 === 'Ceramic White') {
+          ambCol = hex('#0c162a'); deepShadow = hex('#182844');
+          keyCol = hex('#f2faff'); sparkCol = hex('#38e2ff'); rimCol = hex('#7cf4ff');
+          frameCol = hex('#111a2c'); bevelCol = hex('#24c8ff'); pipCol = hex('#e4feff');
+          accentCol = hex('#ff9824');
+          faceCols = ['#eef4fc', '#b6c8de', '#28d4ff', '#266ce0', '#3d4f6e', '#ff9824'].map(hex);
+        } else if (legT1 === 'Stealth Carbon') {
+          ambCol = hex('#081020'); deepShadow = hex('#101d34');
+          keyCol = hex('#e6fcff'); sparkCol = hex('#26dcff'); rimCol = hex('#68f0ff');
+          frameCol = hex('#0c1322'); bevelCol = hex('#1ec4ff'); pipCol = hex('#dffeff');
+          accentCol = hex('#24f0c8');
+          faceCols = ['#3c4c66', '#243046', '#26dcff', '#3a7eff', '#b8cce2', '#22d4c2'].map(hex);
+        } else {
+          ambCol = hex('#091328'); deepShadow = hex('#122446');
+          keyCol = hex('#eefbff'); sparkCol = hex('#4ae8ff'); rimCol = hex('#8cf6ff');
+          frameCol = hex('#0f1a32'); bevelCol = hex('#32d2ff'); pipCol = hex('#ecfeff');
+          accentCol = hex('#ffb636');
+          faceCols = ['#2a70e6', '#54b8ff', '#e8f2fc', '#283e6a', '#30ecff', '#ffb636'].map(hex);
+        }
+      }
+
+      // ---------- Precompute static background into bg (fast, zero per-frame backdrop cost) ----------
+      const bg = new Uint32Array(n * n);
+
+      if (!leg) {
+        // Sleek dark/black screen backdrop (original Puzzle Cube vibe: clean dark gradient + subtle floor shadow)
+        for (let y = 0; y < n; y++) {
+          const v = (y / n) * 2, i = v < 1 ? 0 : 1, f = v - i;
+          const cA = i === 0 ? BS.top : BS.mid, cB = i === 0 ? BS.mid : BS.bot;
+          const row = y * n;
+          for (let x = 0; x < n; x++) bg[row + x] = f > dith(x, y) ? cB : cA;
+        }
+        if (backdrop === 'Starfield') {
+          const stDim = mixC(BS.bot, hex('#d8e4ff'), 0.35), stHi = hex('#eef4ff');
+          for (let k = 0; k < 36; k++) {
+            const sx = Math.floor(ihash(k * 17 + 3) * n), sy = Math.floor(ihash(k * 31 + 11) * (n * 0.82));
+            bg[sy * n + sx] = (k % 5 === 0) ? stHi : stDim;
+          }
+        }
+      } else if (leg.id === 0) {
+        // LEGENDARY 0: BULLION VAULT — Solid 24k Gold Bullion inside dark armored vault
+        const vTop = legT1 === 'Imperial Platinum' ? hex('#070a14') : hex('#0b080e');
+        const vMid = legT1 === 'Imperial Platinum' ? hex('#121828') : hex('#1a1216');
+        const vBot = legT1 === 'Imperial Platinum' ? hex('#1e263c') : hex('#2c1c16');
+        const spotWarm = mixC(vBot, bevelCol, 0.32);
+        // 1. Vault chamber gradient + warm overhead spotlight cone
+        for (let y = 0; y < tableY; y++) {
+          const u = y / Math.max(1, tableY), row = y * n;
+          const coneW = (14 + u * 36) * s;
+          for (let x = 0; x < n; x++) {
+            const baseC = u < 0.5 ? ((u * 2) > dith(x, y) ? vMid : vTop) : (((u - 0.5) * 2) > dith(x, y) ? vBot : vMid);
+            const dx = Math.abs(x - cx);
+            if (dx < coneW) {
+              const cf = (1 - dx / coneW) * (0.55 - u * 0.15);
+              bg[row + x] = cf > dith(x, y) ? spotWarm : baseC;
+            } else {
+              bg[row + x] = baseC;
+            }
+          }
+        }
+        // 2. Vault architectural variant
+        const steelD = hex('#181e2c'), steelM = hex('#2a3246'), steelL = hex('#4a546e');
+        const goldD = hex('#784410'), goldM = bevelCol, goldH = rimCol;
+        if (legT2 === 'Vault Door') {
+          // Massive circular armored vault door bulkhead centered behind cube
+          const rOut = 41 * s, rMid = 34 * s, rIn = 27 * s;
+          for (let y = Math.max(0, Math.floor(cyBase - rOut)); y <= Math.min(tableY - 1, Math.ceil(cyBase + rOut)); y++) {
+            const dy = y - cyBase, row = y * n;
+            for (let x = Math.max(0, Math.floor(cx - rOut)); x <= Math.min(n - 1, Math.ceil(cx + rOut)); x++) {
+              const dx = x - cx, r = Math.hypot(dx, dy);
+              if (r <= rOut && r >= rIn) {
+                const ang = Math.atan2(dy, dx);
+                const bolt = Math.abs(((ang + Math.PI) / (TAU / 8)) % 1 - 0.5) < 0.08;
+                if (Math.abs(r - rOut) < 1.6 * s || Math.abs(r - rIn) < 1.5 * s) bg[row + x] = goldM;
+                else if (Math.abs(r - rMid) < 1.2 * s) bg[row + x] = bolt ? goldH : goldD;
+                else bg[row + x] = bolt && r > rMid ? steelL : (r > rMid ? steelM : steelD);
+              }
+            }
+          }
+          // 8 heavy radial locking bolts outside the ring
+          for (let k = 0; k < 8; k++) {
+            const a = k * (TAU / 8) + 0.39;
+            drawLineBuf(bg, cx + Math.cos(a) * rIn, cyBase + Math.sin(a) * rIn, cx + Math.cos(a) * (rOut + 2 * s), cyBase + Math.sin(a) * (rOut + 2 * s), goldM);
+          }
+        } else if (legT2 === 'Laser Vault') {
+          // Armored steel wall panels + crisp angled security beams + stacked bullion bars along shelf
+          const panelStep = Math.max(8, Math.round(22 * s));
+          for (let x = panelStep; x < n; x += panelStep) {
+            drawLineBuf(bg, x, 0, x, tableY - 1, steelD);
+            drawLineBuf(bg, x + 1, 0, x + 1, tableY - 1, steelM);
+          }
+          for (let y = Math.round(18 * s); y < tableY; y += Math.round(22 * s)) {
+            drawLineBuf(bg, 0, y, n - 1, y, steelD);
+          }
+          // Crisp angled security laser beams (warm ruby-gold or cyan-gold)
+          const lasC = mixC(accentCol, vMid, 0.35), lasHi = mixC(accentCol, keyCol, 0.35);
+          drawLineBuf(bg, 0, 14 * s, n - 1, 56 * s, lasC);
+          drawLineBuf(bg, n - 1, 12 * s, 0, 52 * s, lasC);
+          drawLineBuf(bg, 0, 38 * s, n - 1, 20 * s, lasHi);
+          // Gleaming stacked 24k gold bullion bar silhouettes on vault shelf (left & right flanks)
+          const drawIngot = (ix, iy, iw, ih) => {
+            fillQuad(bg, ix + iw * 0.14, iy, ix + iw * 0.86, iy, ix + iw, iy + ih, ix, iy + ih, goldM);
+            fillQuad(bg, ix + iw * 0.14, iy, ix + iw * 0.86, iy, ix + iw * 0.78, iy + ih * 0.38, ix + iw * 0.22, iy + ih * 0.38, goldH);
+            drawLineBuf(bg, ix, iy + ih, ix + iw, iy + ih, goldD);
+          };
+          drawIngot(4 * s, tableY - 7 * s, 18 * s, 7 * s);
+          drawIngot(9 * s, tableY - 13 * s, 15 * s, 6 * s);
+          drawIngot(n - 22 * s, tableY - 7 * s, 18 * s, 7 * s);
+          drawIngot(n - 20 * s, tableY - 13 * s, 15 * s, 6 * s);
+        } else {
+          // Bullion Pedestal: fluted obsidian vault pillars + dramatic gilded framing + stacked ingot flanks
+          for (const px of [4 * s, n - 13 * s]) {
+            fillRectBuf(bg, px, 0, 9 * s, tableY, steelD);
+            fillRectBuf(bg, px + 2 * s, 0, 2 * s, tableY, steelM);
+            fillRectBuf(bg, px + 6 * s, 0, 1.4 * s, tableY, goldD);
+          }
+          // Overhead spotlight fixture bar
+          fillRectBuf(bg, cx - 18 * s, 0, 36 * s, 3.5 * s, steelM);
+          fillRectBuf(bg, cx - 12 * s, 3 * s, 24 * s, 2 * s, goldH);
+          // Stepped gilded vault plinth right at tableY
+          fillRectBuf(bg, cx - 34 * s, tableY - 3 * s, 68 * s, 4 * s, goldD);
+          fillRectBuf(bg, cx - 34 * s, tableY - 3 * s, 68 * s, Math.max(1, 1.5 * s), goldH);
+        }
+        // 3. Mirror-polished dark obsidian vault floor with golden trim & shimmering reflection pool
+        const flA = hex('#0a0b12'), flB = hex('#141218'), flRef = mixC(goldM, flA, 0.58);
+        for (let y = tableY; y < n; y++) {
+          const row = y * n, u = (y - tableY) / Math.max(1, n - tableY);
+          const refW = (30 - u * 12) * s;
+          for (let x = 0; x < n; x++) {
+            if (y < tableY + Math.max(1, Math.round(1.6 * s))) bg[row + x] = goldM;
+            else if (Math.abs(x - cx) < refW && ((y & 1) === 0 || dith(x, y) < 0.45 * (1 - u))) bg[row + x] = flRef;
+            else bg[row + x] = u > dith(x, y) ? flA : flB;
+          }
+        }
+      } else if (leg.id === 1) {
+        // LEGENDARY 1: SOLAR TOTALITY — Blazing Total Solar Eclipse + Diamond-Ring Corona in pitch cosmos
+        const spTop = legT1 === 'Blue Supergiant' ? hex('#040714') : hex('#050511');
+        const spBot = legT1 === 'Blood Eclipse' ? hex('#140718') : legT1 === 'Blue Supergiant' ? hex('#0c1532') : hex('#120a24');
+        const umbraA = hex('#060512'), umbraB = hex('#0d0b20');
+        if (legT2 === 'Diamond Ring') {
+          // Dramatic total eclipse peaking above & behind the cube with blazing diamond-ring burst clearly visible!
+          ecX = cx - 9 * s; ecY = n * 0.27; ecR = 21 * s;
+          diamX = ecX + ecR * 0.84; diamY = ecY - ecR * 0.54;
+        } else if (legT2 === 'Twin Moons') {
+          ecX = n * 0.30; ecY = n * 0.26; ecR = 19 * s;
+          diamX = ecX + ecR * 0.78; diamY = ecY - ecR * 0.62;
+        } else {
+          // Solar Horizon: giant eclipsed sun rising over curved dark planetary horizon
+          ecX = cx; ecY = n * 0.56; ecR = 31 * s;
+          diamX = ecX + ecR * 0.70; diamY = ecY - ecR * 0.72;
+        }
+        // 1. Deep cosmos gradient + blazing stepped-ramp solar corona streamers
+        const rMax = ecR * 2.55;
+        for (let y = 0; y < n; y++) {
+          const row = y * n, uY = y / n;
+          for (let x = 0; x < n; x++) {
+            const dx = x - ecX, dy = y - ecY, r = Math.hypot(dx, dy);
+            let c = uY > dith(x, y) ? spBot : spTop;
+            if (r < ecR - 1.2 * s) {
+              // Pitch-dark lunar umbra with very subtle earthshine near limb
+              const ef = r / Math.max(1, ecR);
+              c = ef > 0.78 && dith(x, y) < 0.45 ? umbraB : umbraA;
+            } else if (r <= ecR + 1.3 * s) {
+              // Razor-bright incandescent photosphere rim
+              c = Math.abs(r - ecR) < 0.75 * s ? coronaRamp[0] : coronaRamp[1];
+            } else if (r < rMax) {
+              // Organic sweeping coronal plasma streamers radiating outward
+              const ang = Math.atan2(dy, dx);
+              const plume = 0.62 + 0.38 * (0.58 * Math.cos(2 * ang - 0.6) + 0.27 * Math.sin(5 * ang + 0.9) + 0.15 * Math.cos(8 * ang - 0.3));
+              const distNorm = (r - ecR) / (ecR * (1.25 * plume + 0.25));
+              if (distNorm < 1) {
+                const pos = Math.pow(distNorm, 0.72) * (coronaRamp.length - 1);
+                const idx = Math.min(coronaRamp.length - 2, Math.floor(pos));
+                const f = pos - idx;
+                c = f > dith(x, y) ? coronaRamp[idx + 1] : coronaRamp[idx];
+              }
+            }
+            bg[row + x] = c;
+          }
+        }
+        // 2. Crisp multi-tier cosmic starfield (only outside lunar umbra)
+        const stA = hex('#eef4ff'), stB = mixC(coronaRamp[1], hex('#b8ccff'), 0.5), stC = hex('#525b88');
+        for (let k = 0; k < 68; k++) {
+          const sx = Math.floor(ihash(k * 19 + 5) * n), sy = Math.floor(ihash(k * 37 + 13) * n);
+          if (Math.hypot(sx - ecX, sy - ecY) > ecR * 1.15) {
+            bg[sy * n + sx] = (k % 9 === 0) ? stA : (k % 3 === 0) ? stB : stC;
+          }
+        }
+        // 3. Variant-specific astral landmarks
+        if (legT2 === 'Twin Moons') {
+          // Second dark ringed exoplanet moon in bottom-right with blazing crescent rim facing the eclipse
+          const mx = n * 0.77, my = n * 0.74, mr = 14 * s;
+          fillRingBuf(bg, mx, my, mr * 1.85, mr * 0.52, coronaRamp[3], 96);
+          fillRingBuf(bg, mx, my, mr * 1.65, mr * 0.44, coronaRamp[2], 84);
+          fillDiscBuf(bg, mx, my, mr, umbraA);
+          // Crescent rim light facing upper-left toward eclipse
+          for (let i = 0; i < 48; i++) {
+            const a = Math.PI * 0.65 + (i / 47) * Math.PI * 0.95;
+            const px = Math.round(mx + Math.cos(a) * mr), py = Math.round(my + Math.sin(a) * mr);
+            if (px >= 0 && py >= 0 && px < n && py < n) bg[py * n + px] = coronaRamp[1];
+            const px2 = Math.round(mx + Math.cos(a) * (mr - 1)), py2 = Math.round(my + Math.sin(a) * (mr - 1));
+            if (px2 >= 0 && py2 >= 0 && px2 < n && py2 < n) bg[py2 * n + px2] = coronaRamp[2];
+          }
+        } else if (legT2 === 'Solar Horizon') {
+          // Curved dark planetary horizon cutting across bottom quarter with searing atmospheric rim glow
+          const pR = n * 1.35, pCy = n * 0.77 + pR;
+          for (let y = Math.round(n * 0.70); y < n; y++) {
+            const row = y * n;
+            for (let x = 0; x < n; x++) {
+              const dist = Math.hypot(x - cx, y - pCy);
+              if (dist < pR - 2.2 * s) bg[row + x] = umbraA;
+              else if (dist < pR) bg[row + x] = dist > pR - 1.0 * s ? coronaRamp[0] : coronaRamp[2];
+              else if (dist < pR + 3.5 * s && dith(x, y) < 0.5) bg[row + x] = coronaRamp[3];
+            }
+          }
+        }
+        // 4. Blazing static diamond-ring halo core at (diamX, diamY)
+        fillDiscBuf(bg, diamX, diamY, 4.2 * s, coronaRamp[1]);
+        fillDiscBuf(bg, diamX, diamY, 2.2 * s, coronaRamp[0]);
+      } else {
+        // LEGENDARY 2: ION HOVERCORE — Anti-Grav Hover Tech chamber + glowing blue maglev emitter pad
+        const bayTop = hex('#050a16'), bayMid = hex('#0b162c'), bayBot = hex('#122444');
+        const ionBright = hex('#d8fdff'), ionMid = hex('#24ccff'), ionDeep = hex('#1458ba');
+        const gridCol = hex('#1a4a8c'), gridBright = hex('#2ca8f0'), hullM = hex('#1c2a44'), hullL = hex('#344b72');
+        // 1. Sleek aerospace bay backdrop gradient
+        for (let y = 0; y < tableY; y++) {
+          const u = y / Math.max(1, tableY), row = y * n;
+          for (let x = 0; x < n; x++) {
+            bg[row + x] = u < 0.5 ? ((u * 2) > dith(x, y) ? bayMid : bayTop) : (((u - 0.5) * 2) > dith(x, y) ? bayBot : bayMid);
+          }
+        }
+        // 2. Rig variant upper environment
+        if (legT2 === 'Orbital Bay') {
+          // Wide angled orbital spacecraft viewport window revealing deep space + luminous blue planet limb
+          const wL = Math.round(8 * s), wR = Math.round(92 * s), wT = Math.round(7 * s), wB = Math.round(58 * s);
+          fillQuad(bg, wL + 6 * s, wT, wR - 6 * s, wT, wR, wB, wL, wB, hex('#040814'));
+          // Planet curve visible through viewport
+          const plR = 68 * s, plCx = cx, plCy = wB + 52 * s;
+          for (let y = Math.max(wT, Math.round(36 * s)); y < wB; y++) {
+            const row = y * n;
+            for (let x = wL + 2; x < wR - 2; x++) {
+              const dist = Math.hypot(x - plCx, y - plCy);
+              if (dist < plR - 2 * s) bg[row + x] = hex('#0c2046');
+              else if (dist < plR) bg[row + x] = ionMid;
+              else if (dist < plR + 2.5 * s && dith(x, y) < 0.55) bg[row + x] = ionDeep;
+            }
+          }
+          // Stars in viewport
+          for (let k = 0; k < 24; k++) {
+            const sx = Math.round(wL + 6 * s + ihash(k * 23 + 7) * (wR - wL - 12 * s));
+            const sy = Math.round(wT + 3 * s + ihash(k * 41 + 3) * (wB - wT - 20 * s));
+            if (sy >= 0 && sy < n && sx >= 0 && sx < n) bg[sy * n + sx] = (k % 4 === 0) ? ionBright : hex('#9cc6ff');
+          }
+          // Crisp armored viewport frame struts + cyan HUD corner brackets
+          drawLineBuf(bg, wL + 6 * s, wT, wR - 6 * s, wT, hullL);
+          drawLineBuf(bg, wL, wB, wR, wB, hullL);
+          drawLineBuf(bg, wL + 6 * s, wT, wL, wB, hullL);
+          drawLineBuf(bg, wR - 6 * s, wT, wR, wB, hullL);
+          fillRectBuf(bg, wL + 8 * s, wT + 2 * s, 8 * s, 1.2 * s, ionMid);
+          fillRectBuf(bg, wR - 16 * s, wT + 2 * s, 8 * s, 1.2 * s, ionMid);
+        } else if (legT2 === 'Gyro Thrusters') {
+          // Deep aero-test chamber with vertical cyan magnetic telemetry rails on flanks
+          for (const fx of [7 * s, n - 10 * s]) {
+            fillRectBuf(bg, fx, 6 * s, 3 * s, tableY - 10 * s, hullM);
+            fillRectBuf(bg, fx + s, 10 * s, Math.max(1, s), tableY - 18 * s, ionDeep);
+            for (let ty = 14 * s; ty < tableY - 10 * s; ty += 10 * s) {
+              fillRectBuf(bg, fx + s, ty, Math.max(1, s), 3 * s, ionMid);
+            }
+          }
+          // Overhead magnetic coil emitter arch
+          fillRectBuf(bg, cx - 22 * s, 2 * s, 44 * s, 3 * s, hullL);
+          fillRectBuf(bg, cx - 14 * s, 5 * s, 28 * s, 1.5 * s, ionMid);
+        } else {
+          // Maglev Deck: crisp dark titanium ribs + glowing cyan blueprint horizon rails
+          for (const rx of [16 * s, 34 * s, 66 * s, 84 * s]) {
+            drawLineBuf(bg, rx, 0, rx, tableY - 1, hullM);
+          }
+          fillRectBuf(bg, 0, tableY - 3 * s, n, 3 * s, hullM);
+          fillRectBuf(bg, 0, tableY - 1, n, 1, ionMid);
+        }
+        // 3. Perspective glowing blue Maglev Floor Deck (y >= tableY)
+        const deckDark = hex('#060d1c'), deckMid = hex('#0c1b36');
+        for (let y = tableY; y < n; y++) {
+          const u = (y - tableY) / Math.max(1, n - tableY), row = y * n;
+          for (let x = 0; x < n; x++) bg[row + x] = u > dith(x, y) ? deckMid : deckDark;
+        }
+        // Perspective radial grid lines + horizontal depth lines on maglev deck
+        for (let k = -4; k <= 4; k++) {
+          drawLineBuf(bg, cx + k * 9 * s, tableY, cx + k * 24 * s, n - 1, gridCol);
+        }
+        for (let i = 1; i <= 4; i++) {
+          const gy = Math.round(tableY + (i * i / 18) * (n - tableY));
+          if (gy < n) drawLineBuf(bg, 0, gy, n - 1, gy, i === 1 ? gridBright : gridCol);
+        }
+        // 4. Machined circular Anti-Grav Maglev Emitter Pad directly under cube
+        const padRx = 28 * s, padRy = 8 * s;
+        for (let y = Math.max(tableY, Math.floor(shadowY - padRy - 1)); y <= Math.min(n - 1, Math.ceil(shadowY + padRy + 1)); y++) {
+          const dy = (y - shadowY) / padRy, row = y * n;
+          for (let x = Math.max(0, Math.floor(cx - padRx - 1)); x <= Math.min(n - 1, Math.ceil(cx + padRx + 1)); x++) {
+            const dx = (x - cx) / padRx, r2 = dx * dx + dy * dy;
+            if (r2 <= 1.0) {
+              if (r2 > 0.84) bg[row + x] = hullL;
+              else if (r2 > 0.68) bg[row + x] = ionMid;
+              else if (r2 > 0.36) bg[row + x] = hullM;
+              else if (r2 > 0.22) bg[row + x] = ionBright;
+              else bg[row + x] = ionDeep;
+            }
+          }
+        }
+      }
+
+      // ---------- Build 3D Puzzle Cube Tiles & Precomputed Move Sequence ----------
       const axes = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
-      axes.forEach((ax, a) => [-1, 1].forEach(sg => {
-        const nn = ax.map(v => v * sg), u = axes[(a + 1) % 3], w = axes[(a + 2) % 3];
-        for (let i = -half; i <= half; i++) for (let j = -half; j <= half; j++) base.push({ p: [0, 1, 2].map(k => nn[k] * NC / 2 + u[k] * i + w[k] * j), nrm: nn, u, w, col: faces[a * 2 + (sg > 0 ? 1 : 0)] });
-      }));
-      const M = g.trait('Moves', R.int(9, 13)), moves = [], LAYER = NC === 3 ? { '-1': -1, 0: 0, 1: 1 } : NC === 2 ? { '-1': -0.5, 0: 0.5, 1: 0.5 } : { '-1': -1.5, 0: 0.5, 1: 1.5 };
-      for (let i = 0; i < M; i++) { let a; do a = R.int(0, 2); while (moves.length && moves[moves.length - 1].a === a); moves.push({ a, l: LAYER[R.pick([-1, 1, 1, 0])], dir: R.sign() }); }
-      const seq = [...moves, ...moves.slice().reverse().map(m => ({ a: m.a, l: m.l, dir: -m.dir }))], md = 0.5, pause = 0.12, hold = 1.2;
+      const base = [];
+      for (let a = 0; a < 3; a++) {
+        const ax = axes[a], u = axes[(a + 1) % 3], w = axes[(a + 2) % 3];
+        for (let sg = -1; sg <= 1; sg += 2) {
+          const nn = [ax[0] * sg, ax[1] * sg, ax[2] * sg];
+          const col = faceCols[a * 2 + (sg > 0 ? 1 : 0)];
+          const altCol = faceCols[(a * 2 + (sg > 0 ? 1 : 0) + 2) % 6];
+          for (let ii = 0; ii < NC; ii++) {
+            const i = ii - half;
+            for (let jj = 0; jj < NC; jj++) {
+              const j = jj - half;
+              base.push({
+                p: [nn[0] * NC / 2 + u[0] * i + w[0] * j, nn[1] * NC / 2 + u[1] * i + w[1] * j, nn[2] * NC / 2 + u[2] * i + w[2] * j],
+                nrm: nn, u, w, col, altCol, par: (ii + jj) & 1,
+              });
+            }
+          }
+        }
+      }
+      const NT = base.length;
+      const layerChoices = NC === 2 ? [-0.5, 0.5] : NC === 3 ? [-1, 0, 1] : [-1.5, -0.5, 0.5, 1.5];
+      const moves = [];
+      for (let i = 0; i < M; i++) {
+        let a;
+        do a = R.int(0, 2); while (moves.length && moves[moves.length - 1].a === a);
+        moves.push({ a, l: R.pick(layerChoices), dir: R.sign() });
+      }
+      const seq = [...moves, ...moves.slice().reverse().map(m => ({ a: m.a, l: m.l, dir: -m.dir }))];
+      const md = 0.44, pause = 0.10, hold = 1.05;
       const T = seq.length * (md + pause) + 2 * hold;
-      const rot = (v, a, th) => { const c = Math.cos(th), sn = Math.sin(th), [x, y, z] = v; return a === 0 ? [x, y * c - z * sn, y * sn + z * c] : a === 1 ? [x * c + z * sn, y, -x * sn + z * c] : [x * c - y * sn, x * sn + y * c, z]; };
-      // the layer a sticker belongs to along axis a (a sticker on a face perpendicular to a sits on the outer layer)
-      const layerOf = (p, a) => Math.abs(p[a]) > half + 0.25 ? Math.sign(p[a]) * half : p[a];
-      const light = [-0.4, 0.75, 0.55], ptr = pointer(g);
-      let yawOff = 0, pitchOff = 0, lastX = null, lastY = null;
+
+      // Flat typed-array snapshots of every integer step in seq (precomputed once in make!)
+      const STRIDE = 12; // px,py,pz, nx,ny,nz, ux,uy,uz, wx,wy,wz
+      const packBase = new Float32Array(NT * STRIDE);
+      for (let i = 0; i < NT; i++) {
+        const b = base[i], o = i * STRIDE;
+        packBase[o] = b.p[0]; packBase[o + 1] = b.p[1]; packBase[o + 2] = b.p[2];
+        packBase[o + 3] = b.nrm[0]; packBase[o + 4] = b.nrm[1]; packBase[o + 5] = b.nrm[2];
+        packBase[o + 6] = b.u[0]; packBase[o + 7] = b.u[1]; packBase[o + 8] = b.u[2];
+        packBase[o + 9] = b.w[0]; packBase[o + 10] = b.w[1]; packBase[o + 11] = b.w[2];
+      }
+      const rotBuf = (buf, a, l, th, snap) => {
+        const c = Math.cos(th), sn = Math.sin(th);
+        for (let i = 0; i < NT; i++) {
+          const o = i * STRIDE;
+          const pa = buf[o + a];
+          const layer = Math.abs(pa) > half + 0.25 ? (pa > 0 ? half : -half) : pa;
+          if (Math.abs(layer - l) >= 0.25) continue;
+          for (let k = 0; k < 12; k += 3) {
+            const x = buf[o + k], y = buf[o + k + 1], z = buf[o + k + 2];
+            let rx, ry, rz;
+            if (a === 0) { rx = x; ry = y * c - z * sn; rz = y * sn + z * c; }
+            else if (a === 1) { rx = x * c + z * sn; ry = y; rz = -x * sn + z * c; }
+            else { rx = x * c - y * sn; ry = x * sn + y * c; rz = z; }
+            if (snap) { rx = Math.round(rx * 2) * 0.5; ry = Math.round(ry * 2) * 0.5; rz = Math.round(rz * 2) * 0.5; }
+            buf[o + k] = rx; buf[o + k + 1] = ry; buf[o + k + 2] = rz;
+          }
+        }
+      };
+      const states = [packBase];
+      for (let i = 0; i < seq.length; i++) {
+        const next = states[i].slice();
+        rotBuf(next, seq[i].a, seq[i].l, seq[i].dir * Math.PI * 0.5, true);
+        states.push(next);
+      }
+
+      // Scratch buffers (zero allocation inside frame!)
+      const cur = new Float32Array(NT * STRIDE);
+      const qZ = new Float32Array(NT), qPx = new Float32Array(NT), qPy = new Float32Array(NT);
+      const qUx = new Float32Array(NT), qUy = new Float32Array(NT), qWx = new Float32Array(NT), qWy = new Float32Array(NT);
+      const qLit = new Float32Array(NT), qIdx = new Int32Array(NT), order = new Int32Array(NT);
+      const qFlash = new Uint8Array(NT);
+
+      // Ambient drifting dust motes / petals / snow (deterministic from R)
+      const NM = 16;
+      const motes = Array.from({ length: NM }, () => ({
+        x: R() * n, y: R() * n, vx: R.range(2.5, 7) * s, vy: R.range(-2, 4.5) * s, ph: R() * TAU, sz: R.bool(0.35) ? 2 : 1,
+      }));
+
+      // Interactive state (never touches R!)
+      const sparks = [];
+      const userTwists = [];
+      let tapCount = 0, yawOff = 0, pitchOff = 0, lastX = null, lastY = null, hop = 0, hopV = 0, gearKick = 0, trailTimer = 0;
+      const ptr = pointer(g);
+
+      // Helper to spawn a tactile burst of sparks / petals / glass glints
+      const spawnBurst = (bx, by, count, colA, colB) => {
+        for (let k = 0; k < count; k++) {
+          const id = ++tapCount;
+          const ang = (k / count) * TAU + (ihash(id) - 0.5) * 0.5;
+          const spd = (14 + ihash(id + 71) * 26) * s;
+          sparks.push({ x: bx, y: by, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 6 * s, life: 0.45 + ihash(id + 131) * 0.35, maxL: 0.8, col: (k & 1) ? colA : colB });
+        }
+        if (sparks.length > 48) sparks.splice(0, sparks.length - 48);
+      };
+
+      // Helper to draw a razor-sharp 4-point star glint (for Bullion Vault & Solar Totality diamond ring)
+      const drawStarGlint = (buf, gx, gy, rad, colCore, colArm, diag = false) => {
+        const ix = Math.round(gx), iy = Math.round(gy), R0 = Math.max(2, Math.round(rad));
+        for (let k = -R0; k <= R0; k++) {
+          const c = Math.abs(k) <= Math.max(1, R0 >> 2) ? colCore : colArm;
+          const x1 = ix + k, y1 = iy + k;
+          if (x1 >= 0 && x1 < n && iy >= 0 && iy < n) buf[iy * n + x1] = c;
+          if (ix >= 0 && ix < n && y1 >= 0 && y1 < n) buf[y1 * n + ix] = c;
+        }
+        if (diag) {
+          const Rd = Math.max(1, Math.round(rad * 0.55));
+          for (let k = -Rd; k <= Rd; k++) {
+            const c = Math.abs(k) <= 1 ? colCore : colArm;
+            const x1 = ix + k, y1 = iy + k, y2 = iy - k;
+            if (x1 >= 0 && x1 < n && y1 >= 0 && y1 < n) buf[y1 * n + x1] = c;
+            if (x1 >= 0 && x1 < n && y2 >= 0 && y2 < n) buf[y2 * n + x1] = c;
+          }
+        }
+        if (ix >= 1 && iy >= 1 && ix < n - 1 && iy < n - 1) {
+          buf[iy * n + ix] = colCore;
+          buf[iy * n + ix - 1] = colCore; buf[iy * n + ix + 1] = colCore;
+          buf[(iy - 1) * n + ix] = colCore; buf[(iy + 1) * n + ix] = colCore;
+        }
+      };
+
+      // Helper to draw a tilted glowing orbital / gyro ring (for Ion Hovercore)
+      const drawTiltedRing = (buf, cx0, cy0, rx, ry, tilt, col, steps, halfPass = 0) => {
+        const ct = Math.cos(tilt), st = Math.sin(tilt);
+        for (let i = 0; i < steps; i++) {
+          const a = i / steps * TAU, sn = Math.sin(a), cs = Math.cos(a);
+          if (halfPass < 0 && sn >= 0) continue;
+          if (halfPass > 0 && sn < 0) continue;
+          const lx = cs * rx, ly = sn * ry;
+          const px = Math.round(cx0 + lx * ct - ly * st), py = Math.round(cy0 + lx * st + ly * ct);
+          if (px >= 0 && py >= 0 && px < n && py < n) buf[py * n + px] = col;
+        }
+      };
+
       const frame = (t, dt) => {
         const p = ptr(dt, n);
-        if (p.active && p.down) { if (lastX !== null) { yawOff += (p.x - lastX) * 0.08; pitchOff = U.clamp(pitchOff + (p.y - lastY) * 0.05, -0.5, 0.9); } lastX = p.x; lastY = p.y; } else { lastX = null; lastY = null; }
+        // Handle taps immediately: tap on cube twists that slice; tap outside hops & twists with burst
+        for (const [tx, ty] of p.taps) {
+          const dx = tx - cx, dy = ty - cyBase, dist = Math.hypot(dx, dy);
+          const id = ++tapCount;
+          if (dist < sc0 * 2.5) {
+            const a = Math.abs(dx) > Math.abs(dy) ? 1 : 0;
+            const li = Math.floor(ihash(id + 17) * layerChoices.length);
+            const dir = dx + dy >= 0 ? 1 : -1;
+            userTwists.push({ a, l: layerChoices[li], dir, t0: t, dur: 0.32 });
+            hopV = -22 * s;
+            gearKick = 2.8;
+            spawnBurst(tx, ty, 12, keyCol, sparkCol);
+          } else {
+            const a = id % 3, li = Math.floor(ihash(id + 41) * layerChoices.length);
+            userTwists.push({ a, l: layerChoices[li], dir: (id & 1) ? 1 : -1, t0: t, dur: 0.36 });
+            hopV = -30 * s;
+            gearKick = 3.4;
+            spawnBurst(tx, ty, 10, sparkCol, keyCol);
+            spawnBurst(cx, cyBase, 6, keyCol, pipCol);
+          }
+          if (userTwists.length > 10) userTwists.shift();
+        }
+        // Handle drag: freely spin & tilt cube + leave trailing glints
+        if (p.down && p.inside) {
+          if (lastX !== null) {
+            yawOff += (p.x - lastX) * 0.085;
+            pitchOff = U.clamp(pitchOff + (p.y - lastY) * 0.055, -0.58, 0.85);
+          }
+          lastX = p.x; lastY = p.y;
+          trailTimer += dt;
+          if (trailTimer >= 0.06) {
+            trailTimer = 0;
+            const id = ++tapCount;
+            sparks.push({ x: p.x, y: p.y, vx: (ihash(id) - 0.5) * 10 * s, vy: -8 * s - ihash(id + 9) * 8 * s, life: 0.42, maxL: 0.42, col: sparkCol });
+          }
+        } else {
+          lastX = null; lastY = null;
+        }
+
+        // Spring hop physics & overdrive pulse decay
+        hop += hopV * dt;
+        hopV += (-160 * hop - 14 * hopV) * dt;
+        if (Math.abs(hop) < 0.02 && Math.abs(hopV) < 0.05) { hop = 0; hopV = 0; }
+        gearKick = Math.max(0, gearKick - dt * 2.2);
+
+        // 1. Copy precomputed static backdrop
         d.set(bg);
-        let tt = ((t % T) + T) % T, done = 0, part = null;
+
+        // 2. Animated background elements behind the cube (Legendaries & Standard light effects)
+        const bobAmp = leg && leg.id === 2 ? 2.4 * s : 1.6 * s;
+        const bob = Math.sin(t * (leg && leg.id === 2 ? 2.6 : 1.9)) * bobAmp + hop;
+        const cy = cyBase + bob;
+        const yaw = TAU * t / T + baseYaw + yawOff;
+        const pitch = basePitch + pitchOff;
+
+        if (leg && leg.id === 0) {
+          // BULLION VAULT: animated vault lock indicator / laser shimmer
+          if (legT2 === 'Vault Door') {
+            const ang0 = t * (0.45 + gearKick * 0.45);
+            for (let k = 0; k < 4; k++) {
+              const a = ang0 + k * (TAU / 4);
+              const bx = cx + Math.cos(a) * 34 * s, by = cyBase + Math.sin(a) * 34 * s;
+              if (by < tableY - 2) fillDiscBuf(d, bx, by, 1.8 * s, keyCol);
+            }
+          } else if (legT2 === 'Laser Vault') {
+            const pulse = 0.5 + 0.5 * Math.sin(t * 4.2 + gearKick * 2);
+            if (pulse > 0.45) {
+              drawLineBuf(d, 0, 14 * s, n - 1, 56 * s, accentCol);
+              drawLineBuf(d, n - 1, 12 * s, 0, 52 * s, sparkCol);
+            }
+          }
+        } else if (leg && leg.id === 1) {
+          // SOLAR TOTALITY: subtle animated prominence arc + expanding corona shockwave on tap
+          const promA = -2.2 + Math.sin(t * 1.1) * 0.15;
+          const px1 = ecX + Math.cos(promA) * (ecR + 2.5 * s), py1 = ecY + Math.sin(promA) * (ecR + 2.5 * s);
+          fillDiscBuf(d, px1, py1, 1.8 * s, coronaRamp[2]);
+          if (gearKick > 0.15) {
+            const shockR = ecR + (2.8 - gearKick) * 9 * s;
+            fillRingBuf(d, ecX, ecY, shockR, shockR, coronaRamp[1], 72);
+          }
+        } else if (leg && leg.id === 2) {
+          // ION HOVERCORE: glowing blue ion thruster rings cascading downward + sleek gyro containment ring back-half
+          const ionHot = hex('#e2feff'), ionGlow = hex('#28d8ff'), ionMid = hex('#1878e8');
+          const thrustTop = cy + sc0 * 1.48, thrustBot = shadowY;
+          const thrustSpan = Math.max(5 * s, thrustBot - thrustTop);
+          // Subtle vertical cyan plasma thrust beams
+          const beamPulse = 0.5 + 0.5 * Math.sin(t * 9 + gearKick * 3);
+          const bOff = (6.0 + beamPulse * 1.2) * s;
+          drawLineBuf(d, cx - bOff, thrustTop + s, cx - bOff * 1.35, thrustBot - 1, ionMid);
+          drawLineBuf(d, cx + bOff, thrustTop + s, cx + bOff * 1.35, thrustBot - 1, ionMid);
+          drawLineBuf(d, cx, thrustTop, cx, thrustBot - 1, beamPulse > 0.5 ? ionGlow : ionMid);
+          // 3 crisp cascading glowing blue ion thruster rings descending from cube underside to maglev pad
+          for (let ri = 0; ri < 3; ri++) {
+            const ph = (t * (1.35 + gearKick * 0.45) + ri / 3) % 1;
+            const ryPos = thrustTop + ph * thrustSpan;
+            const rRadX = (12 + ph * 14 + gearKick * 2.2) * s;
+            const rRadY = (2.8 + ph * 3.4) * s;
+            const rCol = ph < 0.28 ? ionHot : ph < 0.68 ? ionGlow : ionMid;
+            fillRingBuf(d, cx, ryPos, rRadX, rRadY, rCol, 64);
+            if (ph < 0.55) fillRingBuf(d, cx, ryPos + 1, rRadX * 0.96, rRadY * 0.95, ionGlow, 48);
+          }
+          // Back half of a single sleek tilted magnetic orbital ring & flanking winglet pods for Gyro Thrusters
+          if (legT2 === 'Gyro Thrusters') {
+            drawTiltedRing(d, cx, cy + 2 * s, 38 * s, 10 * s, -0.22 + Math.sin(t * 0.7) * 0.06, ionGlow, 96, -1);
+            const podBob = Math.sin(t * 2.6 + 1.2) * 2.0 * s;
+            for (const sgn of [-1, 1]) {
+              const px = cx + sgn * 38 * s, py = cy + podBob;
+              fillQuad(d, px - sgn * 4 * s, py - 5 * s, px + sgn * 3 * s, py - 2 * s, px + sgn * 2 * s, py + 5 * s, px - sgn * 4 * s, py + 3 * s, hex('#263856'));
+              drawLineBuf(d, px - sgn * 4 * s, py - 5 * s, px + sgn * 3 * s, py - 2 * s, hex('#c4daf4'));
+              fillDiscBuf(d, px - sgn * 1.5 * s, py + 5 * s, 1.6 * s, ionHot);
+              fillRingBuf(d, px - sgn * 1.5 * s, py + 7 * s, 3.0 * s, 1.1 * s, ionGlow, 24);
+            }
+          }
+        }
+
+        // 3. Soft responsive shadow below cube (Standard & Bullion Vault only — Eclipse is in space, Ion Hovercore has thruster glow!)
+        if (!leg || leg.id === 0) {
+          const shRx = sc0 * (leg ? 2.35 : 2.55) * (1 - bob / (40 * s)), shRy = sc0 * 0.45;
+          const shCol = leg ? ambCol : BS.shd;
+          const yMin = leg ? tableY : 0;
+          const y0 = Math.max(yMin, Math.floor(shadowY - shRy)), y1 = Math.min(n - 1, Math.ceil(shadowY + shRy));
+          for (let y = y0; y <= y1; y++) {
+            const vy = (y + 0.5 - shadowY) / shRy, w = 1 - vy * vy;
+            if (w <= 0) continue;
+            const hw = shRx * Math.sqrt(w), x0 = Math.max(0, Math.round(cx - hw)), x1 = Math.min(n, Math.round(cx + hw));
+            const row = y * n;
+            for (let x = x0; x < x1; x++) if (dith(x, y) < 0.7) d[row + x] = leg ? mixC(d[row + x], shCol, 0.55) : shCol;
+          }
+        }
+
+        // 4. Advance deterministic cube twist schedule + active user twists
+        let tt = ((t % T) + T) % T, done = 0, part = null, solvedGlow = 0;
         for (let i = 0; i < seq.length; i++) {
           const start = i * (md + pause) + (i >= M ? hold : 0);
-          if (tt >= start + md) done = i + 1; else { if (tt > start) part = { m: seq[i], th: ease((tt - start) / md) }; break; }
+          if (tt >= start + md) done = i + 1;
+          else { if (tt > start) part = { m: seq[i], th: ease((tt - start) / md) }; break; }
         }
-        const st = base.map(b => ({ p: b.p.slice(), nrm: b.nrm.slice(), u: b.u.slice(), w: b.w.slice(), col: b.col }));
-        const apply = (m, th, snap) => {
-          for (const q of st) if (Math.abs(layerOf(q.p, m.a) - m.l) < 0.25) {
-            for (const key of ['p', 'nrm', 'u', 'w']) { let v = rot(q[key], m.a, th * m.dir * Math.PI / 2); if (snap) v = v.map(x => Math.round(x * 2) / 2); q[key] = v; }
+        if (done === 0 || done === seq.length) solvedGlow = Math.max(0, Math.sin((tt % hold) / hold * Math.PI));
+
+        cur.set(states[done]);
+        qFlash.fill(0);
+        if (part) rotBuf(cur, part.m.a, part.m.l, part.th * part.m.dir * Math.PI * 0.5, false);
+        for (let i = 0; i < userTwists.length; i++) {
+          const ut = userTwists[i];
+          const u = U.clamp((t - ut.t0) / ut.dur, 0, 1);
+          rotBuf(cur, ut.a, ut.l, ease(u) * ut.dir * Math.PI * 0.5, u >= 1);
+          if (u < 0.75) {
+            for (let ti = 0; ti < NT; ti++) {
+              const pa = cur[ti * STRIDE + ut.a];
+              const layer = Math.abs(pa) > half + 0.25 ? (pa > 0 ? half : -half) : pa;
+              if (Math.abs(layer - ut.l) < 0.25) qFlash[ti] = 1;
+            }
           }
-        };
-        for (let i = 0; i < done; i++) apply(seq[i], 1, true);
-        if (part) apply(part.m, part.th, false);
-        const yaw = TAU * t / T + 0.6 + yawOff, pitch = 0.55 + pitchOff;
-        const view = v => { const a = rot(v, 1, yaw); return rot(a, 0, pitch); };
-        const quads = [];
-        for (const q of st) {
-          const nv = view(q.nrm);
-          if (nv[2] <= 0.02) continue;
-          const pc = view(q.p), u = view(q.u), w = view(q.w);
-          const lit = 0.55 + 0.5 * Math.max(0, nv[0] * light[0] + nv[1] * light[1] + nv[2] * light[2]);
-          quads.push({ z: pc[2], pc, u, w, col: X.shade(q.col, lit) });
         }
-        quads.sort((a, b) => a.z - b.z);
-        const proj = (c, u, w, h) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => [cx + (c[0] + (u[0] * i + w[0] * j) * h) * sc, cy - (c[1] + (u[1] * i + w[1] * j) * h) * sc]);
-        for (const q of quads) { X.poly(g, proj(q.pc, q.u, q.w, 0.5), 0xff141414); X.poly(g, proj(q.pc, q.u, q.w, 0.4), q.col); }
+
+        // 5. Transform & depth-sort visible tiles + solid interior wood/metal core caps (zero hollow gaps mid-twist!)
+        const cyw = Math.cos(yaw), syw = Math.sin(yaw), cpt = Math.cos(pitch), spt = Math.sin(pitch);
+        const lvx = lightVec[0], lvy = lightVec[1], lvz = lightVec[2];
+
+        // Solid inner core cube (seals gaps cleanly during mid-twist with zero hollow holes!)
+        const coreR = NC * 0.485;
+        const coreColBase = leg && leg.id === 1 ? hex('#070614') : leg && leg.id === 2 ? hex('#102648') : mixC(frameCol, ambCol, 0.35);
+        for (let a = 0; a < 3; a++) {
+          const ax = axes[a], u = axes[(a + 1) % 3], w = axes[(a + 2) % 3];
+          for (let sg = -1; sg <= 1; sg += 2) {
+            const nx0 = ax[0] * sg, ny0 = ax[1] * sg, nz0 = ax[2] * sg;
+            const nx1 = nx0 * cyw + nz0 * syw, nz1 = -nx0 * syw + nz0 * cyw;
+            const ny2 = ny0 * cpt - nz1 * spt, nz2 = ny0 * spt + nz1 * cpt;
+            if (nz2 <= 0.01) continue;
+            const px0 = nx0 * coreR, py0 = ny0 * coreR, pz0 = nz0 * coreR;
+            const px1 = px0 * cyw + pz0 * syw, pz1 = -px0 * syw + pz0 * cyw;
+            const py2 = py0 * cpt - pz1 * spt;
+            const ux1 = u[0] * cyw + u[2] * syw, uz1 = -u[0] * syw + u[2] * cyw;
+            const uy2 = u[1] * cpt - uz1 * spt;
+            const wx1 = w[0] * cyw + w[2] * syw, wz1 = -w[0] * syw + w[2] * cyw;
+            const wy2 = w[1] * cpt - wz1 * spt;
+            const px = cx + px1 * sc, py = cy - py2 * sc;
+            const ux = ux1 * sc * coreR, uy = -uy2 * sc * coreR, wx = wx1 * sc * coreR, wy = -wy2 * sc * coreR;
+            const dot = nx1 * lvx + ny2 * lvy + nz2 * lvz;
+            const cc = leg && leg.id === 2 ? mixC(coreColBase, bevelCol, 0.28 + Math.max(0, dot) * 0.25)
+              : dot < 0 ? mixC(coreColBase, ambCol, 0.5) : mixC(coreColBase, bevelCol, Math.min(0.4, dot * 0.35));
+            fillQuad(d, px - ux - wx, py - uy - wy, px + ux - wx, py + uy - wy, px + ux + wx, py + uy + wy, px - ux + wx, py - uy + wy, cc);
+          }
+        }
+
+        let vis = 0;
+        for (let i = 0; i < NT; i++) {
+          const o = i * STRIDE;
+          // Rotate normal by yaw (Y) then pitch (X)
+          const nx0 = cur[o + 3], ny0 = cur[o + 4], nz0 = cur[o + 5];
+          const nx1 = nx0 * cyw + nz0 * syw, nz1 = -nx0 * syw + nz0 * cyw;
+          const ny2 = ny0 * cpt - nz1 * spt, nz2 = ny0 * spt + nz1 * cpt;
+          if (nz2 <= 0.02) continue;
+
+          // Position
+          const px0 = cur[o], py0 = cur[o + 1], pz0 = cur[o + 2];
+          const px1 = px0 * cyw + pz0 * syw, pz1 = -px0 * syw + pz0 * cyw;
+          const py2 = py0 * cpt - pz1 * spt, pz2 = py0 * spt + pz1 * cpt;
+
+          // U & W axes
+          const ux0 = cur[o + 6], uy0 = cur[o + 7], uz0 = cur[o + 8];
+          const ux1 = ux0 * cyw + uz0 * syw, uz1 = -ux0 * syw + uz0 * cyw;
+          const uy2 = uy0 * cpt - uz1 * spt;
+          const wx0 = cur[o + 9], wy0 = cur[o + 10], wz0 = cur[o + 11];
+          const wx1 = wx0 * cyw + wz0 * syw, wz1 = -wx0 * syw + wz0 * cyw;
+          const wy2 = wy0 * cpt - wz1 * spt;
+
+          qZ[vis] = pz2;
+          qPx[vis] = cx + px1 * sc; qPy[vis] = cy - py2 * sc;
+          qUx[vis] = ux1 * sc; qUy[vis] = -uy2 * sc;
+          qWx[vis] = wx1 * sc; qWy[vis] = -wy2 * sc;
+          qLit[vis] = nx1 * lvx + ny2 * lvy + nz2 * lvz;
+          qIdx[vis] = i;
+          order[vis] = vis;
+          vis++;
+        }
+        // Insertion sort back-to-front by z (blazing fast for ~27-48 items)
+        for (let i = 1; i < vis; i++) {
+          const key = order[i], kz = qZ[key];
+          let j = i - 1;
+          while (j >= 0 && qZ[order[j]] > kz) { order[j + 1] = order[j]; j--; }
+          order[j + 1] = key;
+        }
+
+        // 6. Render each visible tile (clean crisp Rubik's stickers on Standard; bespoke epic shaders on Legendaries)
+        const shadeMat = (col, dot, flash) => {
+          let c = dot < 0 ? mixC(col, ambCol, Math.min(0.58, -dot * 0.54 + 0.12)) : mixC(col, keyCol, Math.min(0.46, dot * 0.40));
+          if (flash) c = mixC(c, keyCol, 0.38);
+          else if (solvedGlow > 0.25) c = mixC(c, keyCol, solvedGlow * 0.14);
+          return c;
+        };
+
+        // Track top specular tile corners for Bullion Vault 4-point star glints
+        let glint1X = 0, glint1Y = 0, glint1Lit = -2;
+        let glint2X = 0, glint2Y = 0, glint2Lit = -2;
+
+        for (let oi = 0; oi < vis; oi++) {
+          const k = order[oi], ti = qIdx[k], b = base[ti];
+          const px = qPx[k], py = qPy[k], ux = qUx[k], uy = qUy[k], wx = qWx[k], wy = qWy[k];
+          const dot = qLit[k], flash = qFlash[ti];
+
+          if (!leg) {
+            // Classic floating Rubik's cube: crisp plastic body tile + bold shaded flat sticker
+            const h0 = 0.505, h1 = 0.405;
+            const bodyC = bodyName === 'White' ? X.shade(frameCol, 0.72 + 0.28 * Math.max(0, dot)) : frameCol;
+            fillQuad(d,
+              px + (-ux - wx) * h0, py + (-uy - wy) * h0,
+              px + (ux - wx) * h0,  py + (uy - wy) * h0,
+              px + (ux + wx) * h0,  py + (uy + wy) * h0,
+              px + (-ux + wx) * h0, py + (-uy + wy) * h0,
+              bodyC
+            );
+            const lit = 0.56 + 0.48 * Math.max(0, dot);
+            let sCol = X.shade(b.col, lit);
+            if (flash) sCol = mixC(sCol, keyCol, 0.35);
+            else if (solvedGlow > 0.25) sCol = mixC(sCol, keyCol, solvedGlow * 0.16);
+            fillQuad(d,
+              px + (-ux - wx) * h1, py + (-uy - wy) * h1,
+              px + (ux - wx) * h1,  py + (uy - wy) * h1,
+              px + (ux + wx) * h1,  py + (uy + wy) * h1,
+              px + (-ux + wx) * h1, py + (-uy + wy) * h1,
+              sCol
+            );
+            continue;
+          }
+
+          if (leg.id === 0) {
+            // BULLION VAULT: Solid 24k Gold Bullion chamfered ingots with deep bronze shadows & mirror sheen
+            const h0 = 0.505, h1 = NC === 4 ? 0.46 : 0.455, h2 = NC === 4 ? 0.39 : 0.365;
+            const bx0 = px + (-ux - wx) * h1, by0 = py + (-uy - wy) * h1;
+            const bx1 = px + (ux - wx) * h1,  by1 = py + (uy - wy) * h1;
+            const bx2 = px + (ux + wx) * h1,  by2 = py + (uy + wy) * h1;
+            const bx3 = px + (-ux + wx) * h1, by3 = py + (-uy + wy) * h1;
+            // Outer recessed bronze-espresso gap
+            fillQuad(d,
+              px + (-ux - wx) * h0, py + (-uy - wy) * h0,
+              px + (ux - wx) * h0,  py + (uy - wy) * h0,
+              px + (ux + wx) * h0,  py + (uy + wy) * h0,
+              px + (-ux + wx) * h0, py + (-uy + wy) * h0,
+              frameCol
+            );
+            // Two-tone 3D chamfered metallic bevel (razor bright lit bevel + deep bronze shadow bevel)
+            const bevHi = dot > 0.1 ? mixC(rimCol, keyCol, Math.min(0.78, dot * 0.65 + 0.28)) : mixC(bevelCol, rimCol, 0.35);
+            const bevLo = mixC(b.col, deepShadow, dot < 0 ? 0.78 : 0.54);
+            fillTri(d, bx0, by0, bx1, by1, bx3, by3, flash ? keyCol : bevHi);
+            fillTri(d, bx1, by1, bx2, by2, bx3, by3, bevLo);
+
+            // Mirror-polished 24k bullion plateau face (nonlinear metallic response!)
+            const x0 = px + (-ux - wx) * h2, y0 = py + (-uy - wy) * h2;
+            const x1 = px + (ux - wx) * h2,  y1 = py + (uy - wy) * h2;
+            const x2 = px + (ux + wx) * h2,  y2 = py + (uy + wy) * h2;
+            const x3 = px + (-ux + wx) * h2, y3 = py + (-uy + wy) * h2;
+            let mainCol = dot < 0
+              ? mixC(b.col, deepShadow, Math.min(0.76, -dot * 0.72 + 0.18))
+              : mixC(b.col, keyCol, Math.min(0.72, dot * dot * 0.65 + dot * 0.14));
+            if (flash) mainCol = mixC(mainCol, keyCol, 0.52);
+            else if (solvedGlow > 0.25) mainCol = mixC(mainCol, keyCol, solvedGlow * 0.22);
+            fillQuad(d, x0, y0, x1, y1, x2, y2, x3, y3, mainCol);
+
+            // Mirror-polished diagonal specular reflection band sweeping across lit gold ingots
+            if (dot > 0.05 && NC < 4) {
+              const specPos = Math.sin(yaw * 1.7 + dot * 2.4 + b.par * 0.7);
+              const sheenC = mixC(mainCol, keyCol, dot > 0.35 ? 0.65 : 0.42);
+              const uA = U.clamp(specPos * 0.22 - 0.16, -h2, h2), uB = U.clamp(specPos * 0.22 + 0.08, -h2, h2);
+              fillQuad(d,
+                px + ux * uA - wx * h2, py + uy * uA - wy * h2,
+                px + ux * uB - wx * h2, py + uy * uB - wy * h2,
+                px + ux * (uB - 0.12) + wx * h2, py + uy * (uB - 0.12) + wy * h2,
+                px + ux * (uA - 0.12) + wx * h2, py + uy * (uA - 0.12) + wy * h2,
+                sheenC
+              );
+            }
+
+            // Bullion Stamp detail (clean & ultra-crisp at every cut size!)
+            const stampDark = mixC(b.col, deepShadow, 0.58);
+            const stampHot = mixC(rimCol, keyCol, 0.65);
+            if (NC === 4) {
+              drawLineBuf(d, x0, y0, x1, y1, stampHot);
+            } else if (legT3 === '999.9 Ingot') {
+              drawLineBuf(d, px - ux * 0.24 - wx * 0.24, py - uy * 0.24 - wy * 0.24, px + ux * 0.24 - wx * 0.24, py + uy * 0.24 - wy * 0.24, stampDark);
+              drawLineBuf(d, px - ux * 0.24 + wx * 0.24, py - uy * 0.24 + wy * 0.24, px + ux * 0.24 + wx * 0.24, py + uy * 0.24 + wy * 0.24, stampHot);
+              fillQuad(d, px - ux * 0.16 - wx * 0.06, py - uy * 0.16 - wy * 0.06, px + ux * 0.16 - wx * 0.06, py + uy * 0.16 - wy * 0.06,
+                px + ux * 0.16 + wx * 0.06, py + uy * 0.16 + wy * 0.06, px - ux * 0.16 + wx * 0.06, py - uy * 0.16 + wy * 0.06, dot > 0.25 ? stampHot : stampDark);
+            } else if (legT3 === 'Diamond Cut') {
+              const hi = 0.22;
+              fillQuad(d, px - ux * hi, py - uy * hi, px + wx * hi, py + wy * hi, px + ux * hi, py + uy * hi, px - wx * hi, py - wy * hi, dot > 0.1 ? stampHot : bevHi);
+              drawLineBuf(d, px - ux * hi, py - uy * hi, px + ux * hi, py + uy * hi, keyCol);
+            } else {
+              drawLineBuf(d, px - ux * 0.26 - wx * 0.12, py - uy * 0.26 - wy * 0.12, px + ux * 0.26 - wx * 0.12, py + uy * 0.26 - wy * 0.12, stampDark);
+              drawLineBuf(d, px - ux * 0.26 - wx * 0.07, py - uy * 0.26 - wy * 0.07, px + ux * 0.26 - wx * 0.07, py + uy * 0.26 - wy * 0.07, stampHot);
+              drawLineBuf(d, px - ux * 0.26 + wx * 0.12, py - uy * 0.26 + wy * 0.12, px + ux * 0.26 + wx * 0.12, py + uy * 0.26 + wy * 0.12, stampDark);
+              drawLineBuf(d, px - ux * 0.26 + wx * 0.17, py - uy * 0.26 + wy * 0.17, px + ux * 0.26 + wx * 0.17, py + uy * 0.26 + wy * 0.17, stampHot);
+            }
+
+            // Track brightest corner vertices for razor-sharp 4-point star glints
+            const glintScore = dot + (b.par ? 0.09 : 0) + Math.sin(t * 2.2 + ti) * 0.14;
+            if (glintScore > glint1Lit) {
+              glint2Lit = glint1Lit; glint2X = glint1X; glint2Y = glint1Y;
+              glint1Lit = glintScore; glint1X = bx0; glint1Y = by0;
+            } else if (glintScore > glint2Lit && Math.hypot(bx0 - glint1X, by0 - glint1Y) > 10 * s) {
+              glint2Lit = glintScore; glint2X = bx0; glint2Y = by0;
+            }
+          } else if (leg.id === 1) {
+            // SOLAR TOTALITY: Eclipsed cosmic monolith with blazing glowing rim silhouettes!
+            const h0 = 0.505, h1 = NC === 4 ? 0.455 : 0.445, h2 = NC === 4 ? 0.385 : 0.365;
+            const x0 = px + (-ux - wx) * h2, y0 = py + (-uy - wy) * h2;
+            const x1 = px + (ux - wx) * h2,  y1 = py + (uy - wy) * h2;
+            const x2 = px + (ux + wx) * h2,  y2 = py + (uy + wy) * h2;
+            const x3 = px + (-ux + wx) * h2, y3 = py + (-uy + wy) * h2;
+            // Pitch cosmic umbra outer slot
+            fillQuad(d,
+              px + (-ux - wx) * h0, py + (-uy - wy) * h0,
+              px + (ux - wx) * h0,  py + (uy - wy) * h0,
+              px + (ux + wx) * h0,  py + (uy + wy) * h0,
+              px + (-ux + wx) * h0, py + (-uy + wy) * h0,
+              frameCol
+            );
+            // Glowing corona rim bevel (grazing tiles & top-lit edges blaze brightly!)
+            const rimBoost = U.clamp(0.42 + (1 - Math.abs(dot)) * 0.58 + (flash ? 0.4 : 0), 0, 1);
+            const rimC = mixC(bevelCol, keyCol, rimBoost * 0.72);
+            fillQuad(d,
+              px + (-ux - wx) * h1, py + (-uy - wy) * h1,
+              px + (ux - wx) * h1,  py + (uy - wy) * h1,
+              px + (ux + wx) * h1,  py + (uy + wy) * h1,
+              px + (-ux + wx) * h1, py + (-uy + wy) * h1,
+              rimC
+            );
+            // Rich eclipse-lit cosmic face (velvety dark umbra-tinted solar jewel tones so rims pop!)
+            let faceC = dot < 0
+              ? mixC(b.col, deepShadow, Math.min(0.76, -dot * 0.62 + 0.34))
+              : mixC(b.col, deepShadow, Math.max(0.08, 0.28 - dot * 0.24));
+            if (flash) faceC = mixC(faceC, keyCol, 0.45);
+            else if (solvedGlow > 0.25) faceC = mixC(faceC, keyCol, solvedGlow * 0.18);
+            fillQuad(d, x0, y0, x1, y1, x2, y2, x3, y3, faceC);
+
+            // Eclipse tile flare motif (ultra-crisp on 4x4, dramatic on 2x2/3x3!)
+            if (NC === 4) {
+              const cxI = Math.round(px), cyI = Math.round(py);
+              if (cxI >= 0 && cyI >= 0 && cxI < n && cyI < n) d[cyI * n + cxI] = dot > 0.2 ? keyCol : deepShadow;
+            } else if (legT3 === 'Diamond Ring') {
+              const hi = 0.21;
+              fillQuad(d, px - ux * hi, py - uy * hi, px + wx * hi, py + wy * hi, px + ux * hi, py + uy * hi, px - wx * hi, py - wy * hi, deepShadow);
+              const dxP = Math.round(px - ux * hi), dyP = Math.round(py - uy * hi);
+              if (dxP >= 0 && dyP >= 0 && dxP < n && dyP < n) d[dyP * n + dxP] = keyCol;
+              drawLineBuf(d, x0, y0, x1, y1, rimCol);
+            } else if (legT3 === 'Corona Arcs') {
+              drawLineBuf(d, x0, y0, x1, y1, keyCol);
+              drawLineBuf(d, x0, y0, x3, y3, rimCol);
+              const hi = 0.16;
+              fillQuad(d, px + (-ux - wx) * hi, py + (-uy - wy) * hi, px + (ux - wx) * hi, py + (uy - wy) * hi,
+                px + (ux + wx) * hi, py + (uy + wy) * hi, px + (-ux + wx) * hi, py + (-uy + wy) * hi, deepShadow);
+            } else {
+              const hi = 0.22;
+              drawLineBuf(d, px - ux * hi, py - uy * hi, px + ux * hi, py + uy * hi, rimCol);
+              drawLineBuf(d, px - wx * hi, py - wy * hi, px + wx * hi, py + wy * hi, rimCol);
+              const cxI = Math.round(px), cyI = Math.round(py);
+              if (cxI >= 0 && cyI >= 0 && cxI < n && cyI < n) d[cyI * n + cxI] = keyCol;
+            }
+          } else {
+            // ION HOVERCORE: Sleek aerodynamic composite shells with glowing blue ion seam channels!
+            const h0 = 0.505, h1 = NC === 4 ? 0.455 : 0.445, h2 = NC === 4 ? 0.39 : 0.375;
+            const x0 = px + (-ux - wx) * h2, y0 = py + (-uy - wy) * h2;
+            const x1 = px + (ux - wx) * h2,  y1 = py + (uy - wy) * h2;
+            const x2 = px + (ux + wx) * h2,  y2 = py + (uy + wy) * h2;
+            const x3 = px + (-ux + wx) * h2, y3 = py + (-uy + wy) * h2;
+            // Dark carbon-titanium outer chassis
+            fillQuad(d,
+              px + (-ux - wx) * h0, py + (-uy - wy) * h0,
+              px + (ux - wx) * h0,  py + (uy - wy) * h0,
+              px + (ux + wx) * h0,  py + (uy + wy) * h0,
+              px + (-ux + wx) * h0, py + (-uy + wy) * h0,
+              frameCol
+            );
+            // Glowing electric cyan-blue ion seam channel (pulses gently & surges on twist!)
+            const ionPulse = 0.5 + 0.5 * Math.sin(t * 3.5 + b.par * 1.4);
+            const seamC = flash ? keyCol : mixC(bevelCol, keyCol, 0.16 + ionPulse * 0.22 + (dot > 0.3 ? 0.22 : 0));
+            fillQuad(d,
+              px + (-ux - wx) * h1, py + (-uy - wy) * h1,
+              px + (ux - wx) * h1,  py + (uy - wy) * h1,
+              px + (ux + wx) * h1,  py + (uy + wy) * h1,
+              px + (-ux + wx) * h1, py + (-uy + wy) * h1,
+              seamC
+            );
+            // Sleek satin aerodynamic composite shell face
+            const mainCol = shadeMat(b.col, dot, flash);
+            fillQuad(d, x0, y0, x1, y1, x2, y2, x3, y3, mainCol);
+
+            // Composite shell aero detailing (clean & crisp on 4x4, rich aero details on 2x2/3x3!)
+            const aeroDark = mixC(frameCol, deepShadow, 0.5);
+            const aeroHi = mixC(mainCol, keyCol, 0.45);
+            if (NC === 4) {
+              const lx = Math.round(px - ux * 0.20 - wx * 0.20), ly = Math.round(py - uy * 0.20 - wy * 0.20);
+              if (lx >= 0 && ly >= 0 && lx < n && ly < n) d[ly * n + lx] = pipCol;
+            } else if (legT3 === 'Aero Vents') {
+              drawLineBuf(d, px - ux * 0.22 - wx * 0.10, py - uy * 0.22 - wy * 0.10, px + ux * 0.18 + wx * 0.14, py + uy * 0.18 + wy * 0.14, aeroDark);
+              drawLineBuf(d, px - ux * 0.16 - wx * 0.18, py - uy * 0.16 - wy * 0.18, px + ux * 0.22 + wx * 0.06, py + uy * 0.22 + wy * 0.06, aeroHi);
+              const lx = Math.round(px - ux * 0.24 - wx * 0.24), ly = Math.round(py - uy * 0.24 - wy * 0.24);
+              if (lx >= 0 && ly >= 0 && lx < n && ly < n) d[ly * n + lx] = pipCol;
+            } else if (legT3 === 'Ion Core') {
+              const ho = 0.20, hi = 0.11;
+              fillQuad(d, px - ux * ho, py - uy * ho, px + wx * ho, py + wy * ho, px + ux * ho, py + uy * ho, px - wx * ho, py - wy * ho, aeroDark);
+              fillQuad(d, px - ux * hi, py - uy * hi, px + wx * hi, py + wy * hi, px + ux * hi, py + uy * hi, px - wx * hi, py - wy * hi, flash ? keyCol : sparkCol);
+            } else {
+              fillTri(d, x0, y0, x1, y1, x3, y3, aeroHi);
+              drawLineBuf(d, x0, y0, x1, y1, pipCol);
+              drawLineBuf(d, px - ux * 0.18 + wx * 0.18, py - uy * 0.18 + wy * 0.18, px + ux * 0.18 + wx * 0.18, py + uy * 0.18 + wy * 0.18, aeroDark);
+            }
+          }
+        }
+
+        // Foreground legendary overlays (drawn cleanly over the cube!)
+        if (leg && leg.id === 0) {
+          // Razor-sharp 4-point star glints locking onto the brightest 24k gold bullion corners!
+          const gPulse1 = 0.85 + 0.25 * Math.sin(t * 4.5);
+          const gPulse2 = 0.78 + 0.25 * Math.cos(t * 3.6 + 1.4);
+          if (glint1Lit > -1) drawStarGlint(d, glint1X, glint1Y, (8.2 * gPulse1 + gearKick * 1.8) * s, keyCol, sparkCol, true);
+          if (glint2Lit > -1) drawStarGlint(d, glint2X, glint2Y, (5.2 * gPulse2 + gearKick * 1.2) * s, keyCol, sparkCol, false);
+        } else if (leg && leg.id === 1) {
+          // SOLAR TOTALITY: Blazing Diamond-Ring star-flare diffraction burst cleanly visible above the eclipse rim!
+          const flarePulse = 1.0 + 0.22 * Math.sin(t * 3.8) + gearKick * 0.45;
+          drawStarGlint(d, diamX, diamY, 13.5 * s * flarePulse, coronaRamp[0], coronaRamp[1], true);
+          fillDiscBuf(d, diamX, diamY, 2.3 * s * Math.min(1.4, flarePulse), coronaRamp[0]);
+        } else if (leg && leg.id === 2 && legT2 === 'Gyro Thrusters') {
+          // Front half of sleek single glowing blue magnetic gyro containment ring sweeping across the cube!
+          const ionHot = hex('#d8feff');
+          drawTiltedRing(d, cx, cy + 2 * s, 38 * s, 10 * s, -0.22 + Math.sin(t * 0.7) * 0.06, ionHot, 96, 1);
+        } else if (!leg && rf && rf.tier === 1) {
+          // Rare · Prism Ring: tilted gold-and-cyan luminous orbital ring + twinkling orbiting prism gems!
+          const prTilt = -0.24 + Math.sin(t * 0.65) * 0.07;
+          const rxR = 37 * s, ryR = 11 * s;
+          const pGold = hex('#ffd85c'), pHi = hex('#fff7cc'), pCyan = hex('#6ce8ff');
+          drawTiltedRing(d, cx, cy + 2 * s, rxR, ryR, prTilt, pGold, 84, 1);
+          const ct = Math.cos(prTilt), st = Math.sin(prTilt);
+          for (let k = 0; k < 4; k++) {
+            const a = t * 1.35 + k * (Math.PI * 0.5);
+            const lx = Math.cos(a) * rxR, ly = Math.sin(a) * ryR;
+            const bx = cx + lx * ct - ly * st, by = cy + 2 * s + lx * st + ly * ct;
+            if (Math.sin(a) > -0.15) drawStarGlint(d, bx, by, (3.2 + (k & 1)) * s, pHi, (k & 1) ? pCyan : pGold, false);
+          }
+        } else if (!leg && rf && rf.tier === 2) {
+          // Secret · Tiny Crown: gleaming 24k pixel-art royal crown hovering playfully above the speedcube!
+          const cw = Math.round(9.5 * s), ch = Math.round(6.2 * s);
+          const crX = Math.round(cx + Math.sin(t * 1.3) * 1.8 * s);
+          const crY = Math.round(cy - sc0 * 2.15 + Math.sin(t * 2.8) * 1.6 * s);
+          const gHi = hex('#fff6c2'), gMd = hex('#ffd042'), gDk = hex('#a86814'), ruby = hex('#f23850'), saph = hex('#48c4ff');
+          const cPut = (x, y, col) => {
+            const ix = x | 0, iy = y | 0;
+            const sz = Math.max(1, Math.round(s));
+            for (let dy = 0; dy < sz; dy++) for (let dx = 0; dx < sz; dx++) {
+              const px = ix + dx, py = iy + dy;
+              if (px >= 0 && px < n && py >= 0 && py < n) d[py * n + px] = col;
+            }
+          };
+          // Gold crown band + 3 pointed royal tines with jewels
+          fillQuad(d, crX - cw, crY, crX + cw, crY, crX + cw * 0.85, crY + ch * 0.48, crX - cw * 0.85, crY + ch * 0.48, gMd);
+          fillTri(d, crX - cw, crY, crX - cw * 0.82, crY - ch * 0.92, crX - cw * 0.3, crY, gMd);
+          fillTri(d, crX - cw * 0.35, crY, crX, crY - ch * 1.25, crX + cw * 0.35, crY, gHi);
+          fillTri(d, crX + cw * 0.3, crY, crX + cw * 0.82, crY - ch * 0.92, crX + cw, crY, gMd);
+          drawLineBuf(d, crX - cw * 0.85, crY + ch * 0.48, crX + cw * 0.85, crY + ch * 0.48, gDk);
+          // Jewels on crown band & tips
+          cPut(crX, crY + ch * 0.14, ruby);
+          cPut(crX - cw * 0.5, crY + ch * 0.16, saph);
+          cPut(crX + cw * 0.5, crY + ch * 0.16, saph);
+          cPut(crX, crY - ch * 1.25, gHi);
+          cPut(crX - cw * 0.82, crY - ch * 0.92, gHi);
+          cPut(crX + cw * 0.82, crY - ch * 0.92, gHi);
+          if (((t * 4) | 0) % 3 === 0) drawStarGlint(d, crX, crY - ch * 1.35, 3.6 * s, gHi, gMd, false);
+        }
+
+        // 7. Ambient drifting atmosphere (legendaries only — keep Standard dark screen sleek & clean!)
+        if (leg) for (let i = 0; i < NM; i++) {
+          const m = motes[i];
+          const mx = ((m.x + t * m.vx) % n + n) % n;
+          // Ion Hovercore plasma motes rise upward cleanly through the anti-grav field!
+          const my = leg.id === 2
+            ? ((m.y - t * (Math.abs(m.vy) + 6 * s)) % n + n) % n
+            : ((m.y + t * m.vy + Math.sin(t * 1.4 + m.ph) * 4 * s) % n + n) % n;
+          const ix = mx | 0, iy = my | 0;
+          if (ix < 1 || iy < 1 || ix >= n - 1 || iy >= n - 1) continue;
+          const blink = 0.5 + 0.5 * Math.sin(t * 2.8 + m.ph);
+          if (blink > 0.32) {
+            d[iy * n + ix] = blink > 0.78 ? keyCol : sparkCol;
+            if (leg.id === 2 && m.sz > 1 && iy + 1 < n) d[(iy + 1) * n + ix] = bevelCol;
+          }
+        }
+
+        // 8. Interactive burst sparks & drag trail glints
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.life -= dt;
+          if (sp.life <= 0) { sparks.splice(i, 1); continue; }
+          sp.x += sp.vx * dt; sp.y += sp.vy * dt;
+          sp.vy += 28 * s * dt;
+          const ix = sp.x | 0, iy = sp.y | 0;
+          if (ix >= 1 && iy >= 1 && ix < n - 1 && iy < n - 1) {
+            const c = sp.life > sp.maxL * 0.5 ? keyCol : sp.col;
+            d[iy * n + ix] = c;
+            if (sp.life > sp.maxL * 0.35) {
+              d[iy * n + ix - 1] = sp.col; d[iy * n + ix + 1] = sp.col;
+              d[(iy - 1) * n + ix] = sp.col; d[(iy + 1) * n + ix] = sp.col;
+            }
+          }
+        }
       };
       frame.period = T;
       return frame;
