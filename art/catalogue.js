@@ -68,7 +68,13 @@ window.PrintsCatalogue = {
    "mark": "Daily Issue",
    "ownTraits": true,
    "ownProduct": true,
-   "traitSalt": "daily-issue"
+   "traitSalt": "daily-issue",
+   "heat": [
+    28,
+    78,
+    2300,
+    200000
+   ]
   },
   {
    "id": 6,
