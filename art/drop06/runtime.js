@@ -259,9 +259,42 @@
     // restored: drop the old object (its caches are dead); the next sharedGl() makes a clean one
     cv.addEventListener('webglcontextrestored', () => { if (cv === glc) { gl = glc = null; glLost = false; glGen++; } });
     halfOnly(g);
+    glTrack(g);
     if (DISPOSE) { dHooks(); dWrap(g); }
     glc = cv; gl = g; glGen++; glLost = false; glPieces = new Set();
     return true;
+  }
+  // The shared context's fixed-function state as it was last set (enabled caps, pixelStorei, masks, blend, depth, cull,
+  // clear values, viewport, scissor box), kept as the calls go by (g.__st). A world whose setup runs in a later step
+  // (c.linked) gets the state its make() left back from it (glPut), so the setup runs as it did inside make(), whatever
+  // other views set in between: 186, 221 and 027 drew different frames with blend, scissor, the colour mask or the
+  // unpack flip left set by another view, and 183, 189 and 552 rely on an unpack flip their make() inherited. Not read
+  // back: a getParameter waited on the links. Only records; every call goes through as before.
+  function glTrack(g) {
+    const st = g.__st = new Map(), set = (k, v) => st.set(k, v);
+    for (const cap of [g.BLEND, g.CULL_FACE, g.DEPTH_TEST, g.DITHER, g.POLYGON_OFFSET_FILL, g.RASTERIZER_DISCARD, g.SAMPLE_ALPHA_TO_COVERAGE, g.SAMPLE_COVERAGE, g.SCISSOR_TEST, g.STENCIL_TEST]) set('e' + cap, cap === g.DITHER);
+    for (const [k, v] of [[g.PACK_ALIGNMENT, 4], [g.UNPACK_ALIGNMENT, 4], [g.UNPACK_FLIP_Y_WEBGL, false], [g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false], [g.UNPACK_COLORSPACE_CONVERSION_WEBGL, g.BROWSER_DEFAULT_WEBGL], [g.PACK_ROW_LENGTH, 0], [g.PACK_SKIP_PIXELS, 0], [g.PACK_SKIP_ROWS, 0], [g.UNPACK_ROW_LENGTH, 0], [g.UNPACK_IMAGE_HEIGHT, 0], [g.UNPACK_SKIP_PIXELS, 0], [g.UNPACK_SKIP_ROWS, 0], [g.UNPACK_SKIP_IMAGES, 0]]) set('p' + k, v);
+    const w0 = g.drawingBufferWidth, h0 = g.drawingBufferHeight;
+    for (const [k, v] of [['colorMask', [true, true, true, true]], ['depthMask', [true]], ['depthFunc', [g.LESS]], ['cullFace', [g.BACK]], ['frontFace', [g.CCW]], ['clearColor', [0, 0, 0, 0]], ['clearDepth', [1]], ['blendColor', [0, 0, 0, 0]], ['blendFuncSeparate', [g.ONE, g.ZERO, g.ONE, g.ZERO]], ['blendEquationSeparate', [g.FUNC_ADD, g.FUNC_ADD]], ['polygonOffset', [0, 0]], ['viewport', [0, 0, w0, h0]], ['scissor', [0, 0, w0, h0]]]) set(k, v);
+    const w = (name, rec) => { const o = g[name]; if (o) g[name] = function (a, b, c, d) { rec(a, b, c, d); return o.call(this, a, b, c, d); }; };
+    w('enable', a => set('e' + a, true)); w('disable', a => set('e' + a, false));
+    w('pixelStorei', (a, b) => set('p' + a, b));
+    for (const n of ['colorMask', 'clearColor', 'blendColor', 'blendFuncSeparate', 'viewport', 'scissor']) w(n, (a, b, c, d) => set(n, [a, b, c, d]));
+    for (const n of ['depthMask', 'depthFunc', 'cullFace', 'frontFace', 'clearDepth']) w(n, a => set(n, [a]));
+    w('polygonOffset', (a, b) => set('polygonOffset', [a, b]));
+    w('blendFunc', (a, b) => set('blendFuncSeparate', [a, b, a, b]));
+    w('blendEquation', a => set('blendEquationSeparate', [a, a]));
+    w('blendEquationSeparate', (a, b) => set('blendEquationSeparate', [a, b]));
+  }
+  // put the state recorded in `to` (a copy of g.__st) back where it differs now
+  function glPut(g, to) {
+    const st = g.__st;
+    if (!st || !to) return;
+    for (const [k, v] of to) {
+      const cur = st.get(k);
+      if (Array.isArray(v) ? cur && v.every((x, i) => x === cur[i]) : v === cur) continue;
+      if (/^e\d/.test(k)) { if (v) g.enable(+k.slice(1)); else g.disable(+k.slice(1)); } else if (/^p\d/.test(k)) g.pixelStorei(+k.slice(1), v); else g[k](...v);   // (a digit after: 'polygonOffset' is a call, not a pixelStorei key; prints-security-revi round 3 L1)
+    }
   }
   // Phones with half-float render targets but no 32-bit float ones (many Android GPUs, older iOS): enable the half-float
   // extension for every piece and allocate 32-bit float textures and renderbuffers as their 16-bit versions, which those
@@ -535,6 +568,27 @@
       sound: opts && opts.sound || SILENT,
       home: hash === hashFor(def.index, def.seed || 0),
       tile: !!(opts && opts.tile),
+      // Not blocking on links (prints, 1 Dec): a world may compile and link in make() without reading LINK_STATUS, call
+      // c.linked(programs) for a non-blocking "all linked?" check, and finish its setup in the first frame that sees true.
+      // Until then its frame returns c.WAIT: the runtime doesn't count that step (time and frame number stay put, nothing
+      // is copied) and inst.ready stays false, so the host keeps the still up. Same frames, same picture, no main-thread
+      // stall. With no KHR_parallel_shader_compile, linked() is true at once and the setup's first query blocks as before.
+      // make() itself must call linked() once (that is what marks the instance as waiting; a call only in the frame is too late).
+      // A wait is capped at LINK_WAIT: past it, linked() is true and the setup's first query blocks, as before (see there).
+      WAIT,
+      linked(progs) {
+        waits = true;
+        let ok = !pExt || force || performance.now() - born > LINK_WAIT;
+        if (!ok) { ok = true; for (const p of progs) if (!c.gl.getProgramParameter(p, 0x91B1)) { ok = false; break; } }
+        // the setup now runs in a step, after make(): other instances may have drawn on the shared context in between
+        // (027 with 147 on the page: its first frame's snow came out different), so it gets the context as make() left it
+        if (ok && !making && !ready) glBack();
+        return ok;
+      },
+      // a world whose setup ran in a step (after linked() said true) calls this right after it, before that step's frame:
+      // the setup's picture is copied as it was after make() (copy() flushes first), so the frame after it is the same.
+      // 027: with its setup and frame 1 back to back and no copy between, frame 1 came out different now and then (ANGLE GL)
+      setUp() { if (!making && !ready) copy(); },
       trait(name, value) {
         const v = typeof value === 'number' && !Number.isInteger(value) ? +value.toFixed(2) : value;
         const i = traits.findIndex(t => t[0] === name);
@@ -542,12 +596,23 @@
         return value;
       },
     };
-    let copy = () => {}, gen = glGen;
+    let copy = () => {}, gen = glGen, waits = false, ready = true, making = true, glBack = () => {}, glPre = null;
+    const born = performance.now();
+    // A host that steps in the same task as create() or as a waiting step (a still drawn as make + N steps in one go)
+    // never sees a link finish: COMPLETION_STATUS only changes between tasks. So a second runtime call in one task forces
+    // the old blocking path (linked() true), and the steps it already let pass are replayed first: the same frames, in
+    // the same order, as the old code drew. `tick` is true until the current task ends.
+    let force = false, tick = false;
+    const waited = [];
+    const mark = () => { if (!tick) { tick = true; queueMicrotask(() => { tick = false; waited.length = 0; }); } };
+    const pExt = def.gl && !!sharedGl(S).getExtension('KHR_parallel_shader_compile');
     // a gl instance whose context was lost or replaced: it can't draw any more (the host remakes it)
     const lost = () => def.gl && (glLost || gen !== glGen);
     if (def.gl) {
       const g = sharedGl(S), cv = glc;
       c.gl = g; gen = glGen; glPieces.add(def.num);
+      // (the state create() found, for a setup that runs in a later step: glBack)
+      glPre = g.__st && new Map(g.__st);
       // clear the canvas, not a framebuffer another instance's make() or frame left bound (617: wiped its first pass)
       g.bindFramebuffer(g.FRAMEBUFFER, null);
       g.viewport(0, 0, S, S);
@@ -562,37 +627,70 @@
     const rec = DISPOSE && def.gl && !D_SKIP.has(def.num) ? { id: ++dSeq, num: def.num, def, refs: [], cap: 256, done: false } : null;
     if (rec) frame = dRun(rec, () => def.make(c));
     else frame = def.make(c);
+    making = false;
     if (lost()) throw Object.assign(new Error('the WebGL context was lost during make'), { lost: true });
-    copy();
+    if (waits) {
+      ready = false; mark();
+      // what create() and make() left on the shared context, put back before a setup that runs in a later step (linked()
+      // above), as if it ran at the end of make(): the state create() found, its clear of the canvas, then the state make()
+      // left (glTrack). Never read back: a getParameter here waited on the links (create took 550-600 ms again on talon2)
+      if (def.gl) {
+        const g = c.gl, made = g.__st && new Map(g.__st);
+        glBack = () => {
+          if (lost()) return;
+          glPut(g, glPre);
+          g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, S, S); g.clearColor(0, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
+          glPut(g, made);
+        };
+      }
+    } else copy();
     return {
       def, hash, canvas, traits,
       // a frame function may say it repeats exactly after `period` seconds
       period: frame && frame.period || 0, periodSteps: frame && frame.periodSteps || 0,
       step(dt) {
         if (lost() || rec && rec.done) return;
-        time += dt; f++;
-        if (!frame) return;
+        if (!frame) { time += dt; f++; return; }
         if (def.gl) sharedGl(S);
-        if (rec) dRun(rec, () => frame(time, dt, f));
-        else frame(time, dt, f);
-        copy();
+        if (!ready && tick) force = true;
+        const run = d => {
+          time += d; f++;
+          const r = rec ? dRun(rec, () => frame(time, d, f)) : frame(time, d, f);
+          if (r === WAIT) { time -= d; f--; return false; }
+          ready = true; copy(); return true;
+        };
+        if (force && waited.length) for (const d of waited.splice(0)) run(d);
+        if (!run(dt)) { waited.push(dt); mark(); }
       },
       // the host drops this instance for good (tile replaced or released, big view Next/Close): delete the GL objects
       // only it held (DISPOSE); it never steps again. Does nothing with DISPOSE off.
       dispose() { if (rec && !rec.done) { if (lost()) { rec.done = true; rec.refs = []; } else dispose(rec, c.gl); } },
       get lost() { return lost(); },
+      // false while a world that uses c.linked() is still waiting on its links (keep the still up); true otherwise
+      get ready() { return ready; },
       get frames() { return f; },
       // the art grid this variation is drawn on (see grid above); 0 when it has none
       get grid() { return +c.grid || +def.grid || 0; },
     };
   }
 
+  const WAIT = Symbol('wait');
+  // The longest an instance waits on its links before linked() says true anyway, so its setup's first LINK_STATUS read
+  // blocks for what's left, as before (a driver whose COMPLETION_STATUS never turns true would keep the still up for good).
+  // 2 s from create(): these worlds' links took 0.4-0.65 s (blocking) on talon2, so it leaves a device about three times
+  // slower room to finish a link that's going normally; past it, the worst case is the old stall (the blocking read waits
+  // only for what's left of the link), at most 2 s later, with the still up and the page responsive meanwhile. The steps
+  // it waited didn't count (WAIT), so the frames are the same either way.
+  const LINK_WAIT = 2000;
+  // whether a piece's make() can wait on its links (c.linked): its host keeps what its canvas showed only for one that can
+  const waitsOf = new WeakMap();
+  const canWait = def => { if (!def.gl) return false; if (!waitsOf.has(def)) waitsOf.set(def, /\.linked\(/.test(String(def.make))); return waitsOf.get(def); };
   const fpsOf = def => def.fps || 30;
   const groups = [];
   const group = gr => groups.push(gr);
   window.Proto = { list, add, create, fpsOf, randomHash, hashFor, groups, group, Audio, makeInput, makeSound,
     // device support (gallery): the needs table, a capability check, and the shared context's state
-    needs: NEEDS, unsupported, gpuInfo, gpuIdle, glLost: () => glLost, reviveGl, resetGl, fitGl, glUse: () => glPieces.size,
+    needs: NEEDS, unsupported, gpuInfo, gpuIdle, glLost: () => glLost, reviveGl, resetGl, fitGl, canWait, glUse: () => glPieces.size,
     // dispose (DISPOSE): counts so far, and the worlds it was switched off for after a deleted object was used again
     dispose: { on: DISPOSE, stat: dStat, off: dNo } };
 })();
