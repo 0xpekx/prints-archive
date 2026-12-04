@@ -1,5 +1,6 @@
 // Swing: from collections-replacements/lab/loot2/pieces/400.js (import-daily-issue.mjs), wrapped to get the runtime as Proto
 ;(function (Proto) {
+if (!Proto) return;
 // Swing: one empty swing in its own place, drawn as it hangs. Five stagings (under an old limb,
 // out over a cliff edge, from a willow over a pond, on a back-garden frame, or seen from low in the
 // long grass) in nine places, seven lights and seasons, twenty forms of swing in eight slots. It swings as a real pendulum in an
@@ -2774,4 +2775,4 @@ Proto.add({
   },
 });
 
-})(window.Proto);
+})((window.PrintsRtReal && window.PrintsRtReal['drop05']) || (window.__protoMain && window.Proto));

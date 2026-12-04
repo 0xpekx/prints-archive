@@ -3,3 +3,5 @@ window.ProtoD05 = window.Proto;
 for (const d of window.ProtoD05.list) d.rt = window.ProtoD05;
 window.Proto = window.__protoMain;
 delete window.__protoMain;
+// (a piece at a time: the pieces that load later find their runtime here)
+(window.PrintsRtReal = window.PrintsRtReal || {})['drop05'] = window.ProtoD05;

@@ -1,5 +1,6 @@
 // Rubber Stamps: from collections-replacements/lab/loot2/pieces/276.js (import-daily-issue.mjs), wrapped to get the runtime as Proto
 ;(function (Proto) {
+if (!Proto) return;
 // 276 Rubber Stamps: a set of knob-handled rubber stamps on a desk with its test sheet and ink pad.
 // Each impression is printed the way a rubber stamp prints: the ink catches unevenly, heavier where
 // the hand leaned and at the squeezed rim of the rubber, with bare flecks where the pad was dry. The
@@ -2453,4 +2454,4 @@ Proto.add({
   },
 });
 
-})(window.Proto);
+})((window.PrintsRtReal && window.PrintsRtReal['drop05']) || (window.__protoMain && window.Proto));

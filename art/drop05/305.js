@@ -1,5 +1,6 @@
 // Lap Prizes: from collections-replacements/lab/loot2/pieces/305.js (import-daily-issue.mjs), wrapped to get the runtime as Proto
 ;(function (Proto) {
+if (!Proto) return;
 // Lap Prizes: a slot-car set laid out at home, seen from a chair. The track is built from
 // real pieces (straights, curves of three radii, crossovers, banked curves on wedge
 // supports, a bridge on trestles, rarely a vertical loop) and drawn in true 3D: every
@@ -3330,4 +3331,4 @@ Proto.add({
   },
 });
 
-})(window.Proto);
+})((window.PrintsRtReal && window.PrintsRtReal['drop05']) || (window.__protoMain && window.Proto));

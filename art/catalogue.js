@@ -13154,6 +13154,15 @@ window.PrintsCatalogue = {
   }
  },
  "art": {
+  "drop05": {
+   "split": true
+  },
+  "drop04": {
+   "split": true
+  },
+  "drop03": {
+   "split": true
+  },
   "drop06": {
    "gl": true,
    "stillAt": 4,

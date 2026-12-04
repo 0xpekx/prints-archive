@@ -1,5 +1,6 @@
 // Lazy Susan: from collections-replacements/lab/loot2/pieces/432.js (import-daily-issue.mjs), wrapped to get the runtime as Proto
 ;(function (Proto) {
+if (!Proto) return;
 // Lazy Susan: the turning centre of a round banquet table, a ring of glazed plates round a
 // centrepiece, each plate one dish, steaming. Two stagings: straight down from above, close; or
 // from your seat, low across the table, the turntable in perspective with the far side of the
@@ -3006,4 +3007,4 @@ Proto.add({
   },
 });
 
-})(window.Proto);
+})((window.PrintsRtReal && window.PrintsRtReal['drop05']) || (window.__protoMain && window.Proto));

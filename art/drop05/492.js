@@ -1,5 +1,6 @@
 // Pencil Stub: from collections-replacements/lab/loot2/pieces/492.js (import-daily-issue.mjs), wrapped to get the runtime as Proto
 ;(function (Proto) {
+if (!Proto) return;
 // Pencil Stub: one pencil, used down to a stub, lying on the paper it has been working on, its
 // maker's name still stamped in foil along its side. Pick it up and draw; it goes blunt as you
 // go and the line goes soft or hard, as its grade says. Sharpen it and the shavings curl off;
@@ -1992,4 +1993,4 @@ Proto.add({
   },
 });
 
-})(window.Proto);
+})((window.PrintsRtReal && window.PrintsRtReal['drop05']) || (window.__protoMain && window.Proto));

@@ -1,5 +1,6 @@
 // Swapsies: from collections-replacements/lab/loot2/pieces/159.js (import-daily-issue.mjs), wrapped to get the runtime as Proto
 ;(function (Proto) {
+if (!Proto) return;
 // 159 Swapsies: a sticker album lying open on a table, its spread printed with one big pale panorama
 // and the stickers that have been stuck into it in full colour; the gaps are numbered and waiting.
 // A packet has just been torn open beside it. Every token is one album, one page and one packet.
@@ -2454,4 +2455,4 @@ Proto.add({
   },
 });
 
-})(window.Proto);
+})((window.PrintsRtReal && window.PrintsRtReal['drop05']) || (window.__protoMain && window.Proto));

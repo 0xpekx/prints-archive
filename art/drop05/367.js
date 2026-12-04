@@ -1,5 +1,6 @@
 // Pearl Tea: from collections-replacements/lab/loot2/pieces/367.js (import-daily-issue.mjs), wrapped to get the runtime as Proto
 ;(function (Proto) {
+if (!Proto) return;
 // Pearl Tea: one tall cup of tea and its toppings, every pearl, jelly cube and ice cube a real body
 // that sinks, floats or settles by its weight. Grab the straw and stir and they swirl round it; hold
 // the top of the straw and the tea goes down while the pearls really go up it, one at a time (near
@@ -2409,4 +2410,4 @@ Proto.add({
   },
 });
 
-})(window.Proto);
+})((window.PrintsRtReal && window.PrintsRtReal['drop05']) || (window.__protoMain && window.Proto));

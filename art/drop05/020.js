@@ -1,5 +1,6 @@
 // Weightless: from collections-replacements/lab/loot2/pieces/020.js (import-daily-issue.mjs), wrapped to get the runtime as Proto
 ;(function (Proto) {
+if (!Proto) return;
 // Weightless: an astronaut's kit pouch, velcroed to the wall of a little capsule, unzipped
 // and everything in it drifting out. With no up or down things turn slowly, bump off the
 // walls and each other and never quite stop. Fling something and it sails on.
@@ -2480,4 +2481,4 @@ Proto.add({
   },
 });
 
-})(window.Proto);
+})((window.PrintsRtReal && window.PrintsRtReal['drop05']) || (window.__protoMain && window.Proto));
