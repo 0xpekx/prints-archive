@@ -84,7 +84,7 @@ window.PrintsCatalogue = {
    "noSetPick": true,
    "ownTraits": true,
    "kind": "limited",
-   "isNew": true,
+   "isNew": false,
    "noBonus": [
     "Sleeper Train",
     "Candle",
@@ -131,6 +131,37 @@ window.PrintsCatalogue = {
    "noBonus": [
     "Humwhere"
    ]
+  },
+  {
+   "id": 8,
+   "num": "06",
+   "title": "Loop Shop",
+   "price": 200,
+   "noSetPick": true,
+   "ownTraits": true,
+   "lgEditions": true,
+   "kind": "limited",
+   "isNew": true,
+   "noBonus": [
+    "Tumble",
+    "Drain",
+    "Extruder",
+    "Wire Bender",
+    "Wrecking Ball",
+    "Lava Dome",
+    "Anodize",
+    "Dome Raising",
+    "Tile Vault"
+   ],
+   "launch": {
+    "at": "2026-12-07T16:00:00Z",
+    "windowHours": 8,
+    "cap": 30,
+    "discount": 0.2,
+    "premiumAfter": 3,
+    "premium": 0,
+    "randomSerials": true
+   }
   }
  ],
  "daily": "1009",
@@ -12721,6 +12752,2606 @@ window.PrintsCatalogue = {
    "touch": 1,
    "music": 1,
    "lg": 400
+  },
+  {
+   "key": "drop08-001",
+   "name": "Pin Bed",
+   "fam": "Phase",
+   "set": "Phase",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Hidden shapes push up under a square bed of tall pins and show in the pin heights. Then a wave rolls across and the next shape rises.",
+   "species": [
+    [
+     1,
+     "Pin Bed",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 250,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-008",
+   "name": "Slat Wall",
+   "fam": "Phase",
+   "set": "Phase",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "Waves of rotation roll through a wall of turning slats, one after another, and when every slat has turned, their new faces make a picture. Then the next wave brings another.",
+   "species": [
+    [
+     8,
+     "Slat Wall",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 667,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-011",
+   "name": "Rod Organ",
+   "fam": "Phase",
+   "set": "Phase",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A row of tuned rods, struck in turn by a travelling hammer. Each rod bends and rings at its own pitch. Each print has its own layout and its own tune.",
+   "species": [
+    [
+     11,
+     "Rod Organ",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 364,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-012",
+   "name": "Bristles",
+   "fam": "Phase",
+   "set": "Phase",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A bed of brush tufts sits over a hidden roller. As the roller passes beneath, the tufts rise in a wave and fall combed left or right, leaving a two-tone picture behind.",
+   "species": [
+    [
+     12,
+     "Bristles",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 286,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-013",
+   "name": "Spiral Stair",
+   "fam": "Phase",
+   "set": "Phase",
+   "drop": 8,
+   "supply": 256,
+   "brief": "The steps of a spiral stair arrive one by one around a post. Balls pop out of the top and hop or roll down to a door at the foot, then the steps leave again.",
+   "species": [
+    [
+     13,
+     "Spiral Stair",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 571,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-015",
+   "name": "Bobbin",
+   "fam": "Phase",
+   "set": "Phase",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A winder fills a bobbin from a row of spools that take turns, laying thread in bands of colour that show as rings on the end. The full bobbin slides off and an empty one slides on.",
+   "species": [
+    [
+     15,
+     "Bobbin",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 400,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-016",
+   "name": "Wobble Rings",
+   "fam": "Phase",
+   "set": "Phase",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Rings stacked on a tall spindle wobble round it, each a beat behind the one below, so a ripple climbs the stack and its shadows.",
+   "species": [
+    [
+     16,
+     "Wobble Rings",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 308,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-017",
+   "name": "Disc Train",
+   "fam": "Phase",
+   "set": "Phase",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A cluster of touching discs, each turned by the rim of the one before. One picture is painted across all of them: the spin pulls it apart, then clicks it back together disc by disc.",
+   "species": [
+    [
+     17,
+     "Disc Train",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 286,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-018",
+   "name": "Bellows",
+   "fam": "Phase",
+   "set": "Phase",
+   "drop": 8,
+   "supply": 256,
+   "brief": "Pleated bellows breathe in and out, and every breath out blows into a row of organ pipes that light up and sound their notes in turn.",
+   "species": [
+    [
+     18,
+     "Bellows",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 333,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-019",
+   "name": "Wind Field",
+   "fam": "Phase",
+   "set": "Phase",
+   "drop": 8,
+   "supply": 256,
+   "brief": "Gusts roll over a raised plot of short pegs that lean as the wind passes, their tips heating up in colour the harder they bend. A glint runs along the rim as each gust leaves.",
+   "species": [
+    [
+     19,
+     "Wind Field",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 200,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-020",
+   "name": "Cam Shaft",
+   "fam": "Phase",
+   "set": "Phase",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A turning shaft of big cams lifts a row of tall followers, and their tops trace one wave line. Now and then cams flip over and the wave changes shape.",
+   "species": [
+    [
+     20,
+     "Cam Shaft",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 500,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-002",
+   "name": "Burst Cube",
+   "fam": "Physics",
+   "set": "Physics",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A big plain cube cracks, bursts and heaps up on the floor, showing the bright sculpture hidden inside. Then the fall runs backwards and the cube puts itself back together.",
+   "species": [
+    [
+     2,
+     "Burst Cube",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 500,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-006",
+   "name": "Unveil",
+   "fam": "Physics",
+   "set": "Physics",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A cloth falls over something hidden and drapes into folds that hint at its shape. Something shifts underneath, then the cloth is whisked off to show the next object.",
+   "species": [
+    [
+     6,
+     "Unveil",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 500,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-010",
+   "name": "Tipping Point",
+   "fam": "Physics",
+   "set": "Physics",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "Blocks drop one by one onto the pans of a chunky balance. The beam leans and wobbles under the weight until it tips too far, the load slides off, and the empty beam swings back level.",
+   "species": [
+    [
+     10,
+     "Tipping Point",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 400,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-077",
+   "name": "Tilt Maze",
+   "fam": "Physics",
+   "set": "Physics",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A maze tips on its mount so a ball rolls through the corridors to the pit, painting its route as it goes. Then the walls sink and a new maze rises.",
+   "species": [
+    [
+     77,
+     "Tilt Maze",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 308,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-003",
+   "name": "Flipbook Loaf",
+   "fam": "Machines",
+   "set": "Machines",
+   "drop": 8,
+   "supply": 2048,
+   "brief": "A loaf slides through a guillotine, and every slice is one frame of a little animation baked into the crumb. The slices hop out along a shelf so you can read it frame by frame.",
+   "species": [
+    [
+     3,
+     "Flipbook Loaf",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 267,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-005",
+   "name": "Stamp Press",
+   "fam": "Machines",
+   "set": "Machines",
+   "drop": 8,
+   "supply": 256,
+   "brief": "Onto an anvil drops a soft blank, and a heavy ram slams it into one big coin. The die lifts off a struck relief, the coin glints and sinks away, and the next blank drops.",
+   "species": [
+    [
+     5,
+     "Stamp Press",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 444,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-093",
+   "name": "Arm Stacker",
+   "fam": "Machines",
+   "set": "Machines",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A jointed arm picks blocks out of a jumbled bin, biggest first, and stacks them into a stepped pyramid. Then a pusher sweeps it back into the bin and the sorting starts again.",
+   "species": [
+    [
+     93,
+     "Arm Stacker",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 333,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-004",
+   "name": "Carve",
+   "fam": "Material",
+   "set": "Material",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "A plain block is milled away layer by layer, chips flying, until a relief stands out in bold stripes of the colours inside. A wiper swaps in a fresh block for the next one.",
+   "species": [
+    [
+     4,
+     "Carve",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 444,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-009",
+   "name": "Melt & Recast",
+   "fam": "Material",
+   "set": "Material",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Under a heat lamp, a block glows red to white-hot and melts down into a mould below. The cast cools from the walls in, pops out still glowing and hops back up as the next block.",
+   "species": [
+    [
+     9,
+     "Melt & Recast",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 400,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-357",
+   "name": "Tarnish",
+   "fam": "Rust and patina",
+   "set": "Material",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A big silver tray or bowl tarnishes in bands of colour, straw, gold, rose, blue and black, creeping in from the rim. Then a cloth rubs it back to a mirror stroke by stroke.",
+   "species": [
+    [
+     357,
+     "Tarnish",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 571,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-021",
+   "name": "Peel",
+   "fam": "Reveal",
+   "set": "Reveal",
+   "drop": 8,
+   "supply": 256,
+   "brief": "Round and round, a ball is peeled in one long spiral strip that coils up on a turntable, showing the patterned core inside. Then it wraps itself back up.",
+   "species": [
+    [
+     21,
+     "Peel",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 444,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-022",
+   "name": "Box in Box",
+   "fam": "Reveal",
+   "set": "Reveal",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "A chunky crate flips its lid and drops its front walls to show a smaller crate inside. The view closes in crate after crate down to a glowing core, then they all close up again.",
+   "species": [
+    [
+     22,
+     "Box in Box",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 333,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-024",
+   "name": "Scratch Off",
+   "fam": "Reveal",
+   "set": "Reveal",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A framed panel wears a metal coat that a scraper takes off pass by pass, uncovering a bold hidden picture as the shavings pile up. Then a fresh coat goes on over a new picture.",
+   "species": [
+    [
+     24,
+     "Scratch Off",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 222,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-028",
+   "name": "Washout",
+   "fam": "Reveal",
+   "set": "Reveal",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "Rain runs down a plot of banded sand and cuts stepped terraces through it until a buried stone ruin stands clear, with water in its low courts. Then wind drives a dune back over it.",
+   "species": [
+    [
+     28,
+     "Washout",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 500,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-035",
+   "name": "Corrugator",
+   "fam": "Press and form",
+   "set": "Press and form",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A flat sheet is pushed between two toothed rollers and comes out rippled, its folds shaded in hard steps, then drops onto a growing stack.",
+   "species": [
+    [
+     35,
+     "Corrugator",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 667,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-037",
+   "name": "Forge",
+   "fam": "Press",
+   "set": "Press and form",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Hammered on an anvil, a white-hot bar spreads into a blade, a spike or a paddle, cooling from yellow to dull red, then is quenched in a puff of steam.",
+   "species": [
+    [
+     37,
+     "Forge",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 286,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-038",
+   "name": "Spring Coiler",
+   "fam": "Press",
+   "set": "Press and form",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Wire winds round a turning rod into a spring that's snipped off and popped into a bin, where the springs bounce into a heap until the floor drops open.",
+   "species": [
+    [
+     38,
+     "Spring Coiler",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 667,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-039",
+   "name": "Die Cut",
+   "fam": "Press",
+   "set": "Press and form",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Coloured sheets feed under a cutting die. It strikes, the cut shapes drop through onto a belt and ride away, and each sheet leaves as a lace of holes.",
+   "species": [
+    [
+     39,
+     "Die Cut",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 500,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-040",
+   "name": "Compactor",
+   "fam": "Press",
+   "set": "Press and form",
+   "drop": 8,
+   "supply": 256,
+   "brief": "Loose shapes drop into a baler, two rams squeeze them from both sides into a dense block of crushed scrap, and the block falls through a hatch in the floor.",
+   "species": [
+    [
+     40,
+     "Compactor",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 267,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-043",
+   "name": "Ink Drop",
+   "fam": "Pour and fill",
+   "set": "Pour and fill",
+   "drop": 8,
+   "supply": 256,
+   "brief": "Drops of ink fall into a glass tank and bloom into curling plumes with dark edges. They settle, then swirl away down the drain.",
+   "species": [
+    [
+     43,
+     "Ink Drop",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 300,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-050",
+   "name": "Ice Tray",
+   "fam": "Pour and fill",
+   "set": "Pour and fill",
+   "drop": 8,
+   "supply": 256,
+   "brief": "Water pours through the notches of a chunky ice tray, the cubes freeze one by one, then the tray twists and they pop out and tumble into a glass.",
+   "species": [
+    [
+     50,
+     "Ice Tray",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 286,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-051",
+   "name": "Pane",
+   "fam": "Break and mend",
+   "set": "Break and mend",
+   "drop": 8,
+   "supply": 256,
+   "brief": "Struck once, a framed pane of tinted glass cracks. The cracks spread from the hit, the pieces drop one by one, then the break rewinds and the glass flies back together.",
+   "species": [
+    [
+     51,
+     "Pane",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 211,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-053",
+   "name": "Laser Slice",
+   "fam": "Break",
+   "set": "Break and mend",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A laser climbs a tall column and slices it on a slant. The top slides down the cut and flips over beside it, showing the two-colour inside, then the column heals.",
+   "species": [
+    [
+     53,
+     "Laser Slice",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 400,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-057",
+   "name": "Tear Line",
+   "fam": "Break",
+   "set": "Break and mend",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A thick printed slab rips along its perforated line hole by hole, and the torn part pulls away to show the bright core along a ragged edge. Then the tear zips shut.",
+   "species": [
+    [
+     57,
+     "Tear Line",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 308,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-058",
+   "name": "Bandsaw",
+   "fam": "Break",
+   "set": "Break and mend",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A band saw slices a plain block into boards, and each board tips face up onto a fanned pile, showing its own slice of the bright core inside.",
+   "species": [
+    [
+     58,
+     "Bandsaw",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 364,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-060",
+   "name": "Shell Hatch",
+   "fam": "Break and mend",
+   "set": "Break and mend",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "A big faceted shell cracks open and its plates fall away, showing a bright crystal lining and a smaller shell inside. That one swells to fill the frame, glints, and cracks in turn.",
+   "species": [
+    [
+     60,
+     "Shell Hatch",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 190,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-061",
+   "name": "Fold",
+   "fam": "Drape and fold",
+   "set": "Drape and fold",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "A square of two-sided paper folds itself crease by crease into a shape, holds it, then opens flat again in reverse. Each print folds its own shape.",
+   "species": [
+    [
+     61,
+     "Fold",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 235,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-063",
+   "name": "Trampoline",
+   "fam": "Drape and fold",
+   "set": "Drape and fold",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "Balls bounce on a stretched mat that dents under each landing and sends out waves that toss the other balls about.",
+   "species": [
+    [
+     63,
+     "Trampoline",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 267,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-065",
+   "name": "Tie",
+   "fam": "Drape and fold",
+   "set": "Drape and fold",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "A heavy rope ties itself into a knot, pulls it snug, then tight, holds it, and unties back to a loose lay. Each print ties its own knot.",
+   "species": [
+    [
+     65,
+     "Tie",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 286,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-066",
+   "name": "Inflate",
+   "fam": "Drape and fold",
+   "set": "Drape and fold",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "Air pushes into a flat sheet of welded fabric and fills it chamber by chamber until it's a taut quilted cushion. It breathes for a moment, then sighs flat into folds.",
+   "species": [
+    [
+     66,
+     "Inflate",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 308,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-069",
+   "name": "Parachute",
+   "fam": "Drape and fold",
+   "set": "Drape and fold",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A packed canopy drops in, blooms open and sways down past the clouds with its cargo, then touches down and crumples beside it.",
+   "species": [
+    [
+     69,
+     "Parachute",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 364,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-291",
+   "name": "Fold Sheet",
+   "fam": "Crease and fold",
+   "set": "Drape and fold",
+   "drop": 8,
+   "supply": 2048,
+   "brief": "Pulled from two corners, a scored sheet folds itself into a crisp zigzag relief, then opens again in a wave.",
+   "species": [
+    [
+     291,
+     "Fold Sheet",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 250,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-292",
+   "name": "Flexagon",
+   "fam": "Crease and fold",
+   "set": "Drape and fold",
+   "drop": 8,
+   "supply": 2048,
+   "brief": "A folded paper hexagon of six triangles pinches in at three corners and opens out from the middle onto a hidden face, again and again, cycling through its faces.",
+   "species": [
+    [
+     292,
+     "Flexagon",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 235,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-294",
+   "name": "Fold Form",
+   "fam": "Crease and fold",
+   "set": "Drape and fold",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A metal sheet is folded over, hammered along the fold and sprung open into an arched form with a raised ridge. Then it's refolded, softened in the heat and pressed flat.",
+   "species": [
+    [
+     294,
+     "Fold Form",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 364,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-295",
+   "name": "Twist Fold",
+   "fam": "Crease and fold",
+   "set": "Drape and fold",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A paper tube scored with twisting triangles is pressed down tier by tier, each tier twisting and snapping flat, then springing back up.",
+   "species": [
+    [
+     295,
+     "Twist Fold",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 235,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-296",
+   "name": "Crumple",
+   "fam": "Crease and fold",
+   "set": "Drape and fold",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "A printed sheet crumples into a ball and opens out as a creased paper landscape of lit ridges and dark valleys, then a bar presses it flat for the next crumple.",
+   "species": [
+    [
+     296,
+     "Crumple",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 364,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-297",
+   "name": "Pop-Up",
+   "fam": "Crease and fold",
+   "set": "Drape and fold",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A thick card swings open and a paper building stands up out of the fold, terraces, towers or arcades throwing hard shadows under one lamp. Each time it closes, it opens on a new spread.",
+   "species": [
+    [
+     297,
+     "Pop-Up",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 211,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-076",
+   "name": "Vortex Funnel",
+   "fam": "Balance and swing",
+   "set": "Pendulum and harmonics",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "Seen from above, balls enter a funnel at the rim and circle down a spiral groove, faster and faster, then fall through the spout and ride a lift back up.",
+   "species": [
+    [
+     76,
+     "Vortex Funnel",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 444,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-323",
+   "name": "Bell Swing",
+   "fam": "Pendulum and harmonics",
+   "set": "Pendulum and harmonics",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "Seen close from below, a heavy bell swings. The clapper lags behind and strikes the lip near each end of the swing, building higher and ringing before it settles.",
+   "species": [
+    [
+     323,
+     "Bell Swing",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 400,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-329",
+   "name": "Peg Swing",
+   "fam": "Pendulum and harmonics",
+   "set": "Pendulum and harmonics",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A heavy weight swings on a cord in front of a lit wall. Pegs slide out below the pivot, the cord catches and the weight whips up a tighter arc, still rising to the same height.",
+   "species": [
+    [
+     329,
+     "Peg Swing",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 333,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-085",
+   "name": "Quench",
+   "fam": "Heat and state",
+   "set": "Heat and state",
+   "drop": 8,
+   "supply": 256,
+   "brief": "Glowing parts on an overhead line are dunked one by one into a glass-fronted tank, cooling from the edges in, white-hot to steel, in a cloud of steam.",
+   "species": [
+    [
+     85,
+     "Quench",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 211,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-086",
+   "name": "Steam Engine",
+   "fam": "Heat and state",
+   "set": "Heat and state",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A steam engine with its cylinder cut open: the fire sets the pace, steam pushes the piston, the crank turns a big flywheel, and every stroke sends a puff up the stack.",
+   "species": [
+    [
+     86,
+     "Steam Engine",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 235,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-087",
+   "name": "Lava Crust",
+   "fam": "Heat and state",
+   "set": "Heat and state",
+   "drop": 8,
+   "supply": 2048,
+   "brief": "Lava runs in channels across a cut slab of rock. Surges flood them, the skin crusts into drifting plates with glowing seams, then cracks before the next surge.",
+   "species": [
+    [
+     87,
+     "Lava Crust",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 235,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-232",
+   "name": "Freezing Bubble",
+   "fam": "Frost and thaw",
+   "set": "Heat and state",
+   "drop": 8,
+   "supply": 256,
+   "brief": "On a cold plate sits a soap bubble. Feathery ice spreads up from its foot and swirls round the film until it's a frosted shell, then it thaws clear from the top.",
+   "species": [
+    [
+     232,
+     "Freezing Bubble",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 308,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-103",
+   "name": "Basket",
+   "fam": "Weave and knot",
+   "set": "Weave and knot",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Stakes fan up from a woven base and a weaver goes round them, in and out, round after round, until the wall is up and the ends are turned down into a border.",
+   "species": [
+    [
+     103,
+     "Basket",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 333,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-104",
+   "name": "Chain Link",
+   "fam": "Weave and knot",
+   "set": "Weave and knot",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "Picket by picket, a zigzag wire spins down and hooks into the last, so a diamond fence grows between its posts and is pulled taut. Then it rolls itself up and the next run begins.",
+   "species": [
+    [
+     104,
+     "Chain Link",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 400,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-108",
+   "name": "Lashing",
+   "fam": "Weave and knot",
+   "set": "Weave and knot",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Poles drop into place and a rope binds every crossing with tight wraps, one after another, until a tower, a ladder or a trestle stands. Then the lashings slip and the poles roll apart.",
+   "species": [
+    [
+     108,
+     "Lashing",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 250,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-111",
+   "name": "Developer",
+   "fam": "Optics and light",
+   "set": "Optics and light",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A blank sheet rocks in a tray of developer, and each slosh darkens a hidden photograph one step, deepest tones first. Then it's pegged on the line to dry.",
+   "species": [
+    [
+     111,
+     "Developer",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 235,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-112",
+   "name": "Vanishing Glass",
+   "fam": "Optics and light",
+   "set": "Optics and light",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "Clear glass shapes stand in an empty tank. An oil that bends light just like glass floods in, and wherever it rises the glass disappears. Then it drains and the glass comes back.",
+   "species": [
+    [
+     112,
+     "Vanishing Glass",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 250,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-129",
+   "name": "Spillway Jump",
+   "fam": "Ripple and wave",
+   "set": "Ripple and echo",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "In a cutaway model of a dam spillway, water races down the chute and slams into a churning standing wave that slides up and down the basin as the flow rises and falls.",
+   "species": [
+    [
+     129,
+     "Spillway Jump",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 267,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-495",
+   "name": "Glass Note",
+   "fam": "Echo and resonance",
+   "set": "Ripple and echo",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A glass vessel rings on a held note, its walls flexing harder beat by beat until it bursts. The pieces fly out, flash and settle in slow motion, then it all runs back and stands whole.",
+   "species": [
+    [
+     495,
+     "Glass Note",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 286,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-131",
+   "name": "Boule Pull",
+   "fam": "Crystal and growth",
+   "set": "Crystal and growth",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A rod draws a big single crystal up out of a glowing melt. A wire saw slices it into wafers that fan out like mirrors, then sink back to feed the next pull.",
+   "species": [
+    [
+     131,
+     "Boule Pull",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 333,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-137",
+   "name": "Tendril",
+   "fam": "Crystal and growth",
+   "set": "Crystal and growth",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A vine climbs a support. Each new tendril sweeps in slow circles until it touches, wraps round and coils into a spring that pulls the stem in.",
+   "species": [
+    [
+     137,
+     "Tendril",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 308,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-146",
+   "name": "Sand Table",
+   "fam": "Magnet and field",
+   "set": "Orbit and well",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Pulled by a hidden magnet, a steel ball ploughs one long groove through a tray of sand, each new figure wiping out the last under a low light.",
+   "species": [
+    [
+     146,
+     "Sand Table",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 286,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-341",
+   "name": "Giant Impact",
+   "fam": "Orbit and well",
+   "set": "Orbit and well",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A huge molten world is struck at a slant by a smaller one. Spray and big lumps fly out, cool, gather in a ring round the world and clump into a new moon. Then it all runs back.",
+   "species": [
+    [
+     341,
+     "Giant Impact",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 235,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-342",
+   "name": "Slingshot",
+   "fam": "Orbit and well",
+   "set": "Orbit and well",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "Coasting in, a small craft is whipped round a lit world in a tight curve and flies off faster, then round the next and the next, its track glowing behind it. Then the flight rewinds.",
+   "species": [
+    [
+     342,
+     "Slingshot",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 150,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-346",
+   "name": "Gyro",
+   "fam": "Orbit and well",
+   "set": "Orbit and well",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "A heavy flywheel rests one end of its axle on a column and, instead of falling, circles slowly round it. As it slows the axle droops until the wheel lands, grinds along and rises again.",
+   "species": [
+    [
+     346,
+     "Gyro",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 222,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-347",
+   "name": "Coriolis Paint",
+   "fam": "Orbit and well",
+   "set": "Orbit and well",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Paint balls roll dead straight across the room, but on the spinning turntable below each one lays down a curved glossy ribbon, until an arm wipes it clean.",
+   "species": [
+    [
+     347,
+     "Coriolis Paint",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 333,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-350",
+   "name": "Spin-Up Rubble",
+   "fam": "Orbit and well",
+   "set": "Orbit and well",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "A rubble asteroid spins up in hard sunlight. Boulders creep from the poles to a ridge round the middle and a slab tears off into orbit, then falls back and the rubble settles.",
+   "species": [
+    [
+     350,
+     "Spin-Up Rubble",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 190,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-158",
+   "name": "Tilt Tray",
+   "fam": "Sieve and sort",
+   "set": "Grain and sieve",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "A ring of trays rides an oval track, each tipping its block down a chute into the bin cut to its shape. When the bins are full they flash and sink empty.",
+   "species": [
+    [
+     158,
+     "Tilt Tray",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 364,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-460",
+   "name": "Impact Crater",
+   "fam": "Grain and silo",
+   "set": "Grain and sieve",
+   "drop": 8,
+   "supply": 2048,
+   "brief": "A heavy ball drops into a cutaway bed of layered sand. The crater opens, a curtain of clods flies out and the deepest layer folds over the rim. Then it all runs backwards.",
+   "species": [
+    [
+     460,
+     "Impact Crater",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 444,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-163",
+   "name": "Envelope",
+   "fam": "Inflate and deflate",
+   "set": "Inflate and deflate",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A hot-air balloon lies flat in a field. A fan blows it into a wrinkled sack, the burner roars, and it rises over its basket and swells taut, then cools, tips over and goes flat again.",
+   "species": [
+    [
+     163,
+     "Envelope",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 333,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-164",
+   "name": "Vacuum Seal",
+   "fam": "Inflate and deflate",
+   "set": "Inflate and deflate",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "Pumped empty, a loose plastic bag of shapes shrinks: the film sinks, wrinkles and clings to every edge, glints, then is cut open and the air rushes back in.",
+   "species": [
+    [
+     164,
+     "Vacuum Seal",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 250,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-174",
+   "name": "Spun Bucket",
+   "fam": "Spin and fling",
+   "set": "Spin and fling",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A vat of water spins up on a striped turntable until the surface sinks into a deep bowl and the floats ride up the walls. Then the table stops dead and the water sloshes flat.",
+   "species": [
+    [
+     174,
+     "Spun Bucket",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 400,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-176",
+   "name": "Sprinkler",
+   "fam": "Spin and fling",
+   "set": "Spin and fling",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A big sprinkler throws arcs of water across a lawn, darkening the grass in a wet pattern with dry shadows behind whatever's in the way. Then it shuts off and the sun dries it back.",
+   "species": [
+    [
+     176,
+     "Sprinkler",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 400,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-182",
+   "name": "Oxbow",
+   "fam": "Erode and carve",
+   "set": "Erode and carve",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Seen from above, a river swings back and forth across its valley, cutting its outer banks and building up the inner ones, until a loop pinches off into a lake that slowly silts up.",
+   "species": [
+    [
+     182,
+     "Oxbow",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 286,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-186",
+   "name": "Sinkhole",
+   "fam": "Erode and carve",
+   "set": "Erode and carve",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A cutaway block of limestone in the rain. Water hollows out a cave until the roof gives way into a funnel with a pond in it, then silt fills it in and it hardens back to stone.",
+   "species": [
+    [
+     186,
+     "Sinkhole",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 250,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-190",
+   "name": "Retreating Falls",
+   "fam": "Erode and carve",
+   "set": "Erode and carve",
+   "drop": 8,
+   "supply": 512,
+   "brief": "In a cutaway of layered rock, a waterfall eats away under its own lip until it breaks off, so the falls step back upstream and carve a gorge. Then a flood of silt builds it back.",
+   "species": [
+    [
+     190,
+     "Retreating Falls",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 200,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-215",
+   "name": "Split Mould",
+   "fam": "Glass and blow",
+   "set": "Glass and blow",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A glowing blob of glass is blown into a hinged iron mould. The halves swing open on a ribbed or twisted vessel that cools from white glow to dark glass, then slides away for the next.",
+   "species": [
+    [
+     215,
+     "Split Mould",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 444,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-217",
+   "name": "Cylinder Flatten",
+   "fam": "Glass and blow",
+   "set": "Glass and blow",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A blown glass cylinder is slit along the top with a hot iron, softens and opens into a flat sheet that a wooden paddle smooths out. Then it rolls back up in new colours.",
+   "species": [
+    [
+     217,
+     "Cylinder Flatten",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 444,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-242",
+   "name": "Climbing Arc",
+   "fam": "Spark and current",
+   "set": "Spark and current",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "A spark jumps the narrow gap between two tall rods and the arc climbs, wriggling and scorching a glowing trail, until it stretches too far and snaps.",
+   "species": [
+    [
+     242,
+     "Climbing Arc",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 211,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-249",
+   "name": "Beating Drop",
+   "fam": "Spark and current",
+   "set": "Spark and current",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A pool of liquid metal in a dish touches a hanging wire, sparks, flinches away into a lobed star and creeps back to touch again, so it beats like a heart.",
+   "species": [
+    [
+     249,
+     "Beating Drop",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 444,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-251",
+   "name": "Settling Jar",
+   "fam": "Tide and sediment",
+   "set": "Tide and sediment",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A jar of muddy water settles: gravel drops first, then sand, then a bright cloud of silt sinks as the water clears above it, laying neat beds. Then the jar is shaken up again.",
+   "species": [
+    [
+     251,
+     "Settling Jar",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 222,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-254",
+   "name": "Spit",
+   "fam": "Tide and sediment",
+   "set": "Tide and sediment",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Waves carry sand along a coast until a spit grows out past the headland, hooks round and shelters a lagoon that turns green with marsh. A storm cuts it back and it builds again.",
+   "species": [
+    [
+     254,
+     "Spit",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 333,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-257",
+   "name": "Shingle Berm",
+   "fam": "Tide and sediment",
+   "set": "Tide and sediment",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A pebble beach cut open at one end. Each wave carries stones up to the crest and drags only the small ones back, so the beach sorts itself by size, until a storm mixes it all again.",
+   "species": [
+    [
+     257,
+     "Shingle Berm",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 200,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-264",
+   "name": "Topo Stack",
+   "fam": "Slice and section",
+   "set": "Slice and section",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A hill made of thin contour slices. The top slices lift off one after another and hang apart in a stair, a zigzag or a spiral, a light walks down them, then they settle back.",
+   "species": [
+    [
+     264,
+     "Topo Stack",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 400,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-266",
+   "name": "Kerf Bend",
+   "fam": "Slice and section",
+   "set": "Slice and section",
+   "drop": 8,
+   "supply": 256,
+   "brief": "Notch by notch, a saw cuts into a thick board, and it folds a little more with each cut as the notches open into bright wedges. Then it springs straight and heals.",
+   "species": [
+    [
+     266,
+     "Kerf Bend",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 286,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-268",
+   "name": "Dovetail",
+   "fam": "Slice and section",
+   "set": "Slice and section",
+   "drop": 8,
+   "supply": 512,
+   "brief": "One corner of a cabinet: saws cut the tails and pins, the waste pops out, and the top board is knocked down onto the joint blow by blow until it closes. Then it all comes apart again.",
+   "species": [
+    [
+     268,
+     "Dovetail",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 500,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-269",
+   "name": "Hot Wire",
+   "fam": "Slice and section",
+   "set": "Slice and section",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Seen from above, a glowing wire draws curved cuts through a big foam block, and the halves slide apart into a fan of interlocking pieces. Then they close up and the seams heal.",
+   "species": [
+    [
+     269,
+     "Hot Wire",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 364,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-271",
+   "name": "Veneer Peel",
+   "fam": "Roll and sheet",
+   "set": "Roll and sheet",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A big log turns against a long knife and gives up one continuous sheet of wood that curls off across the floor while the log thins. Then the sheet winds back on.",
+   "species": [
+    [
+     271,
+     "Veneer Peel",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 400,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-273",
+   "name": "Unroll",
+   "fam": "Roll and sheet",
+   "set": "Roll and sheet",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "A thick rug unrolls across the floor, the roll shrinking as its woven borders and stepped patterns come into view, then rolls itself back up. Each print has its own rug.",
+   "species": [
+    [
+     273,
+     "Unroll",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 222,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-275",
+   "name": "Snow Roller",
+   "fam": "Roll and sheet",
+   "set": "Roll and sheet",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Wind peels the crust off a snowfield and rolls it into snowballs that grow as they tumble downhill, each leaving a widening track, until blowing snow fills the slope in again.",
+   "species": [
+    [
+     275,
+     "Snow Roller",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 286,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-277",
+   "name": "Sod",
+   "fam": "Roll and sheet",
+   "set": "Roll and sheet",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Big rolls of turf unroll down a bare hillside lane by lane, each leaving a strip of lawn, then roll back up again.",
+   "species": [
+    [
+     277,
+     "Sod",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 267,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-280",
+   "name": "Flutter",
+   "fam": "Roll and sheet",
+   "set": "Roll and sheet",
+   "drop": 8,
+   "supply": 256,
+   "brief": "Sheets of paper drop from a high slot: squares rock, strips tumble, curls spiral, and they land in a growing pile until an updraft pulls it all back up.",
+   "species": [
+    [
+     280,
+     "Flutter",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 308,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-281",
+   "name": "Tape Peel",
+   "fam": "Tension and snap",
+   "set": "Tension and snap",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "Tape pulls off a roll in little jerks. Each slip flashes along the glowing peel line and each stop leaves a band across the tape, so the strip keeps a record before winding back.",
+   "species": [
+    [
+     281,
+     "Tape Peel",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 286,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-282",
+   "name": "Strand Fail",
+   "fam": "Tension and snap",
+   "set": "Tension and snap",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A heavy rope is hauled tight until fibres pop, one strand parts and the rest snap. The ends whip back, unravel into curls, then twist themselves together again.",
+   "species": [
+    [
+     282,
+     "Strand Fail",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 333,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-284",
+   "name": "Tuning Peg",
+   "fam": "Tension and snap",
+   "set": "Tension and snap",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "Steel strings run to one big peg that clicks round a notch at a time, each pluck ringing higher, until one click too many snaps a string and a new one is wound on.",
+   "species": [
+    [
+     284,
+     "Tuning Peg",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 333,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-287",
+   "name": "Snap Dome",
+   "fam": "Tension and snap",
+   "set": "Tension and snap",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A press leans on a clamped steel dome until it flattens, wrinkles and snaps through to hang inside out. Then a plunger rises from below and pops it back.",
+   "species": [
+    [
+     287,
+     "Snap Dome",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 400,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-289",
+   "name": "Supercoil",
+   "fam": "Tension and snap",
+   "set": "Tension and snap",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A thick striped cord is twisted from one end until it kinks and wraps round itself into a growing twisted arm, then unwinds.",
+   "species": [
+    [
+     289,
+     "Supercoil",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 222,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-301",
+   "name": "Viaduct",
+   "fam": "Chain reaction",
+   "set": "Chain reaction",
+   "drop": 8,
+   "supply": 2048,
+   "brief": "A long stone viaduct seen low along its span. One keystone slips, the arch drops and each pier tips the next, so the collapse rolls down the valley. Then every block flies home.",
+   "species": [
+    [
+     301,
+     "Viaduct",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 267,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-302",
+   "name": "Log Jam",
+   "fam": "Chain reaction",
+   "set": "Chain reaction",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Logs jam against a rock and heap the river up behind them in bright steps. A key log works loose, the jam unzips and tumbles over the drop, then new logs drift in and lodge again.",
+   "species": [
+    [
+     302,
+     "Log Jam",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 308,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-303",
+   "name": "Balloon Bunch",
+   "fam": "Chain reaction",
+   "set": "Chain reaction",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A huge bunch of lit balloons squeezed against a wall. One pops, the jolt pops its neighbours, and the run branches through the bunch. Each lost balloon blows up again from the knot.",
+   "species": [
+    [
+     303,
+     "Balloon Bunch",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 308,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-310",
+   "name": "Roof Slide",
+   "fam": "Chain reaction",
+   "set": "Chain reaction",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "Steep metal roofs zigzag down a hill under thick snow. One slab slides off onto the roof below, which sheds its own, and so on down to the yard. Then fresh snow falls on every roof.",
+   "species": [
+    [
+     310,
+     "Roof Slide",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 308,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-313",
+   "name": "Tensegrity",
+   "fam": "Lattice and truss",
+   "set": "Lattice and truss",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Three or four rigid bars float in a net of cables without ever touching. The cables reel in and let out so the figure folds down, twists and springs back up.",
+   "species": [
+    [
+     313,
+     "Tensegrity",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 444,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-317",
+   "name": "Twisted Tower",
+   "fam": "Lattice and truss",
+   "set": "Lattice and truss",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A tower of straight steel rods between heavy rings. One tier at a time a ring turns, and the rods, still straight, pinch the tower into a narrow waist. Then it all springs back.",
+   "species": [
+    [
+     317,
+     "Twisted Tower",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 444,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-320",
+   "name": "Gridshell",
+   "fam": "Lattice and truss",
+   "set": "Lattice and truss",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Rams push a flat lattice of timber laths up into a sweeping shell, its squares shearing into narrow diamonds as it rises, then it eases back flat.",
+   "species": [
+    [
+     320,
+     "Gridshell",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 222,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-374",
+   "name": "Three Mirror",
+   "fam": "Mirror and kaleidoscope",
+   "set": "Mirror and kaleidoscope",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "Chunky pieces of glass in a small mirrored room, reflected out and out, each bounce a step darker. One piece tumbles at a time, and the reflections repeat it a beat later.",
+   "species": [
+    [
+     374,
+     "Three Mirror",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 333,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-375",
+   "name": "Block Print",
+   "fam": "Mirror and kaleidoscope",
+   "set": "Mirror and kaleidoscope",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "A carved wooden block is stamped down a dyed cloth, flipping or turning between strikes, so the repeats build into a pattern that fills the cloth.",
+   "species": [
+    [
+     375,
+     "Block Print",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 400,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-380",
+   "name": "Hinged Mirrors",
+   "fam": "Mirror and kaleidoscope",
+   "set": "Mirror and kaleidoscope",
+   "drop": 8,
+   "supply": 256,
+   "brief": "Two hinged mirrors close round a glowing bar until its reflections lock into a ring, each one dimmer and cooler. A pulse runs round the ring, then the mirrors open again.",
+   "species": [
+    [
+     380,
+     "Hinged Mirrors",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 667,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-363",
+   "name": "Drift Fence",
+   "fam": "Dune and wind",
+   "set": "Dune and wind",
+   "drop": 8,
+   "supply": 1024,
+   "brief": "Wind blows sand through a slatted fence, and behind it a ramp of sand climbs and marches downwind until the fence is buried. Then the wind turns and scours it clean.",
+   "species": [
+    [
+     363,
+     "Drift Fence",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 250,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-365",
+   "name": "Cinder Cone",
+   "fam": "Dune and wind",
+   "set": "Dune and wind",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A vent throws glowing cinders up in bursts and the wind piles them into a lopsided cone, until the low side breaks and lava pours out over the plain. Then it settles and cools.",
+   "species": [
+    [
+     365,
+     "Cinder Cone",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 500,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-370",
+   "name": "Wind Farm",
+   "fam": "Dune and wind",
+   "set": "Dune and wind",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A gust sweeps across a field of wind turbines as a bright edge of flattened grass. Each turbine turns into the wind and spins up, slowing the ones behind it, until the wind drops.",
+   "species": [
+    [
+     370,
+     "Wind Farm",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 250,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-383",
+   "name": "Giant Bubble",
+   "fam": "Bubble and foam",
+   "set": "Bubble and foam",
+   "drop": 8,
+   "supply": 256,
+   "brief": "Swept through the air, a rope hoop on a stick pulls a giant soap film out behind it. Lobes pinch off and float free, wobble, and pop into a few chunky drops.",
+   "species": [
+    [
+     383,
+     "Giant Bubble",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 400,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-387",
+   "name": "Tube Foam",
+   "fam": "Bubble and foam",
+   "set": "Bubble and foam",
+   "drop": 8,
+   "supply": 256,
+   "brief": "A needle blows bubbles into a long glass tube, where they pack into neat stacks, zigzags and spirals that switch each time the bubble size changes, then pop out of the open end.",
+   "species": [
+    [
+     387,
+     "Tube Foam",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 333,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-441",
+   "name": "Fluid Stitcher",
+   "fam": "Viscous and slow",
+   "set": "Viscous and slow",
+   "drop": 8,
+   "supply": 512,
+   "brief": "A thread of molten glass falls onto a moving belt and, as the belt speeds up and slows, lays coils, loops, figure eights and meanders that cool as they ride away.",
+   "species": [
+    [
+     441,
+     "Fluid Stitcher",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 333,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-444",
+   "name": "Pitch Drop",
+   "fam": "Viscous and slow",
+   "set": "Viscous and slow",
+   "drop": 8,
+   "supply": 512,
+   "brief": "In a time-lapse of a funnel of pitch, a fat drop swells, hangs on a neck that draws long and thin, snaps, and lands on the glossy heap below as the next drop starts.",
+   "species": [
+    [
+     444,
+     "Pitch Drop",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 333,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-446",
+   "name": "Rod Climb",
+   "fam": "Viscous and slow",
+   "set": "Viscous and slow",
+   "drop": 8,
+   "supply": 512,
+   "brief": "Steel rods spin in a vat of stretchy fluid, and instead of whirling away the fluid climbs each rod in a thick twisted sleeve. As the rods slow, it slides back down.",
+   "species": [
+    [
+     446,
+     "Rod Climb",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 267,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-448",
+   "name": "Sap Curtain",
+   "fam": "Viscous and slow",
+   "set": "Viscous and slow",
+   "drop": 8,
+   "supply": 2048,
+   "brief": "Resin wells up at the foot of a stone, spreads across each ledge and spills over the edges in curtains that break into uneven fingers. Then it draws back as the stone soaks it in.",
+   "species": [
+    [
+     448,
+     "Sap Curtain",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 300,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-466",
+   "name": "Light Corridor",
+   "fam": "Shadow and gnomon",
+   "set": "Shadow and gnomon",
+   "drop": 8,
+   "supply": 2048,
+   "brief": "Inside a pillared temple hall, a low sun swings across the doorway behind you. Its beam slides over the floor and walls in bars until, for a moment, it floods the end chamber.",
+   "species": [
+    [
+     466,
+     "Light Corridor",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 500,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-468",
+   "name": "Slot Canyon",
+   "fam": "Shadow and gnomon",
+   "set": "Shadow and gnomon",
+   "drop": 8,
+   "supply": 256,
+   "brief": "You stand on the sand of a narrow canyon. One shaft of sun comes through the crack of sky above and swings as the sun moves, up one wall, across the floor and up the other.",
+   "species": [
+    [
+     468,
+     "Slot Canyon",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 333,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-007",
+   "name": "Tumble",
+   "fam": "Physics",
+   "set": "Tumble",
+   "drop": 8,
+   "supply": 64,
+   "brief": "A big cube with six coloured faces tips edge over edge across a tiled floor, printing its bottom face on every tile it lands on. When the floor is full, a wave washes it blank.",
+   "species": [
+    [
+     7,
+     "Tumble",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 286,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-025",
+   "name": "Drain",
+   "fam": "Reveal",
+   "set": "Drain",
+   "drop": 8,
+   "supply": 128,
+   "brief": "A tiled pool pulls its plugs and drains in stepped whirlpools, uncovering the mosaic on its floor, then fills up again. Each print has its own pool and mosaic.",
+   "species": [
+    [
+     25,
+     "Drain",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 364,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-031",
+   "name": "Extruder",
+   "fam": "Press and form",
+   "set": "Extruder",
+   "drop": 8,
+   "supply": 128,
+   "brief": "A moving head pushes out a long shaped bar, a blade cuts it, and each bar drops onto a brick-bond pile that sinks away when it's full. The cut ends show a coloured core.",
+   "species": [
+    [
+     31,
+     "Extruder",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 267,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-036",
+   "name": "Wire Bender",
+   "fam": "Machines",
+   "set": "Wire Bender",
+   "drop": 8,
+   "supply": 128,
+   "brief": "Wire feeds through straightening rollers and is bent corner by corner into a flat part, then cut and dropped on the pile in the bin. Each print bends its own part.",
+   "species": [
+    [
+     36,
+     "Wire Bender",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 222,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-055",
+   "name": "Wrecking Ball",
+   "fam": "Break",
+   "set": "Wrecking Ball",
+   "drop": 8,
+   "supply": 128,
+   "brief": "A crane swings a wrecking ball through a brick wall and the bricks tumble into a heap. Then it all runs backwards, the wall rebuilds, and a glint runs along it.",
+   "species": [
+    [
+     55,
+     "Wrecking Ball",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 364,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-168",
+   "name": "Lava Dome",
+   "fam": "Inflate and deflate",
+   "set": "Lava Dome",
+   "drop": 8,
+   "supply": 128,
+   "brief": "Thick lava swells up in a crater as a dome. Its crust cracks into glowing plates, blocks break off and tumble down the sides, then it drains back down and sags flat.",
+   "species": [
+    [
+     168,
+     "Lava Dome",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 400,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-250",
+   "name": "Anodize",
+   "fam": "Spark and current",
+   "set": "Anodize",
+   "drop": 8,
+   "supply": 128,
+   "brief": "A twisted titanium sculpture is dipped again and again, each dip turning its skin a new colour, bronze, violet, blue, gold and green, in sharp bands. Then a last dip strips it bare.",
+   "species": [
+    [
+     250,
+     "Anodize",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 400,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-312",
+   "name": "Dome Raising",
+   "fam": "Lattice and truss",
+   "set": "Dome Raising",
+   "drop": 8,
+   "supply": 64,
+   "brief": "A dome of struts is built from the top down: the crown is bolted, jacks lift it, and ring after ring goes in beneath until the dome stands. Then it comes apart ring by ring.",
+   "species": [
+    [
+     312,
+     "Dome Raising",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 250,
+   "touch": 1,
+   "music": 1
+  },
+  {
+   "key": "drop08-333",
+   "name": "Tile Vault",
+   "fam": "Tile and tessellate",
+   "set": "Tile Vault",
+   "drop": 8,
+   "supply": 128,
+   "brief": "Thin flat tiles are set edge to edge out from a wall into thin air, course by course with nothing underneath, until the vault closes. Then it comes down course by course.",
+   "species": [
+    [
+     333,
+     "Tile Vault",
+     ""
+    ]
+   ],
+   "rt": "drop08",
+   "lg": 222,
+   "touch": 1,
+   "music": 1
   }
  ],
  "runtimes": {
@@ -12729,7 +15360,8 @@ window.PrintsCatalogue = {
   "drop70": "ProtoMaq",
   "drop06": "ProtoD06",
   "drop07": "ProtoHum",
-  "drop05": "ProtoD05"
+  "drop05": "ProtoD05",
+  "drop08": "ProtoD08"
  },
  "grids": {
   "pfp1": {
@@ -13151,6 +15783,138 @@ window.PrintsCatalogue = {
   },
   "drop07": {
    "1": 200
+  },
+  "drop08": {
+   "1": 64,
+   "2": 64,
+   "3": 64,
+   "4": 64,
+   "5": 64,
+   "6": 64,
+   "7": 64,
+   "8": 64,
+   "9": 64,
+   "10": 64,
+   "11": 64,
+   "12": 64,
+   "13": 64,
+   "15": 64,
+   "16": 64,
+   "17": 64,
+   "18": 64,
+   "19": 64,
+   "20": 64,
+   "21": 64,
+   "22": 64,
+   "24": 64,
+   "25": 64,
+   "28": 64,
+   "31": 64,
+   "35": 64,
+   "36": 64,
+   "37": 64,
+   "38": 64,
+   "39": 64,
+   "40": 64,
+   "43": 64,
+   "50": 64,
+   "51": 64,
+   "53": 64,
+   "55": 64,
+   "57": 64,
+   "58": 64,
+   "60": 64,
+   "61": 64,
+   "63": 64,
+   "65": 64,
+   "66": 64,
+   "69": 64,
+   "76": 64,
+   "77": 64,
+   "85": 64,
+   "86": 64,
+   "87": 64,
+   "93": 64,
+   "103": 64,
+   "104": 64,
+   "108": 64,
+   "111": 64,
+   "112": 64,
+   "129": 64,
+   "131": 64,
+   "137": 64,
+   "146": 64,
+   "158": 64,
+   "163": 64,
+   "164": 64,
+   "168": 64,
+   "174": 64,
+   "176": 64,
+   "182": 64,
+   "186": 64,
+   "190": 64,
+   "215": 64,
+   "217": 64,
+   "232": 64,
+   "242": 64,
+   "249": 64,
+   "250": 64,
+   "251": 64,
+   "254": 64,
+   "257": 64,
+   "264": 64,
+   "266": 64,
+   "268": 64,
+   "269": 64,
+   "271": 64,
+   "273": 64,
+   "275": 64,
+   "277": 64,
+   "280": 64,
+   "281": 64,
+   "282": 64,
+   "284": 64,
+   "287": 64,
+   "289": 64,
+   "291": 64,
+   "292": 64,
+   "294": 64,
+   "295": 64,
+   "296": 64,
+   "297": 64,
+   "301": 64,
+   "302": 64,
+   "303": 64,
+   "310": 64,
+   "312": 64,
+   "313": 64,
+   "317": 64,
+   "320": 64,
+   "323": 64,
+   "329": 64,
+   "333": 64,
+   "341": 64,
+   "342": 64,
+   "346": 64,
+   "347": 64,
+   "350": 64,
+   "357": 64,
+   "363": 64,
+   "365": 64,
+   "370": 64,
+   "374": 64,
+   "375": 64,
+   "380": 64,
+   "383": 64,
+   "387": 64,
+   "441": 64,
+   "444": 64,
+   "446": 64,
+   "448": 64,
+   "460": 64,
+   "466": 64,
+   "468": 64,
+   "495": 64
   }
  },
  "art": {
@@ -13168,6 +15932,10 @@ window.PrintsCatalogue = {
    "stillAt": 4,
    "big": 1000,
    "tile": true,
+   "split": true
+  },
+  "drop08": {
+   "stillAt": 4,
    "split": true
   }
  }
