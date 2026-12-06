@@ -30,6 +30,8 @@
 //   input  the pointer in the large view (see makeInput); tiles get a still one
 //   sound  c.sound.note(midi, opts) / c.sound.hit(kind, vel): silent unless unmuted
 //   home   true on the piece's own opening variation
+//   unique true only when the host says this print is its collection's one-of-one (opts.unique === true);
+//          never derived from the hash: the piece then draws its Unique look and names it in its traits
 //   grid   optional, set in make(): this variation's art grid when it differs from def.grid
 (function () {
   'use strict';
@@ -205,7 +207,7 @@
     return gl;
   }
 
-  // opts (gallery only): { input, sound } for the large view; tiles and GIFs get still ones
+  // opts: { input, sound } for the large view (tiles and GIFs get still ones); { unique: true } for the one-of-one
   function create(def, canvas, hash, opts) {
     const S = canvas.width, ctx = canvas.getContext('2d');
     const reset = () => {
@@ -222,6 +224,7 @@
       input: opts && opts.input || STILL_INPUT,
       sound: opts && opts.sound || SILENT,
       home: hash === hashFor(def.index, def.seed || 0),
+      unique: !!(opts && opts.unique === true),
       trait(name, value) {
         const v = typeof value === 'number' && !Number.isInteger(value) ? +value.toFixed(2) : value;
         const i = traits.findIndex(t => t[0] === name);

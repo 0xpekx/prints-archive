@@ -140,6 +140,7 @@ window.PrintsCatalogue = {
    "noSetPick": true,
    "ownTraits": true,
    "lgEditions": true,
+   "oneOfOne": true,
    "kind": "limited",
    "isNew": true,
    "noBonus": [
@@ -162,6 +163,17 @@ window.PrintsCatalogue = {
     "premium": 0,
     "randomSerials": true
    }
+  },
+  {
+   "id": 90,
+   "num": "PM",
+   "title": "Postmark",
+   "offBase": 0.021,
+   "kind": "postmark",
+   "isNew": false,
+   "noBonus": [
+    "Postmark"
+   ]
   }
  ],
  "daily": "1009",
@@ -12760,7 +12772,7 @@ window.PrintsCatalogue = {
    "set": "Phase",
    "drop": 8,
    "supply": 512,
-   "brief": "Hidden shapes push up under a square bed of tall pins and show in the pin heights. Then a wave rolls across and the next shape rises.",
+   "brief": "A bed of tall pins. Shapes push up from underneath, then a wave rolls through and the next one rises.",
    "species": [
     [
      1,
@@ -12780,7 +12792,7 @@ window.PrintsCatalogue = {
    "set": "Phase",
    "drop": 8,
    "supply": 1024,
-   "brief": "Waves of rotation roll through a wall of turning slats, one after another, and when every slat has turned, their new faces make a picture. Then the next wave brings another.",
+   "brief": "A wall of turning slats. When they have all turned, there's a picture.",
    "species": [
     [
      8,
@@ -12800,7 +12812,7 @@ window.PrintsCatalogue = {
    "set": "Phase",
    "drop": 8,
    "supply": 512,
-   "brief": "A row of tuned rods, struck in turn by a travelling hammer. Each rod bends and rings at its own pitch. Each print has its own layout and its own tune.",
+   "brief": "A row of tuned rods and a hammer that knows the tune. Every print plays its own.",
    "species": [
     [
      11,
@@ -12820,7 +12832,7 @@ window.PrintsCatalogue = {
    "set": "Phase",
    "drop": 8,
    "supply": 256,
-   "brief": "A bed of brush tufts sits over a hidden roller. As the roller passes beneath, the tufts rise in a wave and fall combed left or right, leaving a two-tone picture behind.",
+   "brief": "A bed of brush tufts, combed into a picture by something passing underneath.",
    "species": [
     [
      12,
@@ -12840,7 +12852,7 @@ window.PrintsCatalogue = {
    "set": "Phase",
    "drop": 8,
    "supply": 256,
-   "brief": "The steps of a spiral stair arrive one by one around a post. Balls pop out of the top and hop or roll down to a door at the foot, then the steps leave again.",
+   "brief": "A spiral stair that builds itself step by step, so the balls have somewhere to go.",
    "species": [
     [
      13,
@@ -12860,7 +12872,7 @@ window.PrintsCatalogue = {
    "set": "Phase",
    "drop": 8,
    "supply": 512,
-   "brief": "A winder fills a bobbin from a row of spools that take turns, laying thread in bands of colour that show as rings on the end. The full bobbin slides off and an empty one slides on.",
+   "brief": "A bobbin filling with thread a colour at a time. The rings show on the end.",
    "species": [
     [
      15,
@@ -12880,7 +12892,7 @@ window.PrintsCatalogue = {
    "set": "Phase",
    "drop": 8,
    "supply": 512,
-   "brief": "Rings stacked on a tall spindle wobble round it, each a beat behind the one below, so a ripple climbs the stack and its shadows.",
+   "brief": "Rings on a spindle, each one a beat behind the one below.",
    "species": [
     [
      16,
@@ -12900,7 +12912,7 @@ window.PrintsCatalogue = {
    "set": "Phase",
    "drop": 8,
    "supply": 256,
-   "brief": "A cluster of touching discs, each turned by the rim of the one before. One picture is painted across all of them: the spin pulls it apart, then clicks it back together disc by disc.",
+   "brief": "A picture painted across a cluster of touching discs. The spin pulls it apart, then puts it back.",
    "species": [
     [
      17,
@@ -12920,7 +12932,7 @@ window.PrintsCatalogue = {
    "set": "Phase",
    "drop": 8,
    "supply": 256,
-   "brief": "Pleated bellows breathe in and out, and every breath out blows into a row of organ pipes that light up and sound their notes in turn.",
+   "brief": "Bellows breathing into a row of organ pipes. Each breath out plays them in turn.",
    "species": [
     [
      18,
@@ -12940,7 +12952,7 @@ window.PrintsCatalogue = {
    "set": "Phase",
    "drop": 8,
    "supply": 256,
-   "brief": "Gusts roll over a raised plot of short pegs that lean as the wind passes, their tips heating up in colour the harder they bend. A glint runs along the rim as each gust leaves.",
+   "brief": "A plot of short pegs leaning in the wind. The harder they bend, the warmer they get.",
    "species": [
     [
      19,
@@ -12960,7 +12972,7 @@ window.PrintsCatalogue = {
    "set": "Phase",
    "drop": 8,
    "supply": 256,
-   "brief": "A turning shaft of big cams lifts a row of tall followers, and their tops trace one wave line. Now and then cams flip over and the wave changes shape.",
+   "brief": "A shaft of cams lifting a row of followers into one wave. Now and then it changes its mind.",
    "species": [
     [
      20,
@@ -12980,7 +12992,7 @@ window.PrintsCatalogue = {
    "set": "Physics",
    "drop": 8,
    "supply": 512,
-   "brief": "A big plain cube cracks, bursts and heaps up on the floor, showing the bright sculpture hidden inside. Then the fall runs backwards and the cube puts itself back together.",
+   "brief": "A plain cube with something bright inside. It bursts, then thinks better of it.",
    "species": [
     [
      2,
@@ -13000,7 +13012,7 @@ window.PrintsCatalogue = {
    "set": "Physics",
    "drop": 8,
    "supply": 512,
-   "brief": "A cloth falls over something hidden and drapes into folds that hint at its shape. Something shifts underneath, then the cloth is whisked off to show the next object.",
+   "brief": "Something under a cloth. Most of them are ordinary; one is not.",
    "species": [
     [
      6,
@@ -13020,7 +13032,7 @@ window.PrintsCatalogue = {
    "set": "Physics",
    "drop": 8,
    "supply": 1024,
-   "brief": "Blocks drop one by one onto the pans of a chunky balance. The beam leans and wobbles under the weight until it tips too far, the load slides off, and the empty beam swings back level.",
+   "brief": "A balance and a supply of blocks. It holds on longer than you'd think.",
    "species": [
     [
      10,
@@ -13040,7 +13052,7 @@ window.PrintsCatalogue = {
    "set": "Physics",
    "drop": 8,
    "supply": 512,
-   "brief": "A maze tips on its mount so a ball rolls through the corridors to the pit, painting its route as it goes. Then the walls sink and a new maze rises.",
+   "brief": "A maze tipping its ball towards the exit. The route stays painted on the floor.",
    "species": [
     [
      77,
@@ -13060,7 +13072,7 @@ window.PrintsCatalogue = {
    "set": "Machines",
    "drop": 8,
    "supply": 2048,
-   "brief": "A loaf slides through a guillotine, and every slice is one frame of a little animation baked into the crumb. The slices hop out along a shelf so you can read it frame by frame.",
+   "brief": "A loaf with a cartoon baked into it. Every slice is one frame.",
    "species": [
     [
      3,
@@ -13080,7 +13092,7 @@ window.PrintsCatalogue = {
    "set": "Machines",
    "drop": 8,
    "supply": 256,
-   "brief": "Onto an anvil drops a soft blank, and a heavy ram slams it into one big coin. The die lifts off a struck relief, the coin glints and sinks away, and the next blank drops.",
+   "brief": "A coin press. Each blank gets one heavy blow and comes out with a face.",
    "species": [
     [
      5,
@@ -13100,7 +13112,7 @@ window.PrintsCatalogue = {
    "set": "Machines",
    "drop": 8,
    "supply": 512,
-   "brief": "A jointed arm picks blocks out of a jumbled bin, biggest first, and stacks them into a stepped pyramid. Then a pusher sweeps it back into the bin and the sorting starts again.",
+   "brief": "A robot arm tidying a bin of blocks into a pyramid, biggest first. Then it's swept back in.",
    "species": [
     [
      93,
@@ -13120,7 +13132,7 @@ window.PrintsCatalogue = {
    "set": "Material",
    "drop": 8,
    "supply": 1024,
-   "brief": "A plain block is milled away layer by layer, chips flying, until a relief stands out in bold stripes of the colours inside. A wiper swaps in a fresh block for the next one.",
+   "brief": "A plain block, milled down until a picture comes out of it in stripes.",
    "species": [
     [
      4,
@@ -13140,7 +13152,7 @@ window.PrintsCatalogue = {
    "set": "Material",
    "drop": 8,
    "supply": 512,
-   "brief": "Under a heat lamp, a block glows red to white-hot and melts down into a mould below. The cast cools from the walls in, pops out still glowing and hops back up as the next block.",
+   "brief": "A block under a heat lamp melts into a mould and pops back out, still glowing.",
    "species": [
     [
      9,
@@ -13160,7 +13172,7 @@ window.PrintsCatalogue = {
    "set": "Material",
    "drop": 8,
    "supply": 256,
-   "brief": "A big silver tray or bowl tarnishes in bands of colour, straw, gold, rose, blue and black, creeping in from the rim. Then a cloth rubs it back to a mirror stroke by stroke.",
+   "brief": "A silver tray going all the colours of old silver. Then a cloth brings it back.",
    "species": [
     [
      357,
@@ -13180,7 +13192,7 @@ window.PrintsCatalogue = {
    "set": "Reveal",
    "drop": 8,
    "supply": 256,
-   "brief": "Round and round, a ball is peeled in one long spiral strip that coils up on a turntable, showing the patterned core inside. Then it wraps itself back up.",
+   "brief": "A ball peeled in one long strip, the way you'd peel an apple. Some cores are rarer than others.",
    "species": [
     [
      21,
@@ -13200,7 +13212,7 @@ window.PrintsCatalogue = {
    "set": "Reveal",
    "drop": 8,
    "supply": 1024,
-   "brief": "A chunky crate flips its lid and drops its front walls to show a smaller crate inside. The view closes in crate after crate down to a glowing core, then they all close up again.",
+   "brief": "A crate with a smaller crate inside, and another inside that, all the way down.",
    "species": [
     [
      22,
@@ -13220,7 +13232,7 @@ window.PrintsCatalogue = {
    "set": "Reveal",
    "drop": 8,
    "supply": 256,
-   "brief": "A framed panel wears a metal coat that a scraper takes off pass by pass, uncovering a bold hidden picture as the shavings pile up. Then a fresh coat goes on over a new picture.",
+   "brief": "A framed scratchcard. There's always a picture underneath, and once in a while it's a good one.",
    "species": [
     [
      24,
@@ -13240,7 +13252,7 @@ window.PrintsCatalogue = {
    "set": "Reveal",
    "drop": 8,
    "supply": 1024,
-   "brief": "Rain runs down a plot of banded sand and cuts stepped terraces through it until a buried stone ruin stands clear, with water in its low courts. Then wind drives a dune back over it.",
+   "brief": "Rain on banded sand until a buried ruin shows. Then the dunes take it back.",
    "species": [
     [
      28,
@@ -13260,7 +13272,7 @@ window.PrintsCatalogue = {
    "set": "Press and form",
    "drop": 8,
    "supply": 512,
-   "brief": "A flat sheet is pushed between two toothed rollers and comes out rippled, its folds shaded in hard steps, then drops onto a growing stack.",
+   "brief": "A flat sheet goes in between the rollers. It comes out wavy.",
    "species": [
     [
      35,
@@ -13280,7 +13292,7 @@ window.PrintsCatalogue = {
    "set": "Press and form",
    "drop": 8,
    "supply": 512,
-   "brief": "Hammered on an anvil, a white-hot bar spreads into a blade, a spike or a paddle, cooling from yellow to dull red, then is quenched in a puff of steam.",
+   "brief": "A white-hot bar on an anvil, hammered into a blade or a spike, then quenched.",
    "species": [
     [
      37,
@@ -13300,7 +13312,7 @@ window.PrintsCatalogue = {
    "set": "Press and form",
    "drop": 8,
    "supply": 512,
-   "brief": "Wire winds round a turning rod into a spring that's snipped off and popped into a bin, where the springs bounce into a heap until the floor drops open.",
+   "brief": "Wire wound into springs, snipped off and dropped in a bin, where they bounce about.",
    "species": [
     [
      38,
@@ -13320,7 +13332,7 @@ window.PrintsCatalogue = {
    "set": "Press and form",
    "drop": 8,
    "supply": 512,
-   "brief": "Coloured sheets feed under a cutting die. It strikes, the cut shapes drop through onto a belt and ride away, and each sheet leaves as a lace of holes.",
+   "brief": "Coloured sheets under a cutting die. The shapes ride away and the sheet leaves as lace.",
    "species": [
     [
      39,
@@ -13340,7 +13352,7 @@ window.PrintsCatalogue = {
    "set": "Press and form",
    "drop": 8,
    "supply": 256,
-   "brief": "Loose shapes drop into a baler, two rams squeeze them from both sides into a dense block of crushed scrap, and the block falls through a hatch in the floor.",
+   "brief": "A baler. Loose shapes go in at the top and leave as one very dense block.",
    "species": [
     [
      40,
@@ -13360,7 +13372,7 @@ window.PrintsCatalogue = {
    "set": "Pour and fill",
    "drop": 8,
    "supply": 256,
-   "brief": "Drops of ink fall into a glass tank and bloom into curling plumes with dark edges. They settle, then swirl away down the drain.",
+   "brief": "Drops of ink in a tank of water, blooming into slow plumes.",
    "species": [
     [
      43,
@@ -13380,7 +13392,7 @@ window.PrintsCatalogue = {
    "set": "Pour and fill",
    "drop": 8,
    "supply": 256,
-   "brief": "Water pours through the notches of a chunky ice tray, the cubes freeze one by one, then the tray twists and they pop out and tumble into a glass.",
+   "brief": "An ice tray that fills and freezes itself, then twists the cubes out into a glass.",
    "species": [
     [
      50,
@@ -13400,7 +13412,7 @@ window.PrintsCatalogue = {
    "set": "Break and mend",
    "drop": 8,
    "supply": 256,
-   "brief": "Struck once, a framed pane of tinted glass cracks. The cracks spread from the hit, the pieces drop one by one, then the break rewinds and the glass flies back together.",
+   "brief": "A pane of tinted glass, struck once. The pieces fall, then fly back up into place.",
    "species": [
     [
      51,
@@ -13420,7 +13432,7 @@ window.PrintsCatalogue = {
    "set": "Break and mend",
    "drop": 8,
    "supply": 256,
-   "brief": "A laser climbs a tall column and slices it on a slant. The top slides down the cut and flips over beside it, showing the two-colour inside, then the column heals.",
+   "brief": "A tall column, sliced on a slant. The top slides off to show two colours inside.",
    "species": [
     [
      53,
@@ -13440,7 +13452,7 @@ window.PrintsCatalogue = {
    "set": "Break and mend",
    "drop": 8,
    "supply": 512,
-   "brief": "A thick printed slab rips along its perforated line hole by hole, and the torn part pulls away to show the bright core along a ragged edge. Then the tear zips shut.",
+   "brief": "A thick slab with a perforated line. It tears along it, then zips itself shut.",
    "species": [
     [
      57,
@@ -13460,7 +13472,7 @@ window.PrintsCatalogue = {
    "set": "Break and mend",
    "drop": 8,
    "supply": 512,
-   "brief": "A band saw slices a plain block into boards, and each board tips face up onto a fanned pile, showing its own slice of the bright core inside.",
+   "brief": "A block through a bandsaw, board by board. Each board shows its own slice of the core.",
    "species": [
     [
      58,
@@ -13480,7 +13492,7 @@ window.PrintsCatalogue = {
    "set": "Break and mend",
    "drop": 8,
    "supply": 1024,
-   "brief": "A big faceted shell cracks open and its plates fall away, showing a bright crystal lining and a smaller shell inside. That one swells to fill the frame, glints, and cracks in turn.",
+   "brief": "A shell with a crystal lining and a smaller shell inside. Every so often the lining is something special.",
    "species": [
     [
      60,
@@ -13500,7 +13512,7 @@ window.PrintsCatalogue = {
    "set": "Drape and fold",
    "drop": 8,
    "supply": 1024,
-   "brief": "A square of two-sided paper folds itself crease by crease into a shape, holds it, then opens flat again in reverse. Each print folds its own shape.",
+   "brief": "A square of paper folds itself into a shape, holds it for a bit, then lets go.",
    "species": [
     [
      61,
@@ -13520,7 +13532,7 @@ window.PrintsCatalogue = {
    "set": "Drape and fold",
    "drop": 8,
    "supply": 1024,
-   "brief": "Balls bounce on a stretched mat that dents under each landing and sends out waves that toss the other balls about.",
+   "brief": "Balls on a trampoline. Every landing throws the others about.",
    "species": [
     [
      63,
@@ -13540,7 +13552,7 @@ window.PrintsCatalogue = {
    "set": "Drape and fold",
    "drop": 8,
    "supply": 1024,
-   "brief": "A heavy rope ties itself into a knot, pulls it snug, then tight, holds it, and unties back to a loose lay. Each print ties its own knot.",
+   "brief": "A rope that ties its own knot, then unties it. Each print knows a different one.",
    "species": [
     [
      65,
@@ -13560,7 +13572,7 @@ window.PrintsCatalogue = {
    "set": "Drape and fold",
    "drop": 8,
    "supply": 1024,
-   "brief": "Air pushes into a flat sheet of welded fabric and fills it chamber by chamber until it's a taut quilted cushion. It breathes for a moment, then sighs flat into folds.",
+   "brief": "A flat sheet of welded fabric, filling up one chamber at a time. Then it sighs.",
    "species": [
     [
      66,
@@ -13580,7 +13592,7 @@ window.PrintsCatalogue = {
    "set": "Drape and fold",
    "drop": 8,
    "supply": 256,
-   "brief": "A packed canopy drops in, blooms open and sways down past the clouds with its cargo, then touches down and crumples beside it.",
+   "brief": "A parachute and its cargo, coming down past the clouds. Soft landing.",
    "species": [
     [
      69,
@@ -13600,7 +13612,7 @@ window.PrintsCatalogue = {
    "set": "Drape and fold",
    "drop": 8,
    "supply": 2048,
-   "brief": "Pulled from two corners, a scored sheet folds itself into a crisp zigzag relief, then opens again in a wave.",
+   "brief": "A scored sheet pulled from two corners, folding itself into a crisp zigzag.",
    "species": [
     [
      291,
@@ -13620,7 +13632,7 @@ window.PrintsCatalogue = {
    "set": "Drape and fold",
    "drop": 8,
    "supply": 2048,
-   "brief": "A folded paper hexagon of six triangles pinches in at three corners and opens out from the middle onto a hidden face, again and again, cycling through its faces.",
+   "brief": "A paper hexagon that keeps turning itself inside out, with a different face every time.",
    "species": [
     [
      292,
@@ -13640,7 +13652,7 @@ window.PrintsCatalogue = {
    "set": "Drape and fold",
    "drop": 8,
    "supply": 512,
-   "brief": "A metal sheet is folded over, hammered along the fold and sprung open into an arched form with a raised ridge. Then it's refolded, softened in the heat and pressed flat.",
+   "brief": "A metal sheet hammered along a fold and sprung open into an arch.",
    "species": [
     [
      294,
@@ -13660,7 +13672,7 @@ window.PrintsCatalogue = {
    "set": "Drape and fold",
    "drop": 8,
    "supply": 256,
-   "brief": "A paper tube scored with twisting triangles is pressed down tier by tier, each tier twisting and snapping flat, then springing back up.",
+   "brief": "A paper tube scored with triangles. Pressed down, each tier twists flat, then springs back.",
    "species": [
     [
      295,
@@ -13680,7 +13692,7 @@ window.PrintsCatalogue = {
    "set": "Drape and fold",
    "drop": 8,
    "supply": 1024,
-   "brief": "A printed sheet crumples into a ball and opens out as a creased paper landscape of lit ridges and dark valleys, then a bar presses it flat for the next crumple.",
+   "brief": "A printed sheet screwed up into a ball, then opened out as a little landscape.",
    "species": [
     [
      296,
@@ -13700,7 +13712,7 @@ window.PrintsCatalogue = {
    "set": "Drape and fold",
    "drop": 8,
    "supply": 512,
-   "brief": "A thick card swings open and a paper building stands up out of the fold, terraces, towers or arcades throwing hard shadows under one lamp. Each time it closes, it opens on a new spread.",
+   "brief": "A pop-up card. Every time it opens, a different building stands up.",
    "species": [
     [
      297,
@@ -13720,7 +13732,7 @@ window.PrintsCatalogue = {
    "set": "Pendulum and harmonics",
    "drop": 8,
    "supply": 1024,
-   "brief": "Seen from above, balls enter a funnel at the rim and circle down a spiral groove, faster and faster, then fall through the spout and ride a lift back up.",
+   "brief": "A funnel seen from above. Balls go round, faster and faster, and down.",
    "species": [
     [
      76,
@@ -13740,7 +13752,7 @@ window.PrintsCatalogue = {
    "set": "Pendulum and harmonics",
    "drop": 8,
    "supply": 1024,
-   "brief": "Seen close from below, a heavy bell swings. The clapper lags behind and strikes the lip near each end of the swing, building higher and ringing before it settles.",
+   "brief": "A big bell seen from underneath. The clapper is always a little late.",
    "species": [
     [
      323,
@@ -13760,7 +13772,7 @@ window.PrintsCatalogue = {
    "set": "Pendulum and harmonics",
    "drop": 8,
    "supply": 512,
-   "brief": "A heavy weight swings on a cord in front of a lit wall. Pegs slide out below the pivot, the cord catches and the weight whips up a tighter arc, still rising to the same height.",
+   "brief": "A weight on a cord, swinging past pegs that shorten it. It always rises to the same height.",
    "species": [
     [
      329,
@@ -13780,7 +13792,7 @@ window.PrintsCatalogue = {
    "set": "Heat and state",
    "drop": 8,
    "supply": 256,
-   "brief": "Glowing parts on an overhead line are dunked one by one into a glass-fronted tank, cooling from the edges in, white-hot to steel, in a cloud of steam.",
+   "brief": "Glowing parts dunked one by one into a tank of water. A lot of steam.",
    "species": [
     [
      85,
@@ -13800,7 +13812,7 @@ window.PrintsCatalogue = {
    "set": "Heat and state",
    "drop": 8,
    "supply": 256,
-   "brief": "A steam engine with its cylinder cut open: the fire sets the pace, steam pushes the piston, the crank turns a big flywheel, and every stroke sends a puff up the stack.",
+   "brief": "A steam engine with the side cut away, so you can see it work.",
    "species": [
     [
      86,
@@ -13820,7 +13832,7 @@ window.PrintsCatalogue = {
    "set": "Heat and state",
    "drop": 8,
    "supply": 2048,
-   "brief": "Lava runs in channels across a cut slab of rock. Surges flood them, the skin crusts into drifting plates with glowing seams, then cracks before the next surge.",
+   "brief": "Lava in channels through a slab of rock. The skin crusts over, then cracks open again.",
    "species": [
     [
      87,
@@ -13840,7 +13852,7 @@ window.PrintsCatalogue = {
    "set": "Heat and state",
    "drop": 8,
    "supply": 256,
-   "brief": "On a cold plate sits a soap bubble. Feathery ice spreads up from its foot and swirls round the film until it's a frosted shell, then it thaws clear from the top.",
+   "brief": "A soap bubble on a cold plate, frosting over from the bottom up.",
    "species": [
     [
      232,
@@ -13860,7 +13872,7 @@ window.PrintsCatalogue = {
    "set": "Weave and knot",
    "drop": 8,
    "supply": 512,
-   "brief": "Stakes fan up from a woven base and a weaver goes round them, in and out, round after round, until the wall is up and the ends are turned down into a border.",
+   "brief": "A basket weaving itself round after round, until the border is turned down.",
    "species": [
     [
      103,
@@ -13880,7 +13892,7 @@ window.PrintsCatalogue = {
    "set": "Weave and knot",
    "drop": 8,
    "supply": 1024,
-   "brief": "Picket by picket, a zigzag wire spins down and hooks into the last, so a diamond fence grows between its posts and is pulled taut. Then it rolls itself up and the next run begins.",
+   "brief": "A chain-link fence knitting itself between two posts, then rolling up again.",
    "species": [
     [
      104,
@@ -13900,7 +13912,7 @@ window.PrintsCatalogue = {
    "set": "Weave and knot",
    "drop": 8,
    "supply": 512,
-   "brief": "Poles drop into place and a rope binds every crossing with tight wraps, one after another, until a tower, a ladder or a trestle stands. Then the lashings slip and the poles roll apart.",
+   "brief": "Poles and rope. Every crossing gets tied until something stands up, then it all slips.",
    "species": [
     [
      108,
@@ -13920,7 +13932,7 @@ window.PrintsCatalogue = {
    "set": "Optics and light",
    "drop": 8,
    "supply": 512,
-   "brief": "A blank sheet rocks in a tray of developer, and each slosh darkens a hidden photograph one step, deepest tones first. Then it's pegged on the line to dry.",
+   "brief": "A photograph coming up in a darkroom tray, darkest bits first. Now and then one comes out better than expected.",
    "species": [
     [
      111,
@@ -13940,7 +13952,7 @@ window.PrintsCatalogue = {
    "set": "Optics and light",
    "drop": 8,
    "supply": 1024,
-   "brief": "Clear glass shapes stand in an empty tank. An oil that bends light just like glass floods in, and wherever it rises the glass disappears. Then it drains and the glass comes back.",
+   "brief": "Glass shapes in a tank. When the oil comes up, they disappear.",
    "species": [
     [
      112,
@@ -13960,7 +13972,7 @@ window.PrintsCatalogue = {
    "set": "Ripple and echo",
    "drop": 8,
    "supply": 1024,
-   "brief": "In a cutaway model of a dam spillway, water races down the chute and slams into a churning standing wave that slides up and down the basin as the flow rises and falls.",
+   "brief": "A model of a dam spillway. The water comes down hard and churns at the bottom.",
    "species": [
     [
      129,
@@ -13980,7 +13992,7 @@ window.PrintsCatalogue = {
    "set": "Ripple and echo",
    "drop": 8,
    "supply": 512,
-   "brief": "A glass vessel rings on a held note, its walls flexing harder beat by beat until it bursts. The pieces fly out, flash and settle in slow motion, then it all runs back and stands whole.",
+   "brief": "A glass that holds a note until it can't. Then it all comes back together.",
    "species": [
     [
      495,
@@ -14000,7 +14012,7 @@ window.PrintsCatalogue = {
    "set": "Crystal and growth",
    "drop": 8,
    "supply": 256,
-   "brief": "A rod draws a big single crystal up out of a glowing melt. A wire saw slices it into wafers that fan out like mirrors, then sink back to feed the next pull.",
+   "brief": "A single crystal drawn up out of a glowing melt, then sliced into mirrors.",
    "species": [
     [
      131,
@@ -14020,7 +14032,7 @@ window.PrintsCatalogue = {
    "set": "Crystal and growth",
    "drop": 8,
    "supply": 512,
-   "brief": "A vine climbs a support. Each new tendril sweeps in slow circles until it touches, wraps round and coils into a spring that pulls the stem in.",
+   "brief": "A vine climbing. Each tendril feels around until it finds something, then holds on.",
    "species": [
     [
      137,
@@ -14040,7 +14052,7 @@ window.PrintsCatalogue = {
    "set": "Orbit and well",
    "drop": 8,
    "supply": 512,
-   "brief": "Pulled by a hidden magnet, a steel ball ploughs one long groove through a tray of sand, each new figure wiping out the last under a low light.",
+   "brief": "A steel ball drawing in sand, wiping out each figure with the next.",
    "species": [
     [
      146,
@@ -14060,7 +14072,7 @@ window.PrintsCatalogue = {
    "set": "Orbit and well",
    "drop": 8,
    "supply": 512,
-   "brief": "A huge molten world is struck at a slant by a smaller one. Spray and big lumps fly out, cool, gather in a ring round the world and clump into a new moon. Then it all runs back.",
+   "brief": "One world hits another. Out of the mess, a moon.",
    "species": [
     [
      341,
@@ -14080,7 +14092,7 @@ window.PrintsCatalogue = {
    "set": "Orbit and well",
    "drop": 8,
    "supply": 1024,
-   "brief": "Coasting in, a small craft is whipped round a lit world in a tight curve and flies off faster, then round the next and the next, its track glowing behind it. Then the flight rewinds.",
+   "brief": "A small craft whipped round one world after another, a little faster each time.",
    "species": [
     [
      342,
@@ -14100,7 +14112,7 @@ window.PrintsCatalogue = {
    "set": "Orbit and well",
    "drop": 8,
    "supply": 1024,
-   "brief": "A heavy flywheel rests one end of its axle on a column and, instead of falling, circles slowly round it. As it slows the axle droops until the wheel lands, grinds along and rises again.",
+   "brief": "A heavy wheel resting one end of its axle on a column. It should fall over; it goes round instead.",
    "species": [
     [
      346,
@@ -14120,7 +14132,7 @@ window.PrintsCatalogue = {
    "set": "Orbit and well",
    "drop": 8,
    "supply": 512,
-   "brief": "Paint balls roll dead straight across the room, but on the spinning turntable below each one lays down a curved glossy ribbon, until an arm wipes it clean.",
+   "brief": "Paint balls rolling dead straight over a spinning table. The lines come out curved anyway.",
    "species": [
     [
      347,
@@ -14140,7 +14152,7 @@ window.PrintsCatalogue = {
    "set": "Orbit and well",
    "drop": 8,
    "supply": 1024,
-   "brief": "A rubble asteroid spins up in hard sunlight. Boulders creep from the poles to a ridge round the middle and a slab tears off into orbit, then falls back and the rubble settles.",
+   "brief": "A pile of rubble in space, spinning up in the sun until a piece flies off.",
    "species": [
     [
      350,
@@ -14160,7 +14172,7 @@ window.PrintsCatalogue = {
    "set": "Grain and sieve",
    "drop": 8,
    "supply": 1024,
-   "brief": "A ring of trays rides an oval track, each tipping its block down a chute into the bin cut to its shape. When the bins are full they flash and sink empty.",
+   "brief": "A sorting line. Every block ends up in the bin with its shape.",
    "species": [
     [
      158,
@@ -14180,7 +14192,7 @@ window.PrintsCatalogue = {
    "set": "Grain and sieve",
    "drop": 8,
    "supply": 2048,
-   "brief": "A heavy ball drops into a cutaway bed of layered sand. The crater opens, a curtain of clods flies out and the deepest layer folds over the rim. Then it all runs backwards.",
+   "brief": "A ball dropped into layered sand, the crater cut open. Then it all goes back.",
    "species": [
     [
      460,
@@ -14200,7 +14212,7 @@ window.PrintsCatalogue = {
    "set": "Inflate and deflate",
    "drop": 8,
    "supply": 256,
-   "brief": "A hot-air balloon lies flat in a field. A fan blows it into a wrinkled sack, the burner roars, and it rises over its basket and swells taut, then cools, tips over and goes flat again.",
+   "brief": "A hot-air balloon lying in a field. It gets up, but never quite leaves.",
    "species": [
     [
      163,
@@ -14220,7 +14232,7 @@ window.PrintsCatalogue = {
    "set": "Inflate and deflate",
    "drop": 8,
    "supply": 1024,
-   "brief": "Pumped empty, a loose plastic bag of shapes shrinks: the film sinks, wrinkles and clings to every edge, glints, then is cut open and the air rushes back in.",
+   "brief": "A bag of shapes with the air pumped out. The plastic finds every edge.",
    "species": [
     [
      164,
@@ -14240,7 +14252,7 @@ window.PrintsCatalogue = {
    "set": "Spin and fling",
    "drop": 8,
    "supply": 256,
-   "brief": "A vat of water spins up on a striped turntable until the surface sinks into a deep bowl and the floats ride up the walls. Then the table stops dead and the water sloshes flat.",
+   "brief": "A vat of water on a turntable. Spin it fast enough and the middle sinks.",
    "species": [
     [
      174,
@@ -14260,7 +14272,7 @@ window.PrintsCatalogue = {
    "set": "Spin and fling",
    "drop": 8,
    "supply": 256,
-   "brief": "A big sprinkler throws arcs of water across a lawn, darkening the grass in a wet pattern with dry shadows behind whatever's in the way. Then it shuts off and the sun dries it back.",
+   "brief": "A sprinkler on a lawn, with dry shadows behind anything in the way. Keep off the grass.",
    "species": [
     [
      176,
@@ -14280,7 +14292,7 @@ window.PrintsCatalogue = {
    "set": "Erode and carve",
    "drop": 8,
    "supply": 512,
-   "brief": "Seen from above, a river swings back and forth across its valley, cutting its outer banks and building up the inner ones, until a loop pinches off into a lake that slowly silts up.",
+   "brief": "A river from above, wandering until it cuts off one of its own loops.",
    "species": [
     [
      182,
@@ -14300,7 +14312,7 @@ window.PrintsCatalogue = {
    "set": "Erode and carve",
    "drop": 8,
    "supply": 512,
-   "brief": "A cutaway block of limestone in the rain. Water hollows out a cave until the roof gives way into a funnel with a pond in it, then silt fills it in and it hardens back to stone.",
+   "brief": "A block of limestone in the rain. The cave inside gets bigger than it should.",
    "species": [
     [
      186,
@@ -14320,7 +14332,7 @@ window.PrintsCatalogue = {
    "set": "Erode and carve",
    "drop": 8,
    "supply": 512,
-   "brief": "In a cutaway of layered rock, a waterfall eats away under its own lip until it breaks off, so the falls step back upstream and carve a gorge. Then a flood of silt builds it back.",
+   "brief": "A waterfall eating away under its own lip, backing up the valley one collapse at a time.",
    "species": [
     [
      190,
@@ -14340,7 +14352,7 @@ window.PrintsCatalogue = {
    "set": "Glass and blow",
    "drop": 8,
    "supply": 256,
-   "brief": "A glowing blob of glass is blown into a hinged iron mould. The halves swing open on a ribbed or twisted vessel that cools from white glow to dark glass, then slides away for the next.",
+   "brief": "Hot glass blown into an iron mould. It opens on a vessel that cools from white to dark.",
    "species": [
     [
      215,
@@ -14360,7 +14372,7 @@ window.PrintsCatalogue = {
    "set": "Glass and blow",
    "drop": 8,
    "supply": 256,
-   "brief": "A blown glass cylinder is slit along the top with a hot iron, softens and opens into a flat sheet that a wooden paddle smooths out. Then it rolls back up in new colours.",
+   "brief": "A glass cylinder slit open and ironed flat into a pane. Then it rolls back up.",
    "species": [
     [
      217,
@@ -14380,7 +14392,7 @@ window.PrintsCatalogue = {
    "set": "Spark and current",
    "drop": 8,
    "supply": 1024,
-   "brief": "A spark jumps the narrow gap between two tall rods and the arc climbs, wriggling and scorching a glowing trail, until it stretches too far and snaps.",
+   "brief": "A spark between two rods, climbing until it can't reach.",
    "species": [
     [
      242,
@@ -14400,7 +14412,7 @@ window.PrintsCatalogue = {
    "set": "Spark and current",
    "drop": 8,
    "supply": 512,
-   "brief": "A pool of liquid metal in a dish touches a hanging wire, sparks, flinches away into a lobed star and creeps back to touch again, so it beats like a heart.",
+   "brief": "A pool of liquid metal that touches a wire, flinches and comes back. It beats like a heart.",
    "species": [
     [
      249,
@@ -14420,7 +14432,7 @@ window.PrintsCatalogue = {
    "set": "Tide and sediment",
    "drop": 8,
    "supply": 512,
-   "brief": "A jar of muddy water settles: gravel drops first, then sand, then a bright cloud of silt sinks as the water clears above it, laying neat beds. Then the jar is shaken up again.",
+   "brief": "A jar of muddy water settling into neat layers. Give it a minute.",
    "species": [
     [
      251,
@@ -14440,7 +14452,7 @@ window.PrintsCatalogue = {
    "set": "Tide and sediment",
    "drop": 8,
    "supply": 512,
-   "brief": "Waves carry sand along a coast until a spit grows out past the headland, hooks round and shelters a lagoon that turns green with marsh. A storm cuts it back and it builds again.",
+   "brief": "A coastline from above. The sand grows a long finger out to sea, then a storm takes it.",
    "species": [
     [
      254,
@@ -14460,7 +14472,7 @@ window.PrintsCatalogue = {
    "set": "Tide and sediment",
    "drop": 8,
    "supply": 256,
-   "brief": "A pebble beach cut open at one end. Each wave carries stones up to the crest and drags only the small ones back, so the beach sorts itself by size, until a storm mixes it all again.",
+   "brief": "A pebble beach cut open. The waves sort the stones by size, more or less.",
    "species": [
     [
      257,
@@ -14480,7 +14492,7 @@ window.PrintsCatalogue = {
    "set": "Slice and section",
    "drop": 8,
    "supply": 256,
-   "brief": "A hill made of thin contour slices. The top slices lift off one after another and hang apart in a stair, a zigzag or a spiral, a light walks down them, then they settle back.",
+   "brief": "A hill made of map contours, coming apart slice by slice.",
    "species": [
     [
      264,
@@ -14500,7 +14512,7 @@ window.PrintsCatalogue = {
    "set": "Slice and section",
    "drop": 8,
    "supply": 256,
-   "brief": "Notch by notch, a saw cuts into a thick board, and it folds a little more with each cut as the notches open into bright wedges. Then it springs straight and heals.",
+   "brief": "A thick board with notches sawn into it. Every cut, it bends a little more.",
    "species": [
     [
      266,
@@ -14520,7 +14532,7 @@ window.PrintsCatalogue = {
    "set": "Slice and section",
    "drop": 8,
    "supply": 512,
-   "brief": "One corner of a cabinet: saws cut the tails and pins, the waste pops out, and the top board is knocked down onto the joint blow by blow until it closes. Then it all comes apart again.",
+   "brief": "One corner of a cabinet, jointed by hand and knocked together. Then taken apart for the next go.",
    "species": [
     [
      268,
@@ -14540,7 +14552,7 @@ window.PrintsCatalogue = {
    "set": "Slice and section",
    "drop": 8,
    "supply": 512,
-   "brief": "Seen from above, a glowing wire draws curved cuts through a big foam block, and the halves slide apart into a fan of interlocking pieces. Then they close up and the seams heal.",
+   "brief": "A big foam block cut by a hot wire into pieces that fit back together.",
    "species": [
     [
      269,
@@ -14560,7 +14572,7 @@ window.PrintsCatalogue = {
    "set": "Roll and sheet",
    "drop": 8,
    "supply": 512,
-   "brief": "A big log turns against a long knife and gives up one continuous sheet of wood that curls off across the floor while the log thins. Then the sheet winds back on.",
+   "brief": "A log turned against a long knife, giving up one continuous sheet of wood.",
    "species": [
     [
      271,
@@ -14580,7 +14592,7 @@ window.PrintsCatalogue = {
    "set": "Roll and sheet",
    "drop": 8,
    "supply": 1024,
-   "brief": "A thick rug unrolls across the floor, the roll shrinking as its woven borders and stepped patterns come into view, then rolls itself back up. Each print has its own rug.",
+   "brief": "A thick rug unrolling across the floor. Every print has its own rug, and a few are heirlooms.",
    "species": [
     [
      273,
@@ -14600,7 +14612,7 @@ window.PrintsCatalogue = {
    "set": "Roll and sheet",
    "drop": 8,
    "supply": 512,
-   "brief": "Wind peels the crust off a snowfield and rolls it into snowballs that grow as they tumble downhill, each leaving a widening track, until blowing snow fills the slope in again.",
+   "brief": "A snowfield where the wind makes its own snowballs. They get bigger on the way down.",
    "species": [
     [
      275,
@@ -14620,7 +14632,7 @@ window.PrintsCatalogue = {
    "set": "Roll and sheet",
    "drop": 8,
    "supply": 512,
-   "brief": "Big rolls of turf unroll down a bare hillside lane by lane, each leaving a strip of lawn, then roll back up again.",
+   "brief": "Rolls of turf laid down a bare hill, lane by lane. Then picked back up.",
    "species": [
     [
      277,
@@ -14640,7 +14652,7 @@ window.PrintsCatalogue = {
    "set": "Roll and sheet",
    "drop": 8,
    "supply": 256,
-   "brief": "Sheets of paper drop from a high slot: squares rock, strips tumble, curls spiral, and they land in a growing pile until an updraft pulls it all back up.",
+   "brief": "Paper dropped from a high slot. Every shape falls its own way.",
    "species": [
     [
      280,
@@ -14660,7 +14672,7 @@ window.PrintsCatalogue = {
    "set": "Tension and snap",
    "drop": 8,
    "supply": 1024,
-   "brief": "Tape pulls off a roll in little jerks. Each slip flashes along the glowing peel line and each stop leaves a band across the tape, so the strip keeps a record before winding back.",
+   "brief": "Tape pulled off a roll in little jerks. Every stop leaves a mark.",
    "species": [
     [
      281,
@@ -14680,7 +14692,7 @@ window.PrintsCatalogue = {
    "set": "Tension and snap",
    "drop": 8,
    "supply": 256,
-   "brief": "A heavy rope is hauled tight until fibres pop, one strand parts and the rest snap. The ends whip back, unravel into curls, then twist themselves together again.",
+   "brief": "Rope, hauled until it gives. Then it twists itself back together.",
    "species": [
     [
      282,
@@ -14700,7 +14712,7 @@ window.PrintsCatalogue = {
    "set": "Tension and snap",
    "drop": 8,
    "supply": 1024,
-   "brief": "Steel strings run to one big peg that clicks round a notch at a time, each pluck ringing higher, until one click too many snaps a string and a new one is wound on.",
+   "brief": "Steel strings on one big peg, tightened a click at a time. One click too many.",
    "species": [
     [
      284,
@@ -14720,7 +14732,7 @@ window.PrintsCatalogue = {
    "set": "Tension and snap",
    "drop": 8,
    "supply": 256,
-   "brief": "A press leans on a clamped steel dome until it flattens, wrinkles and snaps through to hang inside out. Then a plunger rises from below and pops it back.",
+   "brief": "A steel dome pressed until it snaps inside out. Then something pops it back.",
    "species": [
     [
      287,
@@ -14740,7 +14752,7 @@ window.PrintsCatalogue = {
    "set": "Tension and snap",
    "drop": 8,
    "supply": 512,
-   "brief": "A thick striped cord is twisted from one end until it kinks and wraps round itself into a growing twisted arm, then unwinds.",
+   "brief": "A striped cord twisted until it starts wrapping round itself, like an old phone cord.",
    "species": [
     [
      289,
@@ -14760,7 +14772,7 @@ window.PrintsCatalogue = {
    "set": "Chain reaction",
    "drop": 8,
    "supply": 2048,
-   "brief": "A long stone viaduct seen low along its span. One keystone slips, the arch drops and each pier tips the next, so the collapse rolls down the valley. Then every block flies home.",
+   "brief": "A long stone viaduct. One keystone slips and the rest go after it, all the way down the valley.",
    "species": [
     [
      301,
@@ -14780,7 +14792,7 @@ window.PrintsCatalogue = {
    "set": "Chain reaction",
    "drop": 8,
    "supply": 512,
-   "brief": "Logs jam against a rock and heap the river up behind them in bright steps. A key log works loose, the jam unzips and tumbles over the drop, then new logs drift in and lodge again.",
+   "brief": "Logs jammed against a rock, holding back the river until one gives.",
    "species": [
     [
      302,
@@ -14800,7 +14812,7 @@ window.PrintsCatalogue = {
    "set": "Chain reaction",
    "drop": 8,
    "supply": 512,
-   "brief": "A huge bunch of lit balloons squeezed against a wall. One pops, the jolt pops its neighbours, and the run branches through the bunch. Each lost balloon blows up again from the knot.",
+   "brief": "A great bunch of balloons. One pops and it spreads. Cover your ears.",
    "species": [
     [
      303,
@@ -14820,7 +14832,7 @@ window.PrintsCatalogue = {
    "set": "Chain reaction",
    "drop": 8,
    "supply": 1024,
-   "brief": "Steep metal roofs zigzag down a hill under thick snow. One slab slides off onto the roof below, which sheds its own, and so on down to the yard. Then fresh snow falls on every roof.",
+   "brief": "Tin roofs stepping down a hill under heavy snow. One slab slides, and so does every roof below it.",
    "species": [
     [
      310,
@@ -14840,7 +14852,7 @@ window.PrintsCatalogue = {
    "set": "Lattice and truss",
    "drop": 8,
    "supply": 512,
-   "brief": "Three or four rigid bars float in a net of cables without ever touching. The cables reel in and let out so the figure folds down, twists and springs back up.",
+   "brief": "Bars floating in a net of cables, never touching. It folds down and stands back up.",
    "species": [
     [
      313,
@@ -14860,7 +14872,7 @@ window.PrintsCatalogue = {
    "set": "Lattice and truss",
    "drop": 8,
    "supply": 512,
-   "brief": "A tower of straight steel rods between heavy rings. One tier at a time a ring turns, and the rods, still straight, pinch the tower into a narrow waist. Then it all springs back.",
+   "brief": "A tower of straight steel rods. Turn a ring and the whole thing gets a waist.",
    "species": [
     [
      317,
@@ -14880,7 +14892,7 @@ window.PrintsCatalogue = {
    "set": "Lattice and truss",
    "drop": 8,
    "supply": 512,
-   "brief": "Rams push a flat lattice of timber laths up into a sweeping shell, its squares shearing into narrow diamonds as it rises, then it eases back flat.",
+   "brief": "A flat timber lattice pushed up into a sweeping roof, its squares turning into diamonds.",
    "species": [
     [
      320,
@@ -14900,7 +14912,7 @@ window.PrintsCatalogue = {
    "set": "Mirror and kaleidoscope",
    "drop": 8,
    "supply": 1024,
-   "brief": "Chunky pieces of glass in a small mirrored room, reflected out and out, each bounce a step darker. One piece tumbles at a time, and the reflections repeat it a beat later.",
+   "brief": "Glass pieces in a little mirrored room. Move one and the reflections catch up a beat later.",
    "species": [
     [
      374,
@@ -14920,7 +14932,7 @@ window.PrintsCatalogue = {
    "set": "Mirror and kaleidoscope",
    "drop": 8,
    "supply": 1024,
-   "brief": "A carved wooden block is stamped down a dyed cloth, flipping or turning between strikes, so the repeats build into a pattern that fills the cloth.",
+   "brief": "A carved block stamped down a length of cloth until the pattern fills it.",
    "species": [
     [
      375,
@@ -14940,7 +14952,7 @@ window.PrintsCatalogue = {
    "set": "Mirror and kaleidoscope",
    "drop": 8,
    "supply": 256,
-   "brief": "Two hinged mirrors close round a glowing bar until its reflections lock into a ring, each one dimmer and cooler. A pulse runs round the ring, then the mirrors open again.",
+   "brief": "Two mirrors closing round a glowing bar until there's a ring of them.",
    "species": [
     [
      380,
@@ -14960,7 +14972,7 @@ window.PrintsCatalogue = {
    "set": "Dune and wind",
    "drop": 8,
    "supply": 1024,
-   "brief": "Wind blows sand through a slatted fence, and behind it a ramp of sand climbs and marches downwind until the fence is buried. Then the wind turns and scours it clean.",
+   "brief": "A slatted fence in a sandstorm. The sand piles up behind it until there's no fence.",
    "species": [
     [
      363,
@@ -14980,7 +14992,7 @@ window.PrintsCatalogue = {
    "set": "Dune and wind",
    "drop": 8,
    "supply": 512,
-   "brief": "A vent throws glowing cinders up in bursts and the wind piles them into a lopsided cone, until the low side breaks and lava pours out over the plain. Then it settles and cools.",
+   "brief": "A small volcano building itself out of its own cinders, lopsided in the wind.",
    "species": [
     [
      365,
@@ -15000,7 +15012,7 @@ window.PrintsCatalogue = {
    "set": "Dune and wind",
    "drop": 8,
    "supply": 512,
-   "brief": "A gust sweeps across a field of wind turbines as a bright edge of flattened grass. Each turbine turns into the wind and spins up, slowing the ones behind it, until the wind drops.",
+   "brief": "A gust crossing a field of wind turbines. You can see it coming in the grass.",
    "species": [
     [
      370,
@@ -15020,7 +15032,7 @@ window.PrintsCatalogue = {
    "set": "Bubble and foam",
    "drop": 8,
    "supply": 256,
-   "brief": "Swept through the air, a rope hoop on a stick pulls a giant soap film out behind it. Lobes pinch off and float free, wobble, and pop into a few chunky drops.",
+   "brief": "A rope hoop pulling a giant soap film through the air. Bits float off and pop.",
    "species": [
     [
      383,
@@ -15040,7 +15052,7 @@ window.PrintsCatalogue = {
    "set": "Bubble and foam",
    "drop": 8,
    "supply": 256,
-   "brief": "A needle blows bubbles into a long glass tube, where they pack into neat stacks, zigzags and spirals that switch each time the bubble size changes, then pop out of the open end.",
+   "brief": "Bubbles packing into a glass tube in neat stacks and spirals.",
    "species": [
     [
      387,
@@ -15060,7 +15072,7 @@ window.PrintsCatalogue = {
    "set": "Viscous and slow",
    "drop": 8,
    "supply": 512,
-   "brief": "A thread of molten glass falls onto a moving belt and, as the belt speeds up and slows, lays coils, loops, figure eights and meanders that cool as they ride away.",
+   "brief": "A thread of hot glass falling on a moving belt, writing loops as it goes.",
    "species": [
     [
      441,
@@ -15080,7 +15092,7 @@ window.PrintsCatalogue = {
    "set": "Viscous and slow",
    "drop": 8,
    "supply": 512,
-   "brief": "In a time-lapse of a funnel of pitch, a fat drop swells, hangs on a neck that draws long and thin, snaps, and lands on the glossy heap below as the next drop starts.",
+   "brief": "The pitch drop, sped up a great deal. In real life you'd wait about ten years.",
    "species": [
     [
      444,
@@ -15100,7 +15112,7 @@ window.PrintsCatalogue = {
    "set": "Viscous and slow",
    "drop": 8,
    "supply": 512,
-   "brief": "Steel rods spin in a vat of stretchy fluid, and instead of whirling away the fluid climbs each rod in a thick twisted sleeve. As the rods slow, it slides back down.",
+   "brief": "Spinning rods in a vat of stretchy fluid. It climbs them instead of flying off.",
    "species": [
     [
      446,
@@ -15120,7 +15132,7 @@ window.PrintsCatalogue = {
    "set": "Viscous and slow",
    "drop": 8,
    "supply": 2048,
-   "brief": "Resin wells up at the foot of a stone, spreads across each ledge and spills over the edges in curtains that break into uneven fingers. Then it draws back as the stone soaks it in.",
+   "brief": "Resin welling up over a stone and hanging off its ledges in fingers.",
    "species": [
     [
      448,
@@ -15140,7 +15152,7 @@ window.PrintsCatalogue = {
    "set": "Shadow and gnomon",
    "drop": 8,
    "supply": 2048,
-   "brief": "Inside a pillared temple hall, a low sun swings across the doorway behind you. Its beam slides over the floor and walls in bars until, for a moment, it floods the end chamber.",
+   "brief": "A temple hall with a low sun behind you. Just for a moment, it reaches the end chamber.",
    "species": [
     [
      466,
@@ -15160,7 +15172,7 @@ window.PrintsCatalogue = {
    "set": "Shadow and gnomon",
    "drop": 8,
    "supply": 256,
-   "brief": "You stand on the sand of a narrow canyon. One shaft of sun comes through the crack of sky above and swings as the sun moves, up one wall, across the floor and up the other.",
+   "brief": "Down in a narrow canyon. One shaft of sun moves across the walls.",
    "species": [
     [
      468,
@@ -15180,7 +15192,7 @@ window.PrintsCatalogue = {
    "set": "Tumble",
    "drop": 8,
    "supply": 64,
-   "brief": "A big cube with six coloured faces tips edge over edge across a tiled floor, printing its bottom face on every tile it lands on. When the floor is full, a wave washes it blank.",
+   "brief": "A painted cube rolling across a tiled floor, leaving a print on every tile.",
    "species": [
     [
      7,
@@ -15200,7 +15212,7 @@ window.PrintsCatalogue = {
    "set": "Drain",
    "drop": 8,
    "supply": 128,
-   "brief": "A tiled pool pulls its plugs and drains in stepped whirlpools, uncovering the mosaic on its floor, then fills up again. Each print has its own pool and mosaic.",
+   "brief": "A tiled pool pulls its plugs. The mosaic on the floor was there all along.",
    "species": [
     [
      25,
@@ -15220,7 +15232,7 @@ window.PrintsCatalogue = {
    "set": "Extruder",
    "drop": 8,
    "supply": 128,
-   "brief": "A moving head pushes out a long shaped bar, a blade cuts it, and each bar drops onto a brick-bond pile that sinks away when it's full. The cut ends show a coloured core.",
+   "brief": "A bar squeezed out like toothpaste, cut to length and stacked like bricks.",
    "species": [
     [
      31,
@@ -15240,7 +15252,7 @@ window.PrintsCatalogue = {
    "set": "Wire Bender",
    "drop": 8,
    "supply": 128,
-   "brief": "Wire feeds through straightening rollers and is bent corner by corner into a flat part, then cut and dropped on the pile in the bin. Each print bends its own part.",
+   "brief": "A length of wire, bent corner by corner into a part only this print makes.",
    "species": [
     [
      36,
@@ -15260,7 +15272,7 @@ window.PrintsCatalogue = {
    "set": "Wrecking Ball",
    "drop": 8,
    "supply": 128,
-   "brief": "A crane swings a wrecking ball through a brick wall and the bricks tumble into a heap. Then it all runs backwards, the wall rebuilds, and a glint runs along it.",
+   "brief": "A wrecking ball through a brick wall, then the whole thing in reverse.",
    "species": [
     [
      55,
@@ -15280,7 +15292,7 @@ window.PrintsCatalogue = {
    "set": "Lava Dome",
    "drop": 8,
    "supply": 128,
-   "brief": "Thick lava swells up in a crater as a dome. Its crust cracks into glowing plates, blocks break off and tumble down the sides, then it drains back down and sags flat.",
+   "brief": "A dome of thick lava swelling in a crater, shedding blocks down its sides.",
    "species": [
     [
      168,
@@ -15300,7 +15312,7 @@ window.PrintsCatalogue = {
    "set": "Anodize",
    "drop": 8,
    "supply": 128,
-   "brief": "A twisted titanium sculpture is dipped again and again, each dip turning its skin a new colour, bronze, violet, blue, gold and green, in sharp bands. Then a last dip strips it bare.",
+   "brief": "A twisted titanium sculpture dipped again and again, coming out a new colour each time.",
    "species": [
     [
      250,
@@ -15320,7 +15332,7 @@ window.PrintsCatalogue = {
    "set": "Dome Raising",
    "drop": 8,
    "supply": 64,
-   "brief": "A dome of struts is built from the top down: the crown is bolted, jacks lift it, and ring after ring goes in beneath until the dome stands. Then it comes apart ring by ring.",
+   "brief": "A dome built from the top down, jacked up ring by ring.",
    "species": [
     [
      312,
@@ -15340,7 +15352,7 @@ window.PrintsCatalogue = {
    "set": "Tile Vault",
    "drop": 8,
    "supply": 128,
-   "brief": "Thin flat tiles are set edge to edge out from a wall into thin air, course by course with nothing underneath, until the vault closes. Then it comes down course by course.",
+   "brief": "Thin tiles set edge to edge out into thin air. Nothing underneath.",
    "species": [
     [
      333,
@@ -15352,6 +15364,48 @@ window.PrintsCatalogue = {
    "lg": 222,
    "touch": 1,
    "music": 1
+  },
+  {
+   "key": "drop90-901",
+   "name": "First Post Postmark",
+   "fam": "Postmark",
+   "set": "Postmark",
+   "drop": 90,
+   "brief": "Given to each collector who finished the Season 1 stamp album, First Post. Numbered in the order they finished. Held three or more secrets that season? Yours has the mint misprint edge.",
+   "species": [
+    [
+     901,
+     "First Post Postmark",
+     ""
+    ]
+   ],
+   "rt": "drop90",
+   "postmark": 1,
+   "traitsOff": [
+    "Mirrored"
+   ],
+   "inkless": true
+  },
+  {
+   "key": "drop90-902",
+   "name": "Night Mail Postmark",
+   "fam": "Postmark",
+   "set": "Postmark",
+   "drop": 90,
+   "brief": "Given to each collector who finished the Season 2 stamp album, Night Mail. Numbered in the order they finished. Held three or more secrets that season? Yours has the mint misprint edge.",
+   "species": [
+    [
+     902,
+     "Night Mail Postmark",
+     ""
+    ]
+   ],
+   "rt": "drop90",
+   "postmark": 2,
+   "traitsOff": [
+    "Mirrored"
+   ],
+   "inkless": true
   }
  ],
  "runtimes": {
@@ -15361,7 +15415,8 @@ window.PrintsCatalogue = {
   "drop06": "ProtoD06",
   "drop07": "ProtoHum",
   "drop05": "ProtoD05",
-  "drop08": "ProtoD08"
+  "drop08": "ProtoD08",
+  "drop90": "ProtoPm"
  },
  "grids": {
   "pfp1": {
@@ -15915,6 +15970,10 @@ window.PrintsCatalogue = {
    "466": 64,
    "468": 64,
    "495": 64
+  },
+  "drop90": {
+   "901": 128,
+   "902": 128
   }
  },
  "art": {
@@ -15936,6 +15995,10 @@ window.PrintsCatalogue = {
   },
   "drop08": {
    "stillAt": 4,
+   "split": true
+  },
+  "drop90": {
+   "stillAt": 0,
    "split": true
   }
  }
