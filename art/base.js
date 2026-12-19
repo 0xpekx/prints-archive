@@ -194,9 +194,38 @@
     const m = !g && (/art\/((?:pfp|drop)\d+)[-/]/.exec(src) || /art\/(p\d{2,3}-[\w-]+)\.js/.exec(src));
     return g || (m ? m[1] : 'lib');   // (art/lib.js and art/px.js)
   }
+  const artMeta = () => (typeof document === 'undefined' ? null : document.querySelector('meta[name="prints-art-manifest"]'));
+  const hasArtSource = () => typeof document !== 'undefined' && !!(document.getElementById('art') || artMeta());
   const scripts = () => { const t = document.getElementById('art'); return t ? [...t.content.querySelectorAll('script')].filter(s => !/art\/adopt\.js/.test(s.getAttribute('src'))) : []; };
-  let d1 = null;
-  const d1Groups = () => d1 || (d1 = [...new Set(scripts().map(groupOf).filter(g => g === 'lib' || D1.test(g)))]);
+  let d1 = null, manifestP = null;
+  const d1Groups = () => d1 || (d1 = document.getElementById('art') ? [...new Set(scripts().map(groupOf).filter(g => g === 'lib' || D1.test(g)))] : ['lib', ...files.map(f => f[0])]);
+  function loadManifest() {
+    if (window.__printsArtManifest) return Promise.resolve(window.__printsArtManifest);
+    if (manifestP) return manifestP;
+    const m = artMeta(), src = m && m.getAttribute('content');
+    if (!src) return Promise.resolve(null);
+    manifestP = new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = () => res(window.__printsArtManifest || null);
+      s.onerror = () => { manifestP = null; rej(new Error('art manifest')); };
+      document.head.appendChild(s);
+    });
+    return manifestP;
+  }
+  const hasGroup = g => {
+    const t = document.getElementById('art');
+    if (t) return !!t.content.querySelector('script[data-g="' + g + '"]');
+    if (window.__printsArtManifest) return !!window.__printsArtManifest[g];
+    const pm = /^portrait-(\d{3})$/.exec(g);
+    if (pm) { const list = artMeta()?.dataset?.portraits || ''; return list ? list.split(',').includes(pm[1]) : false; }
+    return false;
+  };
+  const photoSrc = () => {
+    const t = document.getElementById('art');
+    if (t) return t.content.querySelector('script[data-g="photo"]')?.getAttribute('src') || null;
+    return artMeta()?.dataset?.photo || window.__printsArtManifest?.photo || null;
+  };
   const G = {};
   const grp = g => G[g] || (G[g] = (() => { let res; const p = new Promise(r => { res = r; }); return { ready: false, asked: false, tries: 0, p, res }; })());
   let busy = false, soon = false;
@@ -206,7 +235,7 @@
   function need(g = 'main') {
     const x = grp(g);
     if (x.fallback) return need('pfp1');
-    if (x.ready || typeof document === 'undefined' || !document.getElementById('art')) return x.p;
+    if (x.ready || !hasArtSource()) return x.p;
     // (a family needs Drop 01's library, and the families whose helpers it uses (art/facts.js); main is all of them)
     for (const y of g === 'main' ? d1Groups() : D1.test(g) ? ['lib', ...withNeeds(g)] : PIECE.test(g) ? [PIECE.exec(g)[1], g] : [g]) { const z = grp(y); if (!z.ready && !z.asked) { z.asked = true; waiting.push(y); } }
     // (what's asked for in the same moment, a page's few pieces, goes in as one)
@@ -224,6 +253,26 @@
   }
   function run(gs) {
     gs.sort((a, b) => (b === 'lib') - (a === 'lib'));   // (the library's functions before the families that use them)
+    if (!document.getElementById('art') && artMeta()) {
+      loadManifest().then(man => {
+        const bad = new Set();
+        const mine = [];
+        for (const g of gs) {
+          const src = man && man[g];
+          if (src) mine.push([g, src]);
+        }
+        let left = mine.length;
+        if (!left) { finish(gs, bad); return; }
+        for (const [g, src] of mine) {
+          const s = document.createElement('script');
+          s.src = src; s.async = false;
+          s.onload = () => { if (!--left) finish(gs, bad); };
+          s.onerror = () => { bad.add(g); if (!--left) finish(gs, bad); };
+          document.head.appendChild(s);
+        }
+      }, () => finish(gs, new Set(gs)));
+      return;
+    }
     const mine = scripts().filter(s => gs.includes(groupOf(s))), bad = new Set();
     let left = mine.length;
     if (!left) { finish(gs, bad); return; }
@@ -302,5 +351,5 @@
   const famAt = fam => (famFirst.has(fam) ? famFirst.get(fam) : null);
   const load = () => need('main');
   const has = g => !!(G[g] && G[g].ready) || (g === 'main' && ready);
-  const B = window.ProtoBase = { rngFromHash, randomHash, hashFor, hex, css, PALETTES, INKS, facts, factsOf, adopt, load, need, has, groupOfDef, famAt, loaded, stale: false, get ready() { return ready; } };
+  const B = window.ProtoBase = { rngFromHash, randomHash, hashFor, hex, css, PALETTES, INKS, facts, factsOf, adopt, load, need, has, hasGroup, photoSrc, groupOfDef, famAt, loaded, stale: false, get ready() { return ready; } };
 })();
