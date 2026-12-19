@@ -205,6 +205,7 @@
   const withNeeds = g => { const f = files.find(x => x[0] === g); return [...new Set([...((f && f[4]) || []).flatMap(withNeeds), g])]; };
   function need(g = 'main') {
     const x = grp(g);
+    if (x.fallback) return need('pfp1');
     if (x.ready || typeof document === 'undefined' || !document.getElementById('art')) return x.p;
     // (a family needs Drop 01's library, and the families whose helpers it uses (art/facts.js); main is all of them)
     for (const y of g === 'main' ? d1Groups() : D1.test(g) ? ['lib', ...withNeeds(g)] : PIECE.test(g) ? [PIECE.exec(g)[1], g] : [g]) { const z = grp(y); if (!z.ready && !z.asked) { z.asked = true; waiting.push(y); } }
@@ -212,10 +213,14 @@
     if (!soon) { soon = true; Promise.resolve().then(() => { soon = false; next(); }); }
     return x.p;
   }
+  const portrait = /^portrait-(\d{3})$/;
   function next() {
     if (busy || !waiting.length) return;
     busy = true;
-    run(waiting.splice(0));
+    // Both PFP bundles use the same registration slot. Finish adopting
+    // the requested piece before running a full group queued at the same time.
+    const i = waiting.findIndex(g => portrait.test(g));
+    run(i < 0 ? waiting.splice(0) : waiting.splice(i, 1));
   }
   function run(gs) {
     gs.sort((a, b) => (b === 'lib') - (a === 'lib'));   // (the library's functions before the families that use them)
@@ -235,6 +240,13 @@
     for (const g of gs) {
       const x = grp(g);
       if (!bad.has(g) && adoptGroup(g)) { x.ready = true; x.res(); continue; }
+      // A cached page may know the original group but lack the small file.
+      // Keep its existing waiters and the ordinary retry path for the full group.
+      if (portrait.test(g)) {
+        x.fallback = true;
+        need('pfp1').then(() => { x.ready = true; x.res(); });
+        continue;
+      }
       // (one that didn't come, or didn't run, is asked for again, a few times and slower each time; then given up: the
       // next piece drawn asks again, and whatever waits for it then draws)
       if (++x.tries < 6) again.push(g); else { x.asked = false; x.tries = 0; }
@@ -270,6 +282,15 @@
       const gl = ((window.PrintsCatalogue || {}).runtimes || {})[pc[1]], real = (window.PrintsRtReal || {})[pc[1]];
       if (!gl || !real || !real.list || !real.list.some(d => d.num === +pc[2])) return false;
       take(extra[gl], real, 'num'); window[gl] = extra[gl];
+      return true;
+    }
+    const one = portrait.exec(g);
+    if (one) {
+      const real = window.ProtoPFP;
+      window.ProtoPFP = pfp;
+      if (has('pfp1')) return true;
+      if (!real || real === pfp || real.list?.length !== 1 || real.list[0].num !== +one[1]) return false;
+      take(pfp, real, 'num');
       return true;
     }
     if (g === 'pfp1') { const real = window.ProtoPFP; if (real && real !== pfp) take(pfp, real, 'num'); window.ProtoPFP = pfp; }
