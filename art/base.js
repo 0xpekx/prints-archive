@@ -116,7 +116,7 @@
   const main = { list: [], rngFromHash, randomHash, hashFor, U: { TAU, hex, css, PALETTES, INKS } };
   const pfp = { list: [], randomHash, hashFor };
   window.Proto = main; window.ProtoPFP = pfp;
-  let known = '';
+  let known = null, knownF = null;
   // the later drops' stand-in runtimes, by window global (ProtoD03...), made from facts.js
   const extra = {};
   // Drop 01's families, one a file: [file, family, its first piece's number, its pieces, the files it needs with it]
@@ -130,7 +130,7 @@
     if (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) factsUrl = document.currentScript.src;
     files = (D1 && D1.files) || [];
     for (const f of files) famFirst.set(f[1], f[2]);
-    known = JSON.stringify(F);
+    knownF = F; known = null;
     main.list.push(...F.main.map(o => Object.assign({}, o)));
     pfp.list.push(...F.pfp.map(o => Object.assign({}, o, { rt: pfp })));
     for (const dir in F.rt || {}) {
@@ -166,6 +166,7 @@
     for (const g in extra) win[g] = window[g] !== extra[g] ? window[g] : window.__factsOnly ? extra[g] : null;
     // (the cloud's engine leaves Drop 02's code out too, 2026-10-18: its stand-ins are its facts)
     const now = JSON.stringify(factsOf(real, realPFP !== pfp ? realPFP : window.__factsOnly ? pfp : null, window.PrintsCatalogue, win));
+    if (known === null && knownF) known = JSON.stringify(knownF);
     B.stale = now !== known;
     if (B.stale) console.error('art/facts.js does not match the art: run node server/tools/art-facts.mjs');
     take(main, real, 'index');
