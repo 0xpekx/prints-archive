@@ -122,9 +122,12 @@
   // Drop 01's families, one a file: [file, family, its first piece's number, its pieces, the files it needs with it]
   // (art-facts.mjs). lib.js add() numbers a family's pieces from its first (famAt), and the page loads them a family at
   // a time (need, below)
+  const baseUrl = typeof document !== 'undefined' && document.currentScript && document.currentScript.src || null;
+  let factsUrl = null;
   let files = [];
   const famFirst = new Map();
   function facts(F, D1) {
+    if (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) factsUrl = document.currentScript.src;
     files = (D1 && D1.files) || [];
     for (const f of files) famFirst.set(f[1], f[2]);
     known = JSON.stringify(F);
@@ -351,5 +354,30 @@
   const famAt = fam => (famFirst.has(fam) ? famFirst.get(fam) : null);
   const load = () => need('main');
   const has = g => !!(G[g] && G[g].ready) || (g === 'main' && ready);
-  const B = window.ProtoBase = { rngFromHash, randomHash, hashFor, hex, css, PALETTES, INKS, facts, factsOf, adopt, load, need, has, hasGroup, photoSrc, groupOfDef, famAt, loaded, stale: false, get ready() { return ready; } };
+  function urlsFor(g = 'main') {
+    const gs = (g === 'main' ? d1Groups() : D1.test(g) ? ['lib', ...withNeeds(g)] : PIECE.test(g) ? [PIECE.exec(g)[1], g] : [g])
+      .slice().sort((a, b) => (b === 'lib') - (a === 'lib'));
+    const abs = u => new URL(u, location.href).href;
+    if (!document.getElementById('art') && artMeta()) {
+      return loadManifest().then(man => {
+        if (!man) return null;
+        const out = [];
+        for (const k of gs) {
+          if (!man[k]) return null;
+          out.push([k, [abs(man[k])]]);
+        }
+        return out;
+      }, () => null);
+    }
+    const all = scripts();
+    const out = [];
+    for (const k of gs) {
+      const urls = all.filter(s => groupOf(s) === k).map(s => abs(s.getAttribute('src')));
+      if (!urls.length) return Promise.resolve(null);
+      out.push([k, urls]);
+    }
+    return Promise.resolve(out);
+  }
+  const workerUrls = () => ({ baseUrl, factsUrl });
+  const B = window.ProtoBase = { rngFromHash, randomHash, hashFor, hex, css, PALETTES, INKS, facts, factsOf, adopt, adoptGroup, load, need, has, hasGroup, photoSrc, groupOfDef, famAt, urlsFor, workerUrls, loaded, stale: false, get ready() { return ready; } };
 })();
