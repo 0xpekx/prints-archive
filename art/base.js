@@ -358,7 +358,7 @@
   function urlsFor(g = 'main') {
     const gs = (g === 'main' ? d1Groups() : D1.test(g) ? ['lib', ...withNeeds(g)] : PIECE.test(g) ? [PIECE.exec(g)[1], g] : [g])
       .slice().sort((a, b) => (b === 'lib') - (a === 'lib'));
-    const abs = u => new URL(u, location.href).href;
+    const abs = u => new URL(u, document.baseURI).href;
     if (!document.getElementById('art') && artMeta()) {
       return loadManifest().then(man => {
         if (!man) return null;
