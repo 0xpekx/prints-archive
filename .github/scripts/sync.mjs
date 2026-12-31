@@ -21,23 +21,26 @@ function retryAfterMs(header) {
   return Number.isNaN(date) ? null : Math.max(0, date - Date.now());
 }
 
-const get = async rel => {
+// A manifest file may briefly be unavailable while the upstream archive is publishing.
+// Only retry 404s for required, manifest-listed files; other missing URLs still fail fast.
+const get = async (rel, { retryMissing = false } = {}) => {
   const url = new URL(rel, root);
   for (let retries = 0; ; retries++) {
     const response = await fetch(url);
     if (response.ok) return Buffer.from(await response.arrayBuffer());
-    if (response.status !== 429 || retries === maxRetries) {
+    const retryable = response.status === 429 || (retryMissing && response.status === 404);
+    if (!retryable || retries === maxRetries) {
       throw new Error(`${rel}: HTTP ${response.status}`);
     }
 
     const retryAfter = retryAfterMs(response.headers.get('retry-after'));
     const waitMs = retryAfter ?? Math.min(5_000 * 2 ** retries, 60_000);
     if (waitMs > maxRetryAfterMs) {
-      throw new Error(`${rel}: HTTP 429 (Retry-After exceeds the 5-minute retry limit)`);
+      throw new Error(`${rel}: HTTP ${response.status} (Retry-After exceeds the 5-minute retry limit)`);
     }
 
     await response.body?.cancel().catch(() => {});
-    console.warn(`${rel}: HTTP 429, retrying in ${Math.ceil(waitMs / 1_000)}s (${retries + 1}/${maxRetries})`);
+    console.warn(`${rel}: HTTP ${response.status}, retrying in ${Math.ceil(waitMs / 1_000)}s (${retries + 1}/${maxRetries})`);
     await delay(waitMs);
   }
 };
@@ -61,7 +64,7 @@ let fetched = 0;
 for (const { entry: f, dest } of updates) {
   const have = await fs.readFile(dest).catch(() => null);
   if (have && have.length === f.size && sha(have) === f.sha256) continue;
-  const bytes = await get(f.path);
+  const bytes = await get(f.path, { retryMissing: true });
   if (bytes.length !== f.size || sha(bytes) !== f.sha256) throw new Error(`${f.path} doesn't match the manifest; nothing more was changed`);
   await fs.mkdir(path.dirname(dest), { recursive: true });
   await fs.writeFile(dest, bytes);
